@@ -66,26 +66,16 @@ def main() -> None:
         if info:
             entry[4].setdefault(str(r["store_pk"]), {}).update(info)
 
-    # keep the ingredients already in the single database; prices are replaced
-    _, old = catalog.load()
-    rows = {catalog.key(g): e[:4] + [None, e[4]] for g, e in grouped.items()}
-    for k, o in old.items():
-        if len(o) < 5 or not o[4]:
-            continue
-        if k in rows:
-            rows[k][4] = o[4]
-        elif "t" in o[4] and k.isdigit():
-            rows[k] = [o[0], o[1], o[2], {}, o[4]]
-    catalog.save(stores, rows)
-    print(f"Exported {len(rows)} products to {catalog.PATH}")
-    write_split(stores, grouped, rows)
+    write_split(stores, grouped)
+    n, q = catalog.publish(catalog.load())
+    print(f"Ingredients published: {n} with text, {q} looked up")
 
 
-def write_split(stores, grouped, rows):
-    """docs/data/: stores.json + prices/<chain>-<store_id>.json per branch + ingredients.json (loaded lazily by the page).
+def write_split(stores, grouped):
+    """docs/data/: stores.json + prices/<chain>-<store_id>.json per branch (ingredients.json is published by catalog.publish).
     Price row: [gtin, name, manufacturer, price_agorot, {n,q,u,f,z,p,m,w}]. The name is the canonical product name
     (keep_names from sources.json is already applied in build_db, so POS abbreviations never win over other branches)."""
-    out = pathlib.Path(catalog.PATH).parent / "data"
+    out = catalog.DATA_DIR
     pdir = out / "prices"
     pdir.mkdir(parents=True, exist_ok=True)
     for f in pdir.glob("*.json"):
@@ -106,13 +96,7 @@ def write_split(stores, grouped, rows):
         m = {k: v for k, v in s.items() if k != "id"}
         meta.append({"id": sid, **m, "file": f"prices/{fn}"})
     (out / "stores.json").write_text(dump({"generated_at": now, "stores": meta}) + "\n", encoding="utf-8")
-    # ingredients: only records with text; "queried" = how many products were looked up at all
-    ing = [[r[0], r[1], r[2], r[4]] for r in sorted(rows.values(), key=lambda r: (r[1], r[0]))
-           if len(r) > 4 and r[4] and r[4].get("t")]
-    queried = sum(1 for r in rows.values() if len(r) > 4 and r[4])
-    (out / "ingredients.json").write_text(
-        '{"generated_at":%s,"queried":%d,"items":[\n%s\n]}\n' % (dump(now), queried, ",\n".join(dump(r) for r in ing)), encoding="utf-8")
-    print(f"Split export: {len(meta)} stores, {len(ing)} ingredient records")
+    print(f"Split export: {len(meta)} stores")
 
 
 if __name__ == "__main__":
