@@ -33,14 +33,23 @@ ING_SYN = {
     "coconut oil": "שמן קוקוס", "rapeseed oil": "שמן קנולה", "cream": "שמנת", "whey powder": "אבקת מי גבינה",
     "emulsifier": "מתחלב", "emulsifiers": "מתחלב", "מתחלבים": "מתחלב", "מייצבים": "מייצב",
     "מווסתי חומציות": "מווסת חומציות", "חומרי תפיחה": "חומר תפיחה", "ויטמין d": "ויטמין D", "ויטמין b12": "ויטמין B12",
+    "sodium chloride": "מלח", "nacl": "מלח", "aqua": "מים", "סוכרים": "סוכר", "sugars": "סוכר",
 }
 
 _EDGE = re.compile(r"^[\s,.\-–]+|[\s,.\-–]+$")
 _PCT = re.compile(r"\s*\(\s*[\d.,]+\s*%\s*\)\s*$")
 
 
+_MFG_EY = re.compile(r"(?:^|\s)עי(?=\s|$)")
+_MFG_BAM = re.compile(r"(?:^|\s)בעמ(?=\s|$)")
+
+
 def clean_mfg(s):
     s = _EDGE.sub("", str(s or "")).strip()
+    if not s or s in ("כללי", "לא ידוע"):
+        return ""
+    s = _MFG_EY.sub(lambda m: m.group(0).replace("עי", 'ע"י'), s)
+    s = _MFG_BAM.sub(lambda m: m.group(0).replace("בעמ", 'בע"מ'), s)
     return "" if len(s) < 2 else s
 
 

@@ -66,7 +66,14 @@ def main():
                       address=excluded.address, city=excluded.city""",
                    (a.chain, a.store_id, a.name, a.address, a.city))
         pk = db.execute("SELECT id FROM stores WHERE chain=? AND store_id=?", (a.chain, a.store_id)).fetchone()[0]
-        on_conflict = "DO NOTHING" if a.keep_names else "DO UPDATE SET name=excluded.name"
+        on_conflict = (
+            "DO UPDATE SET manufacturer=CASE WHEN length(trim(COALESCE(products.manufacturer,''))) < 2 "
+            "THEN excluded.manufacturer ELSE products.manufacturer END"
+            if a.keep_names else
+            "DO UPDATE SET name=excluded.name, manufacturer=CASE "
+            "WHEN length(trim(excluded.manufacturer)) > length(trim(COALESCE(products.manufacturer,''))) "
+            "THEN excluded.manufacturer ELSE products.manufacturer END"
+        )
         db.executemany("INSERT INTO products (gtin,name,manufacturer) VALUES (?,?,?) ON CONFLICT(gtin) " + on_conflict, list(prods.values()))
         db.execute("DELETE FROM prices WHERE store_pk=?", (pk,))
         db.executemany("INSERT INTO prices VALUES (?,?,?,?,?,?,?,?,?,?,?)", [(pk, g, p, t, now, *x) for g, p, t, *x in prices])
