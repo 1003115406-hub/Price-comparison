@@ -227,7 +227,7 @@ function renderStorePicker(){
   el.innerHTML = STORES.map(s=>{
     const id = String(s.id);
     const on = SELECTED_STORES.has(id);
-    return `<button type="button" class="store-pill ${on?'on':''}" data-store="${esc(id)}" aria-pressed="${on?'true':'false'}">${on?'✓ ':'+ '}${esc(s.label)}</button>`;
+    return `<button type="button" class="store-pill ${on?'on':''}" data-store="${esc(id)}" aria-pressed="${on?'true':'false'}">${on?'✓ ':'+ '}${esc(s.label)}${s.file_date?' · מחירים מ-'+esc(s.file_date):''}</button>`;
   }).join('');
   el.querySelectorAll('.store-pill').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -280,15 +280,17 @@ function changeQty(gtin, d){
 }
 function computeStoreTotals(basket){
   const items = Object.values(basket);
-  return activeStores().map(s=>{
-    let total=0, missing=0;
-    for(const it of items){
-      const p = it.prices ? it.prices[String(s.id)] : null;
-      if(p===undefined || p===null) missing+=1;
-      else total += p*(it.qty||1);
-    }
-    return {id:s.id, label:s.label, total, missing};
-  });
+  const stores = activeStores();
+  const now = new Map(ALL_ITEMS.map(x=>[x.gtin,x.prices]));
+  const price = (it,s)=>(now.get(it.gtin)||{})[String(s.id)];
+  const shared = items.filter(it=>stores.every(s=>price(it,s)!=null));
+  const sum = (list,s)=>list.reduce((t,it)=>t+(price(it,s)||0)*(it.qty||1),0);
+  return stores.map(s=>({id:s.id, label:s.label, common:sum(shared,s), shared:shared.length, missing:items.filter(it=>price(it,s)==null).length}));
+}
+function cheapest(totals){
+  if(totals.length<2 || !totals[0].shared) return null;
+  const l = [...totals].sort((a,b)=>a.common-b.common);
+  return l[0].common<l[1].common ? l[0] : null;
 }
 function syncBasketUI(){
   const b = loadBasket();
@@ -305,11 +307,10 @@ function syncBasketUI(){
   bar.classList.add('show');
   const units = keys.reduce((s,k)=>s+(b[k].qty||1),0);
   const totals = computeStoreTotals(b);
-  const complete = totals.filter(s=>s.missing===0);
-  const best = (complete.length?complete:totals).sort((a,b)=>a.total-b.total)[0];
+  const best = cheapest(totals);
   document.getElementById('basketBarTitle').textContent = `🛒 ${units} מוצרים בסל`;
   document.getElementById('basketBarSub').textContent = best
-    ? `הזול ביותר: ${best.label} (${fmt(best.total)}${best.missing?`, חסרים ${best.missing}`:''})`
+    ? `הזול ביותר: ${best.label} (${fmt(best.common)} על ${best.shared} מוצרים משותפים)`
     : 'לחץ להשוואת סל הקניות';
 }
 function renderBasketSheet(){
@@ -318,15 +319,15 @@ function renderBasketSheet(){
   const tEl = document.getElementById('basketTotals');
   const lEl = document.getElementById('basketItemsList');
   if(!items.length){ tEl.innerHTML='<div class="empty-box">הסל ריק.</div>'; lEl.innerHTML=''; return; }
-  const totals = computeStoreTotals(b).sort((a,b)=>(a.missing-b.missing)||(a.total-b.total));
-  const bestId = totals[0]?.id;
-  tEl.innerHTML = totals.map(t=>`
+  const totals = computeStoreTotals(b).sort((a,b)=>a.common-b.common);
+  const bestId = cheapest(totals)?.id;
+  tEl.innerHTML = `<p class="results-meta">הסכום כולל רק ${totals[0].shared} מוצרים שנמצאים בכל הסניפים שנבחרו.</p>` + totals.map(t=>`
     <div class="basket-store-row ${t.id===bestId?'best':''}">
       <div>
         <strong>${esc(t.label)}</strong>
         ${t.missing>0?`<div style="font-size:.76rem;color:#b91c1c">חסרים ${t.missing} מוצרים בסניף</div>`:''}
       </div>
-      <div style="font-size:1.05rem;font-weight:800">${fmt(t.total)}</div>
+      <div style="font-size:1.05rem;font-weight:800">${fmt(t.common)}</div>
     </div>
   `).join('');
   lEl.innerHTML = items.map(it=>`
@@ -570,14 +571,14 @@ async function init(){
   ALL_ITEMS = (data.items || []).map(row=>({
     gtin: row[0],
     name: row[1],
-    nameLower: row[1].toLowerCase(),
+    nameLower: [row[1], ...Object.values(row[5]||{}).map(x=>x.n||'')].join(' ').toLowerCase(),
     mfg: row[2] || '',
     prices: row[3] || {},
     ing: row[4] || null,
     info: row[5] || {}
   }));
   markReady();
-  document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים` + (data.generated_at ? ' · ' + new Date(data.generated_at).toLocaleDateString('he-IL') : '');
+  document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים`;
   runSearch();
   ensureIng().then(()=>{ const t = document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(); });
   if(location.hash==='#compare') setView('compare');

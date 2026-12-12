@@ -1,9 +1,12 @@
+import json
 import os
 import pathlib
+import re
 import sqlite3
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import build_db
 import catalog
 
 
@@ -27,6 +30,15 @@ def main() -> None:
             """
         )
     ]
+
+    # date of the price file each store was built from (taken from its file name)
+    sources = json.loads((build_db.ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
+    for s in stores:
+        for src in sources:
+            if (src["chain"], src["store_id"]) == (s["chain"], s["store_id"]):
+                m = re.search(r"-(\d{4})(\d\d)(\d\d)", pathlib.Path(build_db.latest(src)).name)
+                if m:
+                    s["file_date"] = f"{m[3]}.{m[2]}.{m[1]}"
 
     grouped: dict[str, list] = {}
     for r in con.execute(
