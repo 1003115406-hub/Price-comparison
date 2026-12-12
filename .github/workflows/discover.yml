@@ -5,26 +5,24 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect root page rows and pagination
+      - name: Check p=2 and d=2026-12-11
         run: |
           python3 - <<'PY'
-          import collections, re, urllib.request
+          import collections, re, time, urllib.request
           B = 'https://www.citymarket-shops.co.il/'
-          req = urllib.request.Request(B, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
-          txt = urllib.request.urlopen(req, timeout=40).read().decode('utf-8', 'replace')
-          rows = re.findall(r'<tr\b.*?</tr>', txt, re.S)
-          print('Total TRs:', len(rows))
-          for r in rows[:5]:
-              print('ROW:', re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' | ', r)).strip())
-          names = re.findall(r'(?:Price|Promo|Stores)(?:Full)?\d+-[^<\s"]+', txt)
-          print('Total names:', len(names))
-          stores = collections.Counter()
-          for n in names:
-              m = re.match(r'[A-Za-z]+\d+-(?:000-)?(\d+)-', n)
-              if m:
-                  stores[m.group(1)] += 1
-          print('Stores on page 1:', sorted(stores.items()))
-          print('StoresFull on page 1:', [n for n in names if 'Stores' in n])
-          pag = re.findall(r'href="([^"]*p=\d+[^"]*)"', txt)
-          print('Pagination links:', pag[:10])
+          def get(q):
+              req = urllib.request.Request(B + q, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
+              return urllib.request.urlopen(req, timeout=40).read().decode('utf-8', 'replace')
+
+          for q in ['?p=2&s=&f=&t=&d=', '?p=1&s=&f=&t=&d=2026-12-11']:
+              txt = get(q)
+              names = re.findall(r'(?:Price|Promo|Stores)(?:Full)?\d+-[^<\s"]+', txt)
+              stores = collections.Counter()
+              for n in names:
+                  m = re.match(r'[A-Za-z]+\d+-(?:000-)?(\d+)-', n)
+                  if m:
+                      stores[m.group(1)] += 1
+              print('Q:', q, 'LEN:', len(txt), 'NAMES:', len(names), 'STORES:', sorted(stores.items()))
+              print('  StoresFiles:', [n for n in names if 'Stores' in n])
+              time.sleep(1)
           PY
