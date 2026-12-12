@@ -1,5 +1,5 @@
 """The ONE database: docs/data.json. One row per barcode (GTIN-14), never duplicated.
-Row: [gtin, name, manufacturer, {store: price_agorot}, ingredients?]
+Row: [gtin, name, manufacturer, {store: price_agorot}, ingredients or null, {store: {n: name in that store, q: quantity, u: unit, p: unit price (agorot), m: per, w: weighted}}]
 ingredients: {"t": text, "i": [list], "l": lang, "s": source} or {"x": status, "d": date} (looked up, nothing found).
 Add hand-collected ingredients:  python python/catalog.py add FILE.json"""
 import datetime, json, pathlib, sys
@@ -29,9 +29,9 @@ def set_ing(rows, gtin, name, rec):
     """Puts an ingredient record on the row of this barcode. Manual text is never overwritten."""
     k = key(gtin)
     row = rows.setdefault(k, [k, name or k, "", {}])
-    old = row[4] if len(row) > 4 else {}
+    old = (row[4] if len(row) > 4 else None) or {}
     if old.get("s") == "manual" and rec.get("s") != "manual": return
-    row[4:] = [rec]
+    row[4:5] = [rec]
 
 
 def text_record(text, lang, source):

@@ -1,7 +1,7 @@
 """Builds data/prices.db from the raw files listed in data/sources.json.
 Run from anywhere:  python python/build_db.py
 For each source the newest file matching its glob is loaded (missing files are skipped)."""
-import glob, json, pathlib, subprocess, sys
+import glob, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -10,7 +10,9 @@ def main():
     db = ROOT / "data" / "prices.db"
     db.unlink(missing_ok=True)
     for s in sources:
-        files = sorted(glob.glob(str(ROOT / s["glob"])))
+        # newest by the timestamp in the file name; same timestamp -> the fuller file
+        files = sorted(glob.glob(str(ROOT / s["glob"])), key=lambda f: (
+            re.findall(r"-(\d{8})-?(\d{4})", pathlib.Path(f).name)[:1], pathlib.Path(f).stat().st_size))
         if not files:
             print("SKIP (no file yet):", s["glob"]); continue
         subprocess.run([sys.executable, str(ROOT / "python" / "load_portal_file.py"), files[-1],

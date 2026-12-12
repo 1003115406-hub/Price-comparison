@@ -249,6 +249,15 @@ function activeStores(){
   return STORES.filter(s=>SELECTED_STORES.has(String(s.id)));
 }
 
+function sizeLine(it, sid){
+  const x = it.info[sid]; if(!x) return '';
+  const t = [];
+  if(x.n) t.push('בסניף: ' + x.n);
+  if(x.q) t.push('כמות: ' + Number(x.q) + (x.u ? ' ' + x.u : ''));
+  if(x.p) t.push(fmt(x.p) + (x.m ? ' ל-' + x.m : ' ליחידת מידה'));
+  if(x.w) t.push('מוצר שקיל');
+  return t.length ? `<span class="card-meta" style="flex-basis:100%">${esc(t.join(' · '))}</span>` : '';
+}
 function toggleBasketItem(gtin){
   const b = loadBasket();
   if(b[gtin]) delete b[gtin];
@@ -395,7 +404,7 @@ function runSearch(){
       const diff = (p!==null && hasCompare && p>min) ? (p-min) : 0;
       return `
         <div class="price-row ${p===null?'na':(isWin?'win':'')}">
-          <span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}</span>
+          <span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}${sizeLine(it,String(s.id))}</span>
           <span class="price-val">
             <span class="price-main">${p===null?'לא נמצא בסניף':fmt(p)}</span>
             ${diff>0?`<span class="price-diff">+${fmt(diff)} (+${Math.round(diff/min*100)}%)</span>`:''}
@@ -471,7 +480,7 @@ function renderCmpList(){
   const box=document.getElementById('cmpList');
   if(!shown.length){ box.innerHTML='<div class="empty-box">אין מוצרים ברשימה.</div>'; return; }
   box.innerHTML = `<p class="results-meta">${l.length.toLocaleString('he-IL')} מוצרים${l.length>shown.length?` (מציג ${shown.length})`:''}</p>` + shown.map(x=>{
-    const row=(s,p,win)=>`<div class="price-row ${win?'win':''}"><span class="store-label">${esc(s.label)}${win?'<span class="win-badge">הכי זול</span>':''}</span><span class="price-val"><span class="price-main">${fmt(p)}</span>${(!win&&x.d!==0)?`<span class="price-diff">+${fmt(Math.abs(x.d))} (+${Math.round(Math.abs(x.d)/Math.min(x.pa,x.pb)*100)}%)</span>`:''}</span></div>`;
+    const row=(s,p,win)=>`<div class="price-row ${win?'win':''}"><span class="store-label">${esc(s.label)}${win?'<span class="win-badge">הכי זול</span>':''}${sizeLine(x.it,String(s.id))}</span><span class="price-val"><span class="price-main">${fmt(p)}</span>${(!win&&x.d!==0)?`<span class="price-diff">+${fmt(Math.abs(x.d))} (+${Math.round(Math.abs(x.d)/Math.min(x.pa,x.pb)*100)}%)</span>`:''}</span></div>`;
     return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div><div class="card-title">${esc(x.it.name)}</div><div class="card-meta">${x.it.mfg?esc(x.it.mfg)+' · ':''}${esc(x.it.gtin)}</div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,x.d<0)}${row(B,x.pb,x.d>0)}</div></article>`;
   }).join('') + (l.length>shown.length?'<button type="button" class="more-btn" onclick="cmpMore()">הצג עוד 50</button>':'');
   syncBasketUI();
@@ -564,7 +573,8 @@ async function init(){
     nameLower: row[1].toLowerCase(),
     mfg: row[2] || '',
     prices: row[3] || {},
-    ing: row[4] || null
+    ing: row[4] || null,
+    info: row[5] || {}
   }));
   markReady();
   document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים` + (data.generated_at ? ' · ' + new Date(data.generated_at).toLocaleDateString('he-IL') : '');

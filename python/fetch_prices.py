@@ -46,7 +46,7 @@ def main():
             db.executemany("""INSERT INTO products (gtin,name,manufacturer) VALUES (?,?,?)
                               ON CONFLICT(gtin) DO UPDATE SET name=excluded.name""", prods)
             db.execute("DELETE FROM prices WHERE store_pk=?", (store_pk,))
-            db.executemany("INSERT INTO prices VALUES (?,?,?,?,?)", prices)
+            db.executemany("INSERT INTO prices (store_pk,gtin,price_agorot,price_updated,fetched_at) VALUES (?,?,?,?,?)", prices)
         print(f"{chain}/{store_id}: {len(prices)} מוצרים עלו ל-DB")
     db.close()
 

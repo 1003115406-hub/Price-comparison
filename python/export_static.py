@@ -32,7 +32,8 @@ def main() -> None:
     for r in con.execute(
         """
         SELECT p.gtin, p.name, COALESCE(p.manufacturer, '') AS mfg,
-               pr.store_pk, pr.price_agorot
+               pr.store_pk, pr.price_agorot,
+               pr.name AS sname, pr.qty, pr.unit, pr.unit_price_agorot, pr.uom, pr.weighted
         FROM products p
         JOIN prices pr ON pr.gtin = p.gtin
         ORDER BY p.name
@@ -41,18 +42,23 @@ def main() -> None:
         gtin = r["gtin"]
         entry = grouped.get(gtin)
         if entry is None:
-            entry = [gtin, r["name"], r["mfg"], {}]
+            entry = [gtin, r["name"], r["mfg"], {}, {}]
             grouped[gtin] = entry
         entry[3][str(r["store_pk"])] = int(r["price_agorot"])
+        info = {"n": r["sname"] if r["sname"] != entry[1] else "", "q": r["qty"], "u": r["unit"],
+                "p": r["unit_price_agorot"], "m": r["uom"], "w": r["weighted"]}
+        info = {k: v for k, v in info.items() if v not in (None, "", 0, "0", "0.00", "לא ידוע")}
+        if info:
+            entry[4].setdefault(str(r["store_pk"]), {}).update(info)
 
     # keep the ingredients already in the single database; prices are replaced
     _, old = catalog.load()
-    rows = {catalog.key(g): e for g, e in grouped.items()}
+    rows = {catalog.key(g): e[:4] + [None, e[4]] for g, e in grouped.items()}
     for k, o in old.items():
-        if len(o) < 5:
+        if len(o) < 5 or not o[4]:
             continue
         if k in rows:
-            rows[k].append(o[4])
+            rows[k][4] = o[4]
         elif "t" in o[4]:
             rows[k] = [o[0], o[1], o[2], {}, o[4]]
     catalog.save(stores, rows)

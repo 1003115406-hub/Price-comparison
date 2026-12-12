@@ -49,7 +49,11 @@ def main():
             skipped += 1; continue
         prods[gtin] = (gtin, g("ItemName")[:255], g("ManufactureName")[:255])
         agorot = int((Decimal(price) * 100).to_integral_value())
-        prices.append((gtin, agorot, g("PriceUpdateTime") or None))
+        up = g("UnitOfMeasurePrice")
+        prices.append((gtin, agorot, g("PriceUpdateTime") or g("PriceUpdateDate") or None,
+                       g("ItemName")[:255], g("Quantity"), g("UnitQty"),
+                       int((Decimal(up) * 100).to_integral_value()) if up else None,
+                       g("UnitOfMeasure"), int((g("bIsWeighted") or g("BisWeighted")) == "1")))
 
     pathlib.Path(a.db).parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(a.db)
@@ -63,7 +67,7 @@ def main():
         db.executemany("""INSERT INTO products (gtin,name,manufacturer) VALUES (?,?,?)
                           ON CONFLICT(gtin) DO UPDATE SET name=excluded.name""", list(prods.values()))
         db.execute("DELETE FROM prices WHERE store_pk=?", (pk,))
-        db.executemany("INSERT INTO prices VALUES (?,?,?,?,?)", [(pk, g, p, t, now) for g, p, t in prices])
+        db.executemany("INSERT INTO prices VALUES (?,?,?,?,?,?,?,?,?,?,?)", [(pk, g, p, t, now, *x) for g, p, t, *x in prices])
     print(f"{a.chain}/{a.store_id}: loaded {len(prices)} prices, skipped {skipped}")
     db.close()
 
