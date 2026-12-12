@@ -5,15 +5,27 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Show HTML around download links (store 067, full prices)
+      - name: Try filter variants
         run: |
-          curl -sS -L -m 40 -A "Mozilla/5.0 (personal price-comparison project)" -o /tmp/l.html -w "status=%{http_code} size=%{size_download}\n" "https://www.citymarket-shops.co.il/?p=1&s=067&f=1&t=1"
           python3 - <<'PY'
-          import re
-          t = open('/tmp/l.html', encoding='utf-8', errors='replace').read()
-          ms = list(re.finditer(r'downloadFile', t))
-          print('download links:', len(ms))
-          for m in ms[:3]:
-              print('-----')
-              print(t[max(0, m.start()-700): m.start()+150])
+          import re, time, urllib.request
+          B = 'https://www.citymarket-shops.co.il/'
+          def get(q):
+              req = urllib.request.Request(B + q, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
+              return urllib.request.urlopen(req, timeout=40).read().decode('utf-8', 'replace')
+          for q in ['?p=1&s=&f=&t=&d=', '?p=1&s=067&f=&t=&d=', '?p=1&s=&f=1&t=1&d=', '?p=1&s=067&f=1&t=1&d=', '?p=1&s=067&f=1&t=1']:
+              t = get(q)
+              n = len(re.findall('downloadFile', t))
+              print('=== ' + q + ' -> size', len(t), 'download links', n)
+              if n and q.startswith('?p=1&s=&f=&t='):
+                  m = re.search('downloadFile', t)
+                  print(t[max(0, m.start()-900): m.start()+120])
+              time.sleep(1)
+              if n:
+                  names = re.findall(r'(?:Price|Promo|Stores)[A-Za-z]*\d{6,}[\w.\-]*', t)
+                  print('names sample:', names[:8])
+              else:
+                  body = re.sub(r'<[^>]+>', ' ', t)
+                  body = re.sub(r'\s+', ' ', body)
+                  print('text tail:', body[-300:])
           PY
