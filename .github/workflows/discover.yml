@@ -5,26 +5,41 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect root form and scripts
+      - name: Check JS and unfiltered s=067 and t=3
         run: |
           python3 - <<'PY'
-          import re, urllib.request
+          import gzip, re, time, urllib.request
+          import xml.etree.ElementTree as ET
           B = 'https://www.citymarket-shops.co.il/'
-          req = urllib.request.Request(B, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
-          txt = urllib.request.urlopen(req, timeout=40).read().decode('utf-8', 'replace')
-          print('FORMS:', re.findall(r'<form[^>]*>', txt))
-          print('INPUTS:', re.findall(r'<input[^>]*>', txt))
-          for sel in re.findall(r'<select[^>]*>.*?</select>', txt, re.S):
-              tag = sel.split('>', 1)[0] + '>'
-              opts = re.findall(r'<option[^>]*>.*?</option>', sel, re.S)
-              if len(opts) < 20:
-                  print('SELECT:', tag, [re.sub(r'\s+', ' ', o).strip() for o in opts])
-              else:
-                  print('SELECT:', tag, 'options:', len(opts))
-                  for o in opts:
-                      if any(k in o for k in ['הרצל', '067', 'פתח']):
-                          print('  MATCH:', re.sub(r'\s+', ' ', o).strip())
-          for sc in re.findall(r'<script[^>]*>(.*?)</script>', txt, re.S):
-              if sc.strip():
-                  print('SCRIPT:', sc.strip()[:1000])
+          def get(q, raw=False):
+              req = urllib.request.Request(B + q, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
+              data = urllib.request.urlopen(req, timeout=40).read()
+              return data if raw else data.decode('utf-8', 'replace')
+
+          t0 = get('')
+          print('SCRIPTS:', re.findall(r'<script[^>]+src=["\x27]([^"\x27]+)', t0))
+          time.sleep(1)
+
+          for q in ['?p=1&s=067&f=&t=&d=', '?p=1&s=&f=&t=3&d=', '?p=1&s=067&f=1&t=1&d=2026-12-11']:
+              t = get(q)
+              names = re.findall(r'(?:Price|Promo|Stores)(?:Full)?\d+-[^<\s"]+', t)
+              print('Q:', q, 'LEN:', len(t), 'NAMES:', len(names), names[:5])
+              if 'StoresFull' in t:
+                  for tr in re.findall(r'<tr\b.*?</tr>', t, re.S):
+                      if 'StoresFull' in tr:
+                          hm = re.search(r'href="(/downloadFile/[^"]+)"', tr)
+                          if hm:
+                              time.sleep(1)
+                              raw = get(hm.group(1).lstrip('/'), raw=True)
+                              if raw[:2] == b'\x1f\x8b':
+                                  raw = gzip.decompress(raw)
+                              root = ET.fromstring(raw.decode('utf-8-sig', 'replace'))
+                              stores = root.findall('.//Store')
+                              print('StoresFull count:', len(stores))
+                              for st in stores:
+                                  txt = ' | '.join((c.tag + ':' + (c.text or '').strip()) for c in st if c.text and c.text.strip())
+                                  if any(k in txt for k in ['7900', 'הרצל', 'פתח', '067']):
+                                      print('  STORE:', txt)
+                              break
+              time.sleep(1)
           PY
