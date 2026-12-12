@@ -5,20 +5,26 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Check s=067 over last 10 days
+      - name: Unescape ddlStores and check PT stores on 2026-12-10
         run: |
           python3 - <<'PY'
-          import datetime, re, time, urllib.request
+          import html, re, time, urllib.request
           B = 'https://www.citymarket-shops.co.il/'
           def get(q):
               req = urllib.request.Request(B + q, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
               return urllib.request.urlopen(req, timeout=40).read().decode('utf-8', 'replace')
 
-          today = datetime.date(2026, 12, 12)
-          for i in range(1, 12):
-              d = (today - datetime.timedelta(days=i)).isoformat()
-              txt = get(f'?p=1&s=067&f=&t=&d={d}')
-              names = re.findall(r'(?:Price|Promo|Stores)(?:Full)?\d+-[^<\s"]+', txt)
-              print(d, 'LEN:', len(txt), 'NAMES:', len(names), names[:4])
+          t = get('')
+          sel = re.search(r'<select[^>]*id="ddlStores"[^>]*>(.*?)</select>', t, re.S)
+          if sel:
+              for val, lbl in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>(.*?)</option>', sel.group(1), re.S):
+                  u = html.unescape(lbl).strip()
+                  if any(k in u for k in ['פתח', 'הרצל', 'בינ', '067']):
+                      print('OPT:', val, u)
+          time.sleep(1)
+          for s in ['052', '054', '055', '029']:
+              t2 = get(f'?p=1&s={s}&f=1&t=1&d=2026-12-10')
+              names = re.findall(r'PriceFull\d+-[^<\s"]+', t2)
+              print('2026-12-10 store', s, 'rows:', len(names), names[:2])
               time.sleep(0.8)
           PY
