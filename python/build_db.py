@@ -21,7 +21,7 @@ def main():
             print("SKIP (no file yet):", s["glob"]); continue
         subprocess.run([sys.executable, str(ROOT / "python" / "load_portal_file.py"), f,
                         "--chain", s["chain"], "--store-id", s["store_id"], "--name", s["name"],
-                        "--address", s["address"], "--city", s["city"], "--db", str(db)], check=True)
+                        "--address", s["address"], "--city", s["city"], "--db", str(db)] + (["--keep-names"] if s.get("keep_names") else []), check=True)
 
 if __name__ == "__main__":
     main()

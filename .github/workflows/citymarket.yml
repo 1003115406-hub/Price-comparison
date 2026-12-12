@@ -33,7 +33,12 @@ jobs:
         continue-on-error: ${{ github.event_name != 'schedule' }}
         run: python python/citymarket_fetch.py --store 029
 
-      - name: Build database from the two configured target branches
+      - name: Fetch Shufersal Express Shapira, KKL 35 (branch 334)
+        id: fetch_shufersal
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: python python/shufersal_fetch.py --store 334
+
+      - name: Build database from the configured target branches
         run: python python/build_db.py
 
       - name: Verify that only the selected branches were loaded
@@ -50,7 +55,7 @@ jobs:
           ).fetchall()
           products = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
           prices = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
-          allowed = {("carrefour", "407"), ("city-market", "029")}
+          allowed = {("carrefour", "407"), ("city-market", "029"), ("shufersal", "334")}
           actual = {(row[0], row[1]) for row in stores}
           print("STORES:", stores)
           print("PRODUCTS:", products)
@@ -74,7 +79,7 @@ jobs:
           from pathlib import Path
           payload = json.loads(Path("docs/data.json").read_text(encoding="utf-8"))
           ids = {str(s["store_id"]) for s in payload["stores"]}
-          assert ids <= {"407", "029"}, f"Unexpected store IDs in Pages data: {ids}"
+          assert ids <= {"407", "029", "334"}, f"Unexpected store IDs in Pages data: {ids}"
           assert payload["stores"] and payload["items"], "Pages export is empty"
           print(f"Pages export: {len(payload['stores'])} stores, {len(payload['items'])} products")
           PY
@@ -99,7 +104,7 @@ jobs:
           retention-days: 14
 
       - name: Flag a failed City Market download
-        if: steps.fetch.outcome == 'failure'
+        if: steps.fetch.outcome == 'failure' || steps.fetch_shufersal.outcome == 'failure'
         run: |
-          echo "Download failed: the site was built from the older committed file"
+          echo "Download failed (City Market or Shufersal): the site was built from the older committed file"
           exit 1
