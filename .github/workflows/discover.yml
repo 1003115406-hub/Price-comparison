@@ -16,21 +16,19 @@ jobs:
               data = urllib.request.urlopen(req, timeout=40).read()
               return data if raw else data.decode('utf-8', 'replace')
 
-          # 1. Check ?p=1&s=067 (no f/t/d)
           t = get('?p=1&s=067')
           for sel in re.findall(r'<select[^>]*>.*?</select>', t, re.S):
-              name = re.search(r'name=["']([^"']+)', sel)
-              opts = re.findall(r'<option[^>]*value=["']([^"']*)["'][^>]*>(.*?)</option>', sel, re.S)
+              name = re.search(r'name=["\x27]([^"\x27]+)', sel)
+              opts = re.findall(r'<option[^>]*value=["\x27]([^"\x27]*)["\x27][^>]*>(.*?)</option>', sel, re.S)
               if name and name.group(1) != 's':
                   print('SELECT', name.group(1), [(v, re.sub(r'\s+', ' ', lbl).strip()) for v, lbl in opts[:10]])
           files_067 = re.findall(r'(?:Price|Promo|Stores)(?:Full)?\d+-[^<\s"]+', t)
           print('s=067 default files:', len(files_067), files_067[:10])
           time.sleep(1)
 
-          # 2. Check yesterday or first date option if any
-          d_opts = re.findall(r'<select[^>]*name=["']d["'][^>]*>(.*?)</select>', t, re.S)
+          d_opts = re.findall(r'<select[^>]*name=["\x27]d["\x27][^>]*>(.*?)</select>', t, re.S)
           if d_opts:
-              vals = re.findall(r'value=["']([^"']+)["']', d_opts[0])
+              vals = re.findall(r'value=["\x27]([^"\x27]+)["\x27]', d_opts[0])
               print('d values:', vals[:10])
               for dv in vals[1:3]:
                   t2 = get(f'?p=1&s=067&f=1&t=1&d={dv}')
@@ -38,17 +36,14 @@ jobs:
                   print(f's=067 d={dv} PriceFull:', len(f2), f2[:5])
                   time.sleep(1)
 
-          # 3. Check StoresFull (?p=1&s=&f=1&t=3)
           t3 = get('?p=1&s=&f=1&t=3')
-          m = re.search(r'href="(/downloadFile/[^"]+)"[^>]*>.*?StoresFull[^<]*', t3, re.S)
-          if not m:
-              # try finding row with StoresFull
-              for tr in re.findall(r'<tr\b.*?</tr>', t3, re.S):
-                  if 'StoresFull' in tr:
-                      hm = re.search(r'href="(/downloadFile/[^"]+)"', tr)
-                      if hm:
-                          m = hm
-                          break
+          m = None
+          for tr in re.findall(r'<tr\b.*?</tr>', t3, re.S):
+              if 'StoresFull' in tr:
+                  hm = re.search(r'href="(/downloadFile/[^"]+)"', tr)
+                  if hm:
+                      m = hm
+                      break
           if m:
               time.sleep(1)
               raw = get(m.group(1).lstrip('/'), raw=True)
