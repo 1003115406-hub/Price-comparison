@@ -3,7 +3,6 @@
 Usage: python python/citymarket_fetch.py --store 067
 Saves to data/raw/citymarket/<store>/<original file name>.
 Exit codes: 0 ok | 1 inner <StoreID> mismatch | 2 no full PriceFull row found.
-The portal currently returns no file rows for branch 067; this script fails closed.
 """
 import argparse
 import gzip
@@ -29,13 +28,13 @@ def get(url):
 
 def parse_rows(page):
     rows = []
-    for tr in re.findall(r"<tr\\b.*?</tr>", page, re.S | re.I):
+    for tr in re.findall(r"<tr\b.*?</tr>", page, re.S | re.I):
         match = re.search(r"""href=["']([^"']*downloadFile/[^"']+)["']""", tr, re.I)
         if not match:
             continue
         cells = [
             html.unescape(re.sub(r"<[^>]+>", " ", cell)).strip()
-            for cell in re.findall(r"<t[dh]\\b.*?</t[dh]>", tr, re.S | re.I)
+            for cell in re.findall(r"<t[dh]\b.*?</t[dh]>", tr, re.S | re.I)
         ]
         rows.append((match.group(1), cells))
     return rows
@@ -43,14 +42,14 @@ def parse_rows(page):
 
 def file_name(cells):
     for cell in cells:
-        match = re.search(r"PriceFull[\\w.\\-]+", cell, re.I)
+        match = re.search(r"PriceFull[\w.\-]+", cell, re.I)
         if match:
             return match.group(0)
     return None
 
 
 def stamp(name):
-    digits = re.findall(r"\\d+", name)
+    digits = re.findall(r"\d+", name)
     return digits[-1] if len(digits[-1]) >= 12 else "".join(digits[-2:])
 
 
@@ -71,7 +70,7 @@ def main():
             "| rows:", len(rows),
             "| download links:", len(re.findall(r"downloadFile", page, re.I)),
         )
-        print("Portal may list the branch in its selector without publishing a price file.")
+        print("The portal may list the branch in its selector without publishing a price file.")
         sys.exit(2)
 
     name, href = max(candidates, key=lambda item: stamp(item[0]))
@@ -79,7 +78,7 @@ def main():
 
     time.sleep(1)
     data = get(BASE + href)
-    raw = gzip.decompress(data) if data[:2] == b"\\x1f\\x8b" else data
+    raw = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
     root = ET.fromstring(raw.decode("utf-8-sig"))
     inner_store = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
     items = root.find("Items")
