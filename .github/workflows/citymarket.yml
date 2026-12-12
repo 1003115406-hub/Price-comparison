@@ -13,6 +13,38 @@ jobs:
           python-version: '3.12'
       - name: Install Python dependencies
         run: pip install -r python/requirements.txt
+      - name: Assemble Carrefour 407 PriceFull if chunked
+        run: |
+          python3 - <<'PY'
+          import base64, glob, gzip, lzma, os, re
+          from xml.sax.saxutils import escape
+
+          chunk_dir = "data/raw/carrefour/407"
+          chunk_files = sorted(glob.glob(f"{chunk_dir}/.c[0-9][0-9].txt"))
+          if chunk_files:
+              parts = []
+              for f in chunk_files:
+                  lines = open(f, "r", encoding="utf-8").read().splitlines()
+                  parts.append(re.sub(r"\s+", "", "".join(lines[1:])))
+              raw_tsv = lzma.decompress(base64.b64decode("".join(parts))).decode("utf-8")
+              rows = [line.split("\t") for line in raw_tsv.splitlines() if line.strip()]
+              xml_lines = ['<?xml version="1.0" encoding="utf-8"?>', '<Root>', '  <StoreID>407</StoreID>', '  <Items>']
+              for r in rows:
+                  code, name, mfg, price, upd = (r + [""] * 5)[:5]
+                  xml_lines.append(
+                      f'    <Item><ItemCode>{escape(code)}</ItemCode><ItemName>{escape(name)}</ItemName>'
+                      f'<ManufactureName>{escape(mfg)}</ManufactureName><ItemPrice>{escape(price)}</ItemPrice>'
+                      f'<PriceUpdateTime>{escape(upd)}</PriceUpdateTime></Item>'
+                  )
+              xml_lines.extend(['  </Items>', '</Root>'])
+              out_gz = f"{chunk_dir}/PriceFull7290055700007-001-407-20261212-051007.gz"
+              with gzip.open(out_gz, "wb") as gz:
+                  gz.write("\n".join(xml_lines).encode("utf-8"))
+              print(f"Assembled {len(rows)} items into {out_gz}")
+              for f in chunk_files + glob.glob(f"{chunk_dir}/.part*.txt"):
+                  if os.path.exists(f):
+                      os.remove(f)
+          PY
       - name: Fetch latest City Market PriceFull (branch 029)
         run: python python/citymarket_fetch.py --store 029
       - name: Build prices.db from data/raw
@@ -35,7 +67,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/raw
-          git diff --cached --quiet || (git commit -m "data: latest City Market 029 PriceFull" && git push)
+          git diff --cached --quiet || (git commit -m "data: assemble Carrefour 407 and latest City Market 029 PriceFull" && git push)
       - uses: actions/upload-artifact@v4
         with:
           name: prices-db
