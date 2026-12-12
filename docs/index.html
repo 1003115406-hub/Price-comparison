@@ -257,16 +257,24 @@ function canonIng(x){
   ING_CACHE.set(x, r); return r;
 }
 
+const KNOWN_KEY = 'price_comp_known_v1';
 function initSelectedStores(){
   const allIds = STORES.map(s=>String(s.id));
+  const remember = ()=>{ try{ localStorage.setItem(KNOWN_KEY, JSON.stringify(allIds)); }catch{} };
   try{
     const saved = JSON.parse(localStorage.getItem(STORES_KEY)||'null');
     if(Array.isArray(saved)){
       const valid = saved.map(String).filter(id=>allIds.includes(id));
-      if(valid.length){ SELECTED_STORES = new Set(valid); return; }
+      if(valid.length){
+        // a store the visitor has never seen (e.g. a newly added branch) starts selected
+        let known = null; try{ known = JSON.parse(localStorage.getItem(KNOWN_KEY)||'null'); }catch{}
+        const seen = Array.isArray(known) ? known.map(String) : valid;
+        for(const id of allIds) if(!seen.includes(id) && !valid.includes(id)) valid.push(id);
+        SELECTED_STORES = new Set(valid); remember(); return;
+      }
     }
   }catch{}
-  SELECTED_STORES = new Set(allIds);
+  SELECTED_STORES = new Set(allIds); remember();
 }
 function saveSelectedStores(){
   localStorage.setItem(STORES_KEY, JSON.stringify([...SELECTED_STORES]));
@@ -498,12 +506,13 @@ function runSearch(){
 }
 
 
-const CMP = {tab:'a', q:'', sort:'diff', limit:50, shared:null, built:false};
+const CMP = {tab:'a', q:'', sort:'diff', limit:50, shared:null, built:false, ai:0, bi:1};
+function cmpPair(){ return [STORES[CMP.ai]||STORES[0], STORES[CMP.bi]||STORES[1]]; }
 function cmpPct(x){ return Math.abs(x.d)/Math.max(x.pa,x.pb); }
 function renderCompare(){
   const el = document.getElementById('compareView');
   if(STORES.length<2 || !ALL_ITEMS.length){ el.innerHTML='<div class="empty-box">צריך נתונים משני סניפים.</div>'; return; }
-  const A=STORES[0], B=STORES[1], ia=String(A.id), ib=String(B.id);
+  const [A,B]=cmpPair(), ia=String(A.id), ib=String(B.id);
   if(!CMP.shared){
     CMP.shared=[];
     for(const it of ALL_ITEMS){ const pa=it.prices[ia], pb=it.prices[ib]; if(pa==null||pb==null) continue; CMP.shared.push({it,pa,pb,d:pa-pb,sus:suspect(it,[ia,ib])}); }
@@ -513,7 +522,9 @@ function renderCompare(){
     const avg=l=>{ l=l.filter(x=>!x.sus); return l.length?Math.round(l.reduce((s,x)=>s+cmpPct(x),0)/l.length*100):0; };
     const nSus=S.filter(x=>x.sus).length;
     CMP.cnt={a:aC.length,b:bC.length,e:eq};
-    el.innerHTML = `
+    const opts = sel => STORES.map((s,i)=>`<option value="${i}" ${i===sel?'selected':''}>${esc(s.label)}</option>`).join('');
+    const picker = STORES.length>2 ? `<div class="cmp-tools"><select class="sort-select" id="cmpA" aria-label="סניף ראשון">${opts(CMP.ai)}</select><span style="align-self:center">מול</span><select class="sort-select" id="cmpB" aria-label="סניף שני">${opts(CMP.bi)}</select></div>` : '';
+    el.innerHTML = picker + `
       <p class="results-meta">מוצרים זהים = אותו ברקוד בשני הסניפים. מוצרי מותג פרטי של רשת בודדת לא נכללים. ${nSus.toLocaleString('he-IL')} מוצרים עם פער חריג או כמות שונה מסומנים באזהרה ולא נכללים בממוצעי הפער.</p>
       <div class="cmp-sum">
         <div class="cmp-box"><b>${S.length.toLocaleString('he-IL')}</b><span>מוצרים זהים בשני הסניפים</span></div>
@@ -534,13 +545,20 @@ function renderCompare(){
     el.querySelectorAll('#cmpSeg button').forEach(b=>b.addEventListener('click',()=>{CMP.tab=b.dataset.t;CMP.limit=50;renderCmpList();}));
     document.getElementById('cmpQ').addEventListener('input',e=>{CMP.q=e.target.value.trim().toLowerCase();CMP.limit=50;renderCmpList();});
     document.getElementById('cmpSort').addEventListener('change',e=>{CMP.sort=e.target.value;CMP.limit=50;renderCmpList();});
+    const pick = which => e => {
+      const v = Number(e.target.value);
+      if(which==='a'){ if(v===CMP.bi) CMP.bi = CMP.ai; CMP.ai = v; } else { if(v===CMP.ai) CMP.ai = CMP.bi; CMP.bi = v; }
+      CMP.shared=null; CMP.built=false; CMP.tab='a'; CMP.q=''; CMP.limit=50; renderCompare();
+    };
+    const ea=document.getElementById('cmpA'), eb=document.getElementById('cmpB');
+    if(ea) ea.addEventListener('change',pick('a')); if(eb) eb.addEventListener('change',pick('b'));
     CMP.built=true;
   }
   renderCmpList();
 }
 function cmpMore(){ CMP.limit+=50; renderCmpList(); }
 function renderCmpList(){
-  const A=STORES[0], B=STORES[1];
+  const [A,B]=cmpPair();
   document.querySelectorAll('#cmpSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===CMP.tab));
   let l = CMP.shared.filter(x=> CMP.tab==='a'?x.d<0 : CMP.tab==='b'?x.d>0 : x.d===0);
   if(CMP.q){ const w=CMP.q.split(/\s+/).filter(Boolean); l=l.filter(x=>w.every(t=>x.it.nameLower.includes(t)||x.it.gtin.includes(t))); }
