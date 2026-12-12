@@ -10,8 +10,8 @@ OUT = ROOT / "stores.json"
 
 # chain -> (street needles; ANY one must appear, city needles; ANY one must appear)
 TARGETS = {
-    "carrefour": [["חפץ חיים", "חפץ-חיים"], ["פתח תקווה", "פתח-תקווה", "פ\"ת"]],
-    "city-market": [["הרצל"], ["פתח תקווה", "פתח-תקווה", "פ\"ת"]],
+    "carrefour": (["חפץ חיים", "חפץ-חיים"], ["פתח תקווה", "פתח-תקווה", 'פ"ת', "7900"]),
+    "city-market": (["הרצל"], ["פתח תקווה", "פתח-תקווה", 'פ"ת', "7900"]),
 }
 
 def text(s):
@@ -28,6 +28,9 @@ def main():
         in_city = [s for s in stores if any(c in text(s) for c in cities)]
         exact = [s for s in in_city if any(st in text(s) for st in streets)]
         report.append(f"[{chain}] total={len(stores)} petah-tikva={len(in_city)} street-match={len(exact)}")
+        street_any = [s for s in stores if any(st in text(s) for st in streets) and s not in in_city]
+        for s in street_any:
+            report.append(f"   (street only, other city) store_id={s.store_id} | {s.name} | {s.address} | {s.city}")
         for s in in_city:
             mark = "*" if s in exact else " "
             report.append(f" {mark} store_id={s.store_id} | {s.name} | {s.address} | {s.city} | {s.sub_chain_name}")

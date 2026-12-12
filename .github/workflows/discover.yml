@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/discover.yml'
+      - 'python/discover.py'
   workflow_dispatch:
 jobs:
   discover:
@@ -12,6 +13,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: curl -s -m 8 https://ipinfo.io/country || true
       - run: pip install -r python/requirements.txt
       - run: cd python && python discover.py
