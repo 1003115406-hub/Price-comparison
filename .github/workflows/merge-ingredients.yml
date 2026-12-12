@@ -1,0 +1,39 @@
+name: merge-ingredients
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*ingredients*.json'
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Merge uploaded ingredient files into docs/data.json
+        run: |
+          shopt -s nullglob
+          for f in *ingredients*.json; do
+            python3 python/catalog.py merge "$f"
+            git rm -q "$f"
+          done
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.json
+          if git diff --cached --quiet; then echo "Nothing to merge"; else
+            git commit -m "data: merge uploaded ingredients"
+            git pull --rebase
+            git push
+          fi

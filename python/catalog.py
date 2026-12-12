@@ -53,6 +53,20 @@ def add(file):
     print("added/updated", n, "| rows:", len(rows))
 
 
+def merge(file):
+    """Adds the ingredients from a data.json-shaped file. Prices in it are ignored; unknown barcodes are skipped."""
+    other = json.loads(pathlib.Path(file).read_text(encoding="utf-8-sig"))["items"]
+    stores, rows = load()
+    n = 0
+    for r in other:
+        k = key(r[0])
+        if k in rows and len(r) > 4 and r[4] and r[4].get("t"):
+            set_ing(rows, k, rows[k][1], r[4]); n += 1
+    save(stores, rows)
+    print("merged", n, "of", len(other))
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "add": add(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "merge": merge(sys.argv[2])
     else: print(__doc__)
