@@ -138,6 +138,22 @@ body{
 .qty-ctrl{display:flex;align-items:center;gap:6px}
 .qty-btn{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer}
 .clear-basket-btn{margin-top:12px;width:100%;padding:10px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:10px;font-weight:700;cursor:pointer}
+.alt-link{margin-top:4px;border:0;background:none;color:var(--brand);font-weight:700;font-size:.8rem;padding:2px 0;cursor:pointer}
+.alt-panel{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 10px}
+.alt-head{font-size:.84rem;font-weight:700;margin-bottom:8px}
+.alt-modes{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.alt-modes button{flex:1;min-width:120px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 6px;font-size:.8rem;font-weight:700;cursor:pointer}
+.alt-modes button.on{background:var(--brand-soft);border-color:var(--brand)}
+.alt-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.alt-name{font-size:.88rem;font-weight:600;line-height:1.35}
+.alt-meta{font-size:.74rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.alt-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.alt-diff{font-size:.74rem;font-weight:700;white-space:nowrap}
+.alt-diff.good{color:var(--win-ink)}
+.alt-diff.bad{color:var(--diff-ink)}
+.alt-diff.na{color:var(--muted);font-weight:600}
+.alt-acts{display:flex;gap:5px}
+.alt-acts .add-btn{padding:5px 9px;font-size:.76rem}
 </style>
 </head>
 <body>
@@ -241,10 +257,11 @@ const KNOWN_KEY = 'price_comp_known_v2';
 // ---- loading: one file per branch (docs/data/prices/<chain>-<store>.json), fetched only for selected branches ----
 function ready(){ for(const id of SELECTED_STORES) if(!LOADED.has(id)) return false; return true; }
 function rebuildItems(){
+  SIM.ver++;
   const order = STORES.map(s=>String(s.id));
   for(const it of ITEMS.values()){
     if(!it._d) continue;
-    it._d = 0;
+    it._d = 0; it._tk = null; it._sz = undefined;
     it.nameLower = [it.name, ...order.map(id=>it.info[id]).filter(Boolean).map(x=>x.n||'')].join(' ').toLowerCase();
   }
   ALL_ITEMS = [...ITEMS.values()].sort((a,b)=> a.name<b.name?-1 : a.name>b.name?1 : a.gtin<b.gtin?-1 : a.gtin>b.gtin?1 : 0);
@@ -477,17 +494,216 @@ function renderBasketSheet(){
     </div>
   `).join('');
   const nowP = new Map(ALL_ITEMS.map(x=>[x.gtin,x.prices]));
-  lEl.innerHTML = items.map(it=>`
+  lEl.innerHTML = items.map(it=>{
+    const src = ITEMS.get(it.gtin), open = src && ALT.open===it.gtin;
+    return `
     <div class="basket-item">
       <div><div style="font-size:.9rem;font-weight:600">${esc(it.name)}</div>
-      <div style="font-size:.74rem;color:#64748b">${activeStores().map(s=>{ const p=(nowP.get(it.gtin)||{})[String(s.id)]; return esc(s.label)+': '+(p!=null?fmt(p):'לא נמצא'); }).join(' · ')}</div></div>
+      <div style="font-size:.74rem;color:#64748b">${activeStores().map(s=>{ const p=(nowP.get(it.gtin)||{})[String(s.id)]; return esc(s.label)+': '+(p!=null?fmt(p):'לא נמצא'); }).join(' · ')}</div>
+      ${src?`<button type="button" class="alt-link" onclick="toggleAlt('${esc(it.gtin)}')">${open?'סגור חלופות ▴':'חלופות דומות ▾'}</button>`:''}</div>
       <div class="qty-ctrl">
         <button type="button" class="qty-btn" onclick="changeQty('${esc(it.gtin)}',-1)">−</button>
         <span>${it.qty||1}</span>
         <button type="button" class="qty-btn" onclick="changeQty('${esc(it.gtin)}',1)">+</button>
       </div>
-    </div>
-  `).join('');
+    </div>${open?altPanel(src):''}`;
+  }).join('');
+}
+// ---- similar products: alternatives for a basket item ----
+// Similarity = idf-weighted overlap of the product-type words (the item's own manufacturer words are dropped, so another
+// brand of the same thing still matches) + how close the pack size is. Pure client side, on whatever branches are loaded.
+const SIM = {ver:0, built:-1, idf:new Map(), post:new Map()};
+const SIM_MAX_POST = 5000;      // a word shared by more items than this is too common to find candidates with (it still counts in the score)
+const SIM_RARE = 25;            // words with fewer items than this get a proportionally lower weight
+const SIM_MIN = 0.4;            // minimum score to be listed at all
+const SIM_CHEAP = 0.55;         // the 'cheaper per unit' view only lists close matches, so a cheap but unrelated item never tops it
+const SIM_CHEAP_RATIO = 3;      // ...and packs within this many times the size, so a 9 L multipack is not offered for a 1.5 L bottle
+const SIM_STOP = new Set(['עם','של','את','על','או','גם','בטעם','טעם','מארז','יח','יחידות','יחידה','גרם','גר','קג','קילו','קילוגרם','מל','מיליליטר','ליטר','מטר','ארוז','מהדרין']);
+function simWords(s){
+  s = String(s||'').toLowerCase().replace(/["'`´׳״’‘]/g,'');
+  const out = [];
+  s = s.replace(/(\d+(?:[.,]\d+)?)\s*%/g, (_,n)=>{ out.push(n.replace(',','.')+'%'); return ' '; });   // fat / alcohol percentages are meaningful
+  for(let t of s.split(/[^0-9a-zא-ת]+/)){
+    t = t.replace(/[0-9]/g,'');
+    if(t.length>=5 && t[0]==='ה') t = t.slice(1);
+    if(t.length<2 || SIM_STOP.has(t)) continue;
+    out.push(t);
+  }
+  return out;
+}
+function simTok(it){
+  if(it._tk) return it._tk;
+  const mf = new Set(simWords(it.mfg));
+  let w = simWords(it.name);
+  for(const id in it.info){ const n = it.info[id].n; if(n) w = w.concat(simWords(n)); }
+  const kept = w.filter(t=>!mf.has(t));
+  it._tk = [...new Set(kept.length ? kept : w)];
+  it._ts = new Set(it._tk);
+  return it._tk;
+}
+function simEnsure(){
+  if(SIM.built===SIM.ver) return;
+  const df = new Map(); SIM.post = new Map();
+  for(const it of ITEMS.values()){
+    for(const t of simTok(it)){ df.set(t,(df.get(t)||0)+1); let l = SIM.post.get(t); if(!l) SIM.post.set(t, l=[]); l.push(it); }
+  }
+  const n = ITEMS.size || 1; SIM.idf = new Map();
+  // idf, but a word used by only a handful of items is more likely a brand or a flavour than the product type, so it counts for less
+  for(const [t,c] of df) SIM.idf.set(t, Math.log(1 + n/(1+c)) * Math.min(1, c/SIM_RARE));
+  SIM.built = SIM.ver;
+}
+// pack size read from the product name when the price file has none ("1.5 ל", "500 גרם", "6*1.5 ליטר", "12 יח'")
+function sizeFromName(name){
+  const s = String(name||'').toLowerCase().replace(/["'`´׳״’‘]/g,'').replace(/,/g,'.');
+  let m = s.match(/(?:(\d+(?:\.\d+)?)\s*[*x×]\s*)?(\d+(?:\.\d+)?)\s*(קילוגרם|קילו|קג|מיליליטר|מל|ליטר|גרם|גר|ג|ל)(?![א-ת])/);
+  if(m){   // "6*1.5 ליטר" and "330*6 מ"ל": the product of the two numbers, in the unit that follows
+    const k = m[1] ? Number(m[1]) : 1, v = Number(m[2]) * k, u = m[3];
+    if(!(v>0)) return null;
+    if(u==='קילוגרם'||u==='קילו'||u==='קג') return {fam:'g', v:v*1000};
+    if(u==='מיליליטר'||u==='מל') return {fam:'ml', v};
+    if(u==='ליטר'||u==='ל') return {fam:'ml', v:v*1000};
+    return {fam:'g', v};
+  }
+  m = s.match(/(\d+)\s*(?:יחידות|יח)(?![א-ת])/);
+  return m && Number(m[1])>0 ? {fam:'u', v:Number(m[1])} : null;
+}
+const SZ_MAX = {g:50000, ml:50000, u:1000, m:1000};   // larger values are data errors (e.g. grams filed as litres, "3000 ק"ג")
+function nameSize(o){ if(o._sz === undefined) o._sz = sizeFromName(o.n || o.name); return o._sz; }
+// pack size of the item in one branch: the structured f/z when sane, else the size written in the name.
+// If the two disagree on the unit family (a known error in one chain's file: grams labelled as litres) the name wins.
+function itemSize(it, sid){
+  const x = sid ? it.info[sid] : null;
+  const a = (x && x.f && x.z>0 && x.z<=SZ_MAX[x.f]) ? {fam:x.f, v:x.z} : null;
+  const nm = (x && x.n ? nameSize(x) : null) || nameSize(it);
+  if(a && nm) return a.fam===nm.fam ? a : nm;
+  return a || nm;
+}
+function anySize(it, sids){
+  for(const id of sids){ const z = itemSize(it, id); if(z) return z; }
+  return null;
+}
+function bestPrice(it, sids){
+  let b = null;
+  for(const id of sids){ const p = it.prices[id]; if(p!=null && (b===null || p<b.price)) b = {sid:id, price:p}; }
+  return b;
+}
+// lowest price per measuring unit (per 100 g / 100 ml / unit / meter) over the given branches; null when no size is known
+function unitPrice(it, sids){
+  let b = null;
+  for(const id of sids){
+    const p = it.prices[id]; if(p==null) continue;
+    const z = itemSize(it, id); if(!z) continue;
+    const v = p / z.v * ((z.fam==='g'||z.fam==='ml') ? 100 : 1);
+    if(b===null || v<b.v) b = {v, fam:z.fam, sid:id};
+  }
+  return b;
+}
+function upLabel(fam){ return fam==='g' ? 'ל-100 גרם' : fam==='ml' ? 'ל-100 מ"ל' : fam==='m' ? 'למטר' : 'ליחידה'; }
+function simSizeScore(a, b){
+  if(!a || !b) return 0.35;
+  if(a.fam!==b.fam) return 0;
+  const r = Math.max(a.v,b.v) / Math.min(a.v,b.v);
+  return r<=1.02 ? 1 : r<=1.5 ? 0.75 : r<=2.5 ? 0.5 : r<=5 ? 0.2 : 0.05;
+}
+// alternatives to `src` among items that have a price in the given branches, best match first
+function similarTo(src, sids){
+  simEnsure();
+  const st = simTok(src); if(!st.length) return [];
+  const idf = t => SIM.idf.get(t) || 0;
+  let wsrc = 0; for(const t of st) wsrc += idf(t);
+  const ssz = anySize(src, sids), sup = unitPrice(src, sids);
+  const seen = new Set([src.gtin]), out = [];
+  for(const t of st){
+    const list = SIM.post.get(t); if(!list || list.length>SIM_MAX_POST) continue;
+    for(const c of list){
+      if(seen.has(c.gtin)) continue; seen.add(c.gtin);
+      const best = bestPrice(c, sids); if(!best) continue;
+      let shared = 0, wc = 0;
+      for(const u of simTok(c)){ const w = idf(u); wc += w; if(src._ts.has(u)) shared += w; }
+      const dice = 2*shared / (wsrc + wc || 1);
+      const csz = anySize(c, sids);
+      const score = 0.75*dice + 0.25*simSizeScore(ssz, csz);
+      if(score < SIM_MIN) continue;
+      const ratio = (ssz && csz && ssz.fam===csz.fam) ? Math.max(ssz.v,csz.v)/Math.min(ssz.v,csz.v) : null;   // how many times bigger/smaller the pack is
+      const up = unitPrice(c, sids);
+      const pct = (sup && up && sup.fam===up.fam && sup.v>0) ? (up.v - sup.v) / sup.v : null;   // < 0 = cheaper per unit than the basket item
+      out.push({it:c, score, best, up, pct, ratio});
+    }
+  }
+  return out.sort((a,b)=>b.score-a.score || a.best.price-b.best.price);
+}
+// ---- alternatives panel inside the basket sheet ----
+const ALT = {open:null, mode:'sim', limit:6, cache:null};
+function storeLabelOf(id){ const s = STORES.find(x=>String(x.id)===String(id)); return s ? s.label : String(id); }
+function fmtSize(z){
+  if(!z) return '';
+  const n = x => String(Math.round(x*100)/100);
+  if(z.fam==='g') return z.v>=1000 ? n(z.v/1000)+' ק"ג' : n(z.v)+' גרם';
+  if(z.fam==='ml') return z.v>=1000 ? n(z.v/1000)+' ליטר' : n(z.v)+' מ"ל';
+  if(z.fam==='m') return n(z.v)+' מטר';
+  return n(z.v)+" יח'";
+}
+function altList(src){
+  const sids = activeStores().map(s=>String(s.id));
+  const key = src.gtin+'|'+sids.join(',')+'|'+SIM.ver;
+  if(!ALT.cache || ALT.cache.key!==key) ALT.cache = {key, list:similarTo(src, sids)};
+  return ALT.cache.list;
+}
+function toggleAlt(g){ ALT.open = ALT.open===g ? null : g; ALT.mode = 'sim'; ALT.limit = 6; renderBasketSheet(); }
+function setAltMode(m){ ALT.mode = m; ALT.limit = 6; renderBasketSheet(); }
+function altMore(){ ALT.limit += 6; renderBasketSheet(); }
+function swapBasketItem(fromG, toG){
+  const b = loadBasket(), cur = b[fromG], to = ITEMS.get(toG);
+  if(!cur || !to) return;
+  delete b[fromG];
+  if(b[toG]) b[toG].qty = (b[toG].qty||1) + (cur.qty||1);
+  else b[toG] = {gtin:to.gtin, name:to.name, manufacturer:to.mfg, qty:cur.qty||1, prices:to.prices};
+  saveBasket(b);
+  ALT.open = null;
+  syncBasketUI(); renderBasketSheet();
+}
+function addAltToBasket(g){
+  const b = loadBasket(), it = ITEMS.get(g);
+  if(!it || b[g]) return;
+  b[g] = {gtin:it.gtin, name:it.name, manufacturer:it.mfg, qty:1, prices:it.prices};
+  saveBasket(b);
+  syncBasketUI(); renderBasketSheet();
+}
+function altPanel(src){
+  const sids = activeStores().map(s=>String(s.id));
+  const sb = bestPrice(src, sids), sup = unitPrice(src, sids);
+  const basket = loadBasket();
+  const all = altList(src);
+  const list = ALT.mode==='cheap'
+    ? all.filter(r=>r.pct!=null && r.pct<-0.005 && r.score>=SIM_CHEAP && r.ratio!=null && r.ratio<=SIM_CHEAP_RATIO).sort((a,b)=>a.pct-b.pct || b.score-a.score)
+    : all;
+  const shown = list.slice(0, ALT.limit);
+  const head = `<div class="alt-head">חלופות ל${esc(src.name)}</div>
+    <div class="alt-meta" style="margin:-4px 0 8px">בסל: ${sb?esc(storeLabelOf(sb.sid))+' '+fmt(sb.price):''}${sup?' · '+fmt(sup.v)+' '+upLabel(sup.fam):' · גודל האריזה לא ידוע, אין השוואה ליחידת מידה'}</div>
+    <div class="alt-modes"><button type="button" class="${ALT.mode==='sim'?'on':''}" onclick="setAltMode('sim')">הכי דומים</button><button type="button" class="${ALT.mode==='cheap'?'on':''}" onclick="setAltMode('cheap')">זולים יותר ליחידת מידה</button></div>`;
+  if(!shown.length){
+    return `<div class="alt-panel">${head}<div class="empty-box" style="padding:14px 10px">${ALT.mode==='cheap'
+      ? (sup ? 'לא נמצאו חלופות קרובות וזולות יותר ליחידת מידה.' : 'אין גודל מוכר למוצר שבסל, ולכן אי אפשר לחפש חלופה זולה ליחידת מידה.')
+      : 'לא נמצאו חלופות דומות בסניפים שנבחרו.'}</div></div>`;
+  }
+  const rows = shown.map(r=>{
+    const it = r.it, inB = Boolean(basket[it.gtin]);
+    const sz = anySize(it, sids);
+    let diff;
+    if(r.pct==null) diff = '<span class="alt-diff na">אין השוואה ליחידת מידה</span>';
+    else if(r.pct < -0.005) diff = `<span class="alt-diff good">זול ב-${Math.round(-r.pct*100)}% ${esc(upLabel(r.up.fam))}</span>`;
+    else if(r.pct > 0.005) diff = `<span class="alt-diff bad">יקר ב-${Math.round(r.pct*100)}% ${esc(upLabel(r.up.fam))}</span>`;
+    else diff = '<span class="alt-diff na">אותו מחיר ליחידת מידה</span>';
+    const meta = [it.mfg, fmtSize(sz), storeLabelOf(r.best.sid)+' '+fmt(r.best.price), r.up?fmt(r.up.v)+' '+upLabel(r.up.fam):''].filter(Boolean).join(' · ');
+    const sn = it.info[r.best.sid] && it.info[r.best.sid].n;
+    return `<div class="alt-row">
+      <div><div class="alt-name">${esc(it.name)}</div>${sn&&sn!==it.name?`<div class="alt-meta">בסניף: ${esc(sn)}</div>`:''}<div class="alt-meta">${esc(meta)}</div></div>
+      <div class="alt-side">${diff}<div class="alt-acts">
+        <button type="button" class="add-btn" onclick="swapBasketItem('${esc(src.gtin)}','${esc(it.gtin)}')">החלף</button>
+        ${inB?'<button type="button" class="add-btn in-basket" disabled>✓ בסל</button>':`<button type="button" class="add-btn" onclick="addAltToBasket('${esc(it.gtin)}')">+ לסל</button>`}
+      </div></div></div>`;
+  }).join('');
+  return `<div class="alt-panel">${head}${rows}${list.length>shown.length?'<button type="button" class="more-btn" style="margin:8px 0 0" onclick="altMore()">הצג עוד</button>':''}</div>`;
 }
 function runSearch(){
   const q = document.getElementById('qInput').value.trim();
