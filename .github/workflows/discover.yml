@@ -3,7 +3,6 @@ on:
   push:
     paths:
       - '.github/workflows/discover.yml'
-      - 'python/discover.py'
   workflow_dispatch:
 jobs:
   discover:
@@ -14,4 +13,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r python/requirements.txt
-      - run: cd python && python discover.py
+      - run: |
+          python - <<'EOF'
+          import israeli_prices as ilp
+          for s in ilp.get_stores('city-market').stores:
+              print('ALL|', s.store_id, '|', s.name, '|', s.address, '|', s.city, '|', s.sub_chain_name)
+          EOF
