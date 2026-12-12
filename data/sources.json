@@ -2,7 +2,7 @@
   {
     "chain": "carrefour",
     "store_id": "407",
-    "name": "בעיר חפץ חיים (1171)",
+    "name": "קרפור סיטי חפץ חיים (1171)",
     "address": "הרצל 28",
     "city": "פתח תקווה",
     "glob": "data/raw/carrefour/407/PriceFull*.gz",
@@ -10,11 +10,11 @@
   },
   {
     "chain": "city-market",
-    "store_id": "067",
-    "name": "סיטי מרקט הרצל 39 (כ.פ.ד בינ\"ו אחזקות)",
-    "address": "הרצל 39",
+    "store_id": "029",
+    "name": "סיטי מרקט עין גנים (029)",
+    "address": "עין גנים 65",
     "city": "פתח תקווה",
-    "glob": "data/raw/citymarket/067/PriceFull*",
+    "glob": "data/raw/citymarket/029/PriceFull*",
     "note": "Fetched by .github/workflows/citymarket.yml via python/citymarket_fetch.py"
   }
 ]
