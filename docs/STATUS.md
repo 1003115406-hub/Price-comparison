@@ -16,7 +16,7 @@ The importer supports this override: `--store-id 407` assigns the file to branch
 Herzl 39 (portal value 067) publishes no price files on citymarket-shops.co.il (0 rows, checked 12 Dec 2026 and the 6 prior days). Other Petah Tikva branches (052, 054, 055) also list no files. By user decision (12 Dec 2026) the comparison uses the only Petah Tikva City Market branch that publishes: Ein Ganim 65, portal value 029. The inner StoreID of its PriceFull file is 029 (verified; 31,607 items).
 
 ## Pages and data pipeline
-The Pages frontend is `docs/index.html` and reads `docs/data.json`. Updating the SQLite database alone does not update the website; the pipeline must export a fresh `docs/data.json` and commit it to the Pages source branch.
+The Pages frontend is `docs/index.html` and reads `docs/data/stores.json` plus one file per selected branch in `docs/data/prices/` (ingredients: `docs/data/ingredients.json`, loaded lazily). Updating the SQLite database alone does not update the website; the pipeline must export a fresh `docs/data.json` and commit it to the Pages source branch.
 
 The build is configured to ingest only Carrefour 407 and City Market 029. Missing source files are skipped by the database builder; the build must stop with a clear error if neither target branch has usable price data. A successful refresh exports the static JSON and pushes it to `main`, which triggers the repository's Pages deployment.
 

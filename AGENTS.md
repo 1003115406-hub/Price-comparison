@@ -1,6 +1,6 @@
 # מדריך ל-AI הבא
 
-נכון ל-12.12.2026 (סעיף ארכיטקטורה 1 הושלם; 2 ו-3 בהמשך). זה המדריך העדכני היחיד. אם משהו כאן סותר את הקוד, הקוד קובע, ויש לתקן את המדריך.
+נכון ל-12.12.2026 (סעיפי ארכיטקטורה 1 ו-2 הושלמו; 3 בהמשך). זה המדריך העדכני היחיד. אם משהו כאן סותר את הקוד, הקוד קובע, ויש לתקן את המדריך.
 
 ## כללים
 - עונים למשתמש בעברית, בקצרה.
@@ -27,8 +27,8 @@
 data/raw/**  -> python/build_db.py (לפי data/sources.json) -> data/prices.db
              -> python/export_static.py -> docs/data/stores.json
                                            docs/data/prices/<chain>-<store_id>.json  (קובץ לכל סניף)
-                                           docs/data/ingredients.json                (נטען עצלות)
-                                           docs/data.json  (עדיין מאגר הרכיבים; ייעלם בסעיף 2)
+             -> python/catalog.py publish -> docs/data/ingredients.json (נטען עצלות)
+data/ingredients.src.json  = מקור האמת היחיד של הרכיבים (בריפו; לא נבנה)
              -> docs/index.html
 ```
 
@@ -39,15 +39,15 @@ data/raw/**  -> python/build_db.py (לפי data/sources.json) -> data/prices.db
 | `python/citymarket_fetch.py` | מוריד PriceFull אחד ועוצר אם StoreID הפנימי שונה |
 | `python/load_portal_file.py` | טוען קובץ PriceFull ל-SQLite |
 | `python/shufersal_fetch.py` | מוריד PriceFull אחד של סניף שופרסל לפי מספר סניף בפורטל, ועוצר אם StoreID הפנימי שונה |
-| `python/catalog.py` | קריאה/כתיבה של docs/data.json; `add <file.json>` להזנת רכיבים ידנית |
+| `python/catalog.py` | קריאה/כתיבה של data/ingredients.src.json ופרסום ל-docs/data/ingredients.json; `add <file.json>` להזנת רכיבים ידנית, `merge <file>` למיזוג קובץ |
 | `schema.sql` | מבנה המסד; מחירים באגורות |
 
 **פורמט האתר (סעיף 1):** `stores.json` = `{generated_at, stores:[{id:"<chain>-<store_id>", chain, store_id, label, item_count, file_date, file}]}`. קובץ סניף = `{s, rows:[[gtin, name, mfg, price_agorot, {n,q,u,f,z,p,m,w}]]}`, ממוין לפי (שם, ברקוד). השם בכל קובץ הוא השם הקנוני שכבר חושב בבנייה (`keep_names` של שופרסל מוחל ב-build_db, כך שקיצור קופה לעולם לא גובר על שם מסניף אחר), ולכן איחוד בדפדפן לא תלוי בסדר הטעינה. הדף טוען רק סניפים נבחרים (`loadStore`), ממזג לפי ברקוד, וממיין לפי (שם, ברקוד) כמו בפורמט הישן. עד שכל הסניפים הנבחרים נטענו, החיפוש/השוואה/סל מציגים "טוען" ולא תוצאות חלקיות. כותרת = מוצרים עם מחיר בסניפים הנבחרים. `ingredients.json` = `{generated_at, queried, items:[[gtin,name,mfg,rec]]}`, נטען רק בעת חיפוש או בלשונית רכיבים.
 
-`docs/data.json` (עד סעיף 2) הוא מאגר הרכיבים (קורא אותו `catalog.py`, `fetch_ingredients.py`, `merge-ingredients`). שורה לכל ברקוד GTIN-14:
-`[gtin, name, manufacturer, {storeKey: agorot}, ingredients|null, {storeKey: {n,q,u,f,z,p,m,w}}]`
-השדות מנורמלים בשלב הבנייה (`python/normalize.py`, נקרא מ-`export_static.py` ומ-`catalog.save`): `q` מספר, `u` שם יחידה לתצוגה, `f`/`z` משפחת יחידה וגודל ביחידת בסיס (g/ml/u/m), `m` תווית "ל-100 גרם" מוכנה; היצרן מנוקה מפיסוק; רכיבים ב-`i` מאוחדים לשם קנוני (salt ו-מלח) ללא כפילויות. האתר רק מציג ומשווה את `f`/`z`, ולא מנרמל בעצמו.
-`storeKey` הוא המספר הפנימי במסד ("1"/"2"), לא מספר הסניף.
+**רכיבים (סעיף 2):** `data/ingredients.src.json` = `{items:[[gtin,name,mfg,rec]]}`, rec = `{t,i,l,s}` (טקסט) או `{x,d}` (נבדק ולא נמצא). 1,903 רשומות: 664 עם טקסט (300 מקור `shufersal` שאין קוד שאסף אותן, 55 ידניות `s:"manual"` שלעולם לא נדרסות, 164 בלי מחיר שנשמרות), ו-1,239 `x`. נכתב רק על ידי `fetch_ingredients.py`, `catalog.py merge/add`. כל `catalog.save` מפרסם גם את `docs/data/ingredients.json` (רק רשומות עם טקסט; שם ויצרן עדכניים כשיש מחיר). `fetch_ingredients.py` לוקח את רשימת המוצרים מקבצי המחירים (`catalog.universe()`), מסודר לפי מספר סניפים. `docs/data.json` נמחק.
+
+שורת מחיר בקובץ סניף: `[gtin, name, mfg, price, {n,q,u,f,z,p,m,w}]`. השדות מנורמלים בשלב הבנייה (`python/normalize.py`, נקרא מ-`export_static.py` ומ-`catalog.save`): `q` מספר, `u` שם יחידה לתצוגה, `f`/`z` משפחת יחידה וגודל ביחידת בסיס (g/ml/u/m), `m` תווית "ל-100 גרם" מוכנה; היצרן מנוקה מפיסוק; רכיבים ב-`i` מאוחדים לשם קנוני (salt ו-מלח) ללא כפילויות. האתר רק מציג ומשווה את `f`/`z`, ולא מנרמל בעצמו.
+מפתח הסניף בדף הוא `<chain>-<store_id>` (למשל `city-market-029`).
 
 רץ אך לא משמש את האתר: `php/search.php`, `index.php` (Pages לא מריץ PHP; ה-workflow רק בודק שיש פלט).
 קוד ישן של ניסיון Bina: `fetch_prices.py`, `discover.py`, `find_stores.py`, `run.py`.
@@ -58,7 +58,7 @@ data/raw/**  -> python/build_db.py (לפי data/sources.json) -> data/prices.db
 - **סיטי מרקט:** להריץ את `refresh-selected-store-prices`. פורטל: `citymarket-shops.co.il/?p=<עמוד>&s=<סניף>&f=<0 חלקי|1 מלא>&t=<1 מחירים|2 מבצעים|3 חנויות>&d=<תאריך>`. לא נמצא תקנון בדף הבית; לשמור על בקשות מתונות.
 
 - **שופרסל אקספרס שפירא (334):** הורדה אוטומטית מ-`prices.shufersal.co.il` (קטגוריה PriceFull). הכתובת קק"ל 35 אומתה בקובץ Stores של שופרסל; סניף 348 הוא אקספרס קק"ל 2 ואינו בשימוש. ב-`sources.json` מסומן `keep_names`: שמות המוצרים של שופרסל הם קיצורי קופה, ולכן הם לא דורסים שם שנטען מסניף אחר (רק מוצרים חדשים מקבלים את שמם).
-- **קובץ רכיבים (פורמט data.json או `{products:[{barcode,name,manufacturer,ingredients_text,source}]}`):** מעלים לשורש הריפו בשם שמכיל `ingredients`; `merge-ingredients` ממזג לפי ברקוד ומוחק את הקובץ.
+- **קובץ רכיבים (פורמט הריפו `{items:[[gtin,name,mfg,rec]]}` או `{products:[{barcode,name,manufacturer,ingredients_text,source}]}`):** מעלים לשורש הריפו בשם שמכיל `ingredients`; `merge-ingredients` ממזג לפי ברקוד ומוחק את הקובץ.
 
 ## מלכודות
 1. **קרפור, שני קבצים באותה תיקייה:**
@@ -81,14 +81,14 @@ data/raw/**  -> python/build_db.py (לפי data/sources.json) -> data/prices.db
 **ניקוי ורישוי**
 9. להחליט על מחיקת הקוד הישן, ה-PHP ו-discover.yml, ו-`israeli-prices` מה-requirements (באישור המשתמש).
 10. להוסיף באתר קרדיט ל-Open Food Facts (ODbL), ולציין שהמחירים בלי מבצעים.
-11. ב-data.json יש 300 רשומות רכיבים עם מקור `shufersal` ואין בריפו קוד שאסף אותן; לברר מקור ותנאים. גם 55 הרשומות הידניות לא אומתו מול אריזות.
+11. ב-data/ingredients.src.json יש 300 רשומות רכיבים עם מקור `shufersal` ואין בריפו קוד שאסף אותן; לברר מקור ותנאים. גם 55 הרשומות הידניות לא אומתו מול אריזות.
 
 ## בדיקת עמוד בלי דפדפן
 `node tests/page_harness.js <index.html> <תיקיית docs> <out.json>` מריץ את סקריפט העמוד עם DOM מדומה ומוציא hash לכל מסך (200 חיפושים, סל, 6 זוגות השוואה, רכיבים). הרצה על index.html הישן מול הישן והחדש מול הנתונים החדשים נתנה 266 מפתחות זהים (12.12.2026, סעיף 1). דפדפן אמיתי לא נבדק.
 
 ## איך עובדים
 - GitHub דרך Composio; הריפו ציבורי ואפשר לשכפל אותו.
-- בדיקה מקומית (בלי רשת): `python python/build_db.py && python python/export_static.py`. הייצוא דורס את `docs/data.json`, לכן להריץ על עותק.
+- בדיקה מקומית (בלי רשת): `python python/build_db.py && python python/export_static.py`. הייצוא דורס את `docs/data/stores.json`, `docs/data/prices/` ואת `docs/data/ingredients.json`, לכן להריץ על עותק.
 - לוגים: `/repos/{owner}/{repo}/actions/runs` -> `/runs/{id}/jobs` -> `/jobs/{id}/logs`.
 - ה-run האחרון של המחירים (12.12.2026) הצליח.
 - בסוף עבודה: לעדכן את המדריך הזה (תאריך, מה תוקן).
