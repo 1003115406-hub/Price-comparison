@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>השוואת מחירים · פתח תקווה</title>
+<style>
+:root{
+  --bg:#f4f6f8;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --brand:#0f766e;--win-bg:#ecfdf5;--win-border:#10b981;--win-ink:#065f46;
+  --diff-ink:#b91c1c;--radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+.topbar{
+  position:sticky;top:0;z-index:30;background:var(--brand);color:#fff;
+  padding:12px 14px 10px;box-shadow:0 2px 10px rgba(15,23,42,.12);
+}
+.topbar-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.topbar-title h1{margin:0;font-size:1.1rem;font-weight:700}
+.topbar-sub{font-size:.78rem;opacity:.9}
+.search-row{display:flex;gap:8px;align-items:center}
+.input-wrap{position:relative;flex:1}
+.search-input{
+  width:100%;height:46px;border:0;border-radius:12px;
+  padding:0 14px 0 38px;font-size:16px;background:#fff;color:var(--ink);outline:none;
+}
+.clear-btn{
+  position:absolute;left:8px;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border:0;border-radius:50%;
+  background:#e2e8f0;color:#334155;font-size:16px;display:none;align-items:center;justify-content:center;cursor:pointer;
+}
+.clear-btn.show{display:flex}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:999px;padding:7px 13px;font-size:.86rem;cursor:pointer;white-space:nowrap;
+}
+.chip.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.container{max-width:760px;margin:0 auto;padding:8px 12px 20px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}
+.toggle-pill{
+  display:inline-flex;align-items:center;gap:6px;background:#fff;
+  border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:.85rem;cursor:pointer;user-select:none;
+}
+.toggle-pill input{accent-color:var(--brand);width:16px;height:16px;margin:0}
+.sort-select{height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 10px;font-size:.86rem}
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:8px 0 14px}
+.store-stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.store-stat-name{font-size:.84rem;font-weight:700}
+.store-stat-meta{font-size:.76rem;color:var(--muted);margin-top:2px}
+.results-meta{font-size:.84rem;color:var(--muted);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card-title{font-size:1rem;font-weight:700;line-height:1.35}
+.card-meta{font-size:.76rem;color:var(--muted);margin-top:2px}
+.add-btn{
+  flex-shrink:0;border:1px solid var(--brand);background:#fff;color:var(--brand);
+  border-radius:10px;padding:7px 11px;font-size:.82rem;font-weight:700;cursor:pointer;
+}
+.add-btn.in-basket{background:var(--brand);color:#fff}
+.price-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.price-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid transparent;
+}
+.price-row.win{background:var(--win-bg);border-color:var(--win-border)}
+.price-row.na{opacity:.55}
+.store-label{font-size:.86rem;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.win-badge{font-size:.7rem;font-weight:700;background:#10b981;color:#fff;padding:2px 7px;border-radius:999px}
+.price-val{text-align:left;white-space:nowrap}
+.price-main{font-size:1rem;font-weight:800}
+.price-row.win .price-main{color:var(--win-ink)}
+.price-diff{display:block;font-size:.72rem;color:var(--diff-ink);font-weight:600}
+.empty-box{background:#fff;border:1px dashed #cbd5e1;border-radius:var(--radius);padding:24px 16px;text-align:center;color:var(--muted)}
+.basket-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f172a;color:#fff;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  display:none;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+}
+.basket-bar.show{display:flex}
+.basket-bar-info{font-size:.9rem;line-height:1.3}
+.basket-bar-sub{font-size:.76rem;color:#94a3b8}
+.basket-open-btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:.86rem;font-weight:700}
+.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center}
+.modal-backdrop.open{display:flex}
+.sheet{width:100%;max-width:760px;max-height:85vh;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px 14px 24px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.sheet-head h2{margin:0;font-size:1.08rem}
+.sheet-close{border:0;background:#f1f5f9;border-radius:10px;padding:6px 12px;font-size:.9rem;cursor:pointer}
+.basket-totals{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.basket-store-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#f8fafc}
+.basket-store-row.best{background:var(--win-bg);border-color:var(--win-border)}
+.basket-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-btn{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer}
+.clear-basket-btn{margin-top:12px;width:100%;padding:10px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:10px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-title">
+    <h1>השוואת מחירים · פתח תקווה</h1>
+    <span class="topbar-sub" id="countBadge">טוען נתונים...</span>
+  </div>
+  <div class="search-row">
+    <div class="input-wrap">
+      <input class="search-input" id="qInput" type="search" enterkeyhint="search" placeholder="חפש מוצר או ברקוד..." autocomplete="off">
+      <button type="button" class="clear-btn" id="clearBtn" aria-label="נקה">×</button>
+    </div>
+  </div>
+</header>
+
+<div class="chips" id="quickChips">
+  <button type="button" class="chip" data-q="חלב">חלב</button>
+  <button type="button" class="chip" data-q="קולה">קולה</button>
+  <button type="button" class="chip" data-q="ביצים">ביצים</button>
+  <button type="button" class="chip" data-q="לחם">לחם</button>
+  <button type="button" class="chip" data-q="קוטג'">קוטג'</button>
+  <button type="button" class="chip" data-q="שמן זית">שמן זית</button>
+  <button type="button" class="chip" data-q="טונה">טונה</button>
+  <button type="button" class="chip" data-q="אורז">אורז</button>
+</div>
+
+<main class="container">
+  <div class="controls">
+    <label class="toggle-pill">
+      <input type="checkbox" id="commonOnly">
+      <span>רק מוצרים ב-2+ סניפים</span>
+    </label>
+    <select class="sort-select" id="sortSelect" aria-label="מיון">
+      <option value="spread">פער מחיר גבוה תחילה</option>
+      <option value="price_asc">מחיר נמוך לגבוה</option>
+      <option value="name">לפי א-ב</option>
+    </select>
+  </div>
+  <div id="resultsArea"><div class="empty-box">טוען מחירי סופרמרקטים...</div></div>
+</main>
+
+<div class="basket-bar" id="basketBar">
+  <div>
+    <div class="basket-bar-info" id="basketBarTitle">🛒 0 מוצרים בסל</div>
+    <div class="basket-bar-sub" id="basketBarSub">לחץ להשוואת סל הקניות בין הסניפים</div>
+  </div>
+  <button type="button" class="basket-open-btn">השווה סל</button>
+</div>
+
+<div class="modal-backdrop" id="basketModal">
+  <div class="sheet" role="dialog" aria-label="סל קניות">
+    <div class="sheet-head">
+      <h2>השוואת סל קניות</h2>
+      <button type="button" class="sheet-close" id="closeBasketBtn">סגור</button>
+    </div>
+    <div class="basket-totals" id="basketTotals"></div>
+    <div id="basketItemsList"></div>
+    <button type="button" class="clear-basket-btn" id="clearBasketBtn">נקה את כל הסל</button>
+  </div>
+</div>
+
+<script>
+let STORES = [];
+let ALL_ITEMS = [];
+const BASKET_KEY = 'price_comp_basket_v1';
+
+function loadBasket(){ try{return JSON.parse(localStorage.getItem(BASKET_KEY)||'{}')}catch{return {}} }
+function saveBasket(b){ localStorage.setItem(BASKET_KEY, JSON.stringify(b)); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(a){ return (a/100).toFixed(2) + ' ₪'; }
+
+function toggleBasketItem(gtin){
+  const b = loadBasket();
+  if(b[gtin]) delete b[gtin];
+  else{
+    const it = ALL_ITEMS.find(x=>x.gtin===gtin);
+    if(!it) return;
+    b[gtin] = {gtin:it.gtin, name:it.name, manufacturer:it.mfg, qty:1, prices:it.prices};
+  }
+  saveBasket(b);
+  syncBasketUI();
+}
+function changeQty(gtin, d){
+  const b = loadBasket();
+  if(!b[gtin]) return;
+  b[gtin].qty += d;
+  if(b[gtin].qty<=0) delete b[gtin];
+  saveBasket(b);
+  syncBasketUI();
+  renderBasketSheet();
+}
+function computeStoreTotals(basket){
+  const items = Object.values(basket);
+  return STORES.map(s=>{
+    let total=0, missing=0;
+    for(const it of items){
+      const p = it.prices ? it.prices[String(s.id)] : null;
+      if(p===undefined || p===null) missing+=1;
+      else total += p*(it.qty||1);
+    }
+    return {id:s.id, label:s.label, total, missing};
+  });
+}
+function syncBasketUI(){
+  const b = loadBasket();
+  const keys = Object.keys(b);
+  document.querySelectorAll('.card[data-gtin]').forEach(c=>{
+    const btn = c.querySelector('.add-btn');
+    if(!btn) return;
+    const inB = Boolean(b[c.dataset.gtin]);
+    btn.classList.toggle('in-basket', inB);
+    btn.textContent = inB ? '✓ בסל' : '+ לסל';
+  });
+  const bar = document.getElementById('basketBar');
+  if(!keys.length){ bar.classList.remove('show'); return; }
+  bar.classList.add('show');
+  const units = keys.reduce((s,k)=>s+(b[k].qty||1),0);
+  const totals = computeStoreTotals(b);
+  const complete = totals.filter(s=>s.missing===0);
+  const best = (complete.length?complete:totals).sort((a,b)=>a.total-b.total)[0];
+  document.getElementById('basketBarTitle').textContent = `🛒 ${units} מוצרים בסל`;
+  document.getElementById('basketBarSub').textContent = best
+    ? `הזול ביותר: ${best.label} (${fmt(best.total)}${best.missing?`, חסרים ${best.missing}`:''})`
+    : 'לחץ להשוואת סל הקניות';
+}
+function renderBasketSheet(){
+  const b = loadBasket();
+  const items = Object.values(b);
+  const tEl = document.getElementById('basketTotals');
+  const lEl = document.getElementById('basketItemsList');
+  if(!items.length){ tEl.innerHTML='<div class="empty-box">הסל ריק.</div>'; lEl.innerHTML=''; return; }
+  const totals = computeStoreTotals(b).sort((a,b)=>(a.missing-b.missing)||(a.total-b.total));
+  const bestId = totals[0].id;
+  tEl.innerHTML = totals.map(t=>`
+    <div class="basket-store-row ${t.id===bestId?'best':''}">
+      <div>
+        <strong>${esc(t.label)}</strong>
+        ${t.missing>0?`<div style="font-size:.76rem;color:#b91c1c">חסרים ${t.missing} מוצרים בסניף</div>`:''}
+      </div>
+      <div style="font-size:1.05rem;font-weight:800">${fmt(t.total)}</div>
+    </div>
+  `).join('');
+  lEl.innerHTML = items.map(it=>`
+    <div class="basket-item">
+      <div style="font-size:.9rem;font-weight:600">${esc(it.name)}</div>
+      <div class="qty-ctrl">
+        <button type="button" class="qty-btn" onclick="changeQty('${esc(it.gtin)}',-1)">−</button>
+        <span>${it.qty||1}</span>
+        <button type="button" class="qty-btn" onclick="changeQty('${esc(it.gtin)}',1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+function runSearch(){
+  const q = document.getElementById('qInput').value.trim();
+  const common = document.getElementById('commonOnly').checked;
+  const sort = document.getElementById('sortSelect').value;
+  document.getElementById('clearBtn').classList.toggle('show', q.length>0);
+  document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('active', ch.dataset.q===q));
+  const area = document.getElementById('resultsArea');
+  if(!ALL_ITEMS.length) return;
+  if(!q){
+    area.innerHTML = `
+      <div class="stats-bar">
+        ${STORES.map(s=>`<div class="store-stat"><div class="store-stat-name">${esc(s.label)}</div><div class="store-stat-meta">${Number(s.item_count).toLocaleString('he-IL')} מחירים</div></div>`).join('')}
+      </div>
+      <div class="empty-box">הקלד שם מוצר או ברקוד למעלה, או לחץ על אחד המוצרים המהירים כדי להשוות מחירים ולהוסיף לסל.</div>
+    `;
+    syncBasketUI();
+    return;
+  }
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  let matched = ALL_ITEMS.filter(it=>{
+    if(common && it.storeCount < 2) return false;
+    if(words.length===1 && /^\d{4,}$/.test(words[0])) return it.gtin.includes(words[0]);
+    return words.every(w=>it.nameLower.includes(w));
+  });
+  if(sort==='price_asc') matched.sort((a,b)=>a.min-b.min);
+  else if(sort==='name') matched.sort((a,b)=>a.name.localeCompare(b.name,'he'));
+  else matched.sort((a,b)=>((b.storeCount>1?1:0)-(a.storeCount>1?1:0))||(b.spread-a.spread)||a.name.localeCompare(b.name,'he'));
+
+  const shown = matched.slice(0, 120);
+  if(!shown.length){
+    area.innerHTML = `<div class="empty-box">לא נמצאו מוצרים עבור "${esc(q)}".</div>`;
+    syncBasketUI();
+    return;
+  }
+  area.innerHTML = `<p class="results-meta">נמצאו ${matched.length.toLocaleString('he-IL')} מוצרים${matched.length>120?' (מציג 120 ראשונים)':''}</p>` + shown.map(it=>{
+    const hasCompare = it.storeCount > 1;
+    const rows = STORES.map(s=>{
+      const p = it.prices[String(s.id)] ?? null;
+      const isWin = p!==null && p===it.min && hasCompare;
+      const diff = (p!==null && hasCompare && p>it.min) ? (p-it.min) : 0;
+      return `
+        <div class="price-row ${p===null?'na':(isWin?'win':'')}">
+          <span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}</span>
+          <span class="price-val">
+            <span class="price-main">${p===null?'לא במלאי':fmt(p)}</span>
+            ${diff>0?`<span class="price-diff">+${fmt(diff)}</span>`:''}
+          </span>
+        </div>`;
+    }).join('');
+    return `
+      <article class="card" data-gtin="${esc(it.gtin)}">
+        <div class="card-head">
+          <div>
+            <div class="card-title">${esc(it.name)}</div>
+            <div class="card-meta">${it.mfg?esc(it.mfg)+' · ':''}${esc(it.gtin)}</div>
+          </div>
+          <button type="button" class="add-btn" onclick="toggleBasketItem('${esc(it.gtin)}')">+ לסל</button>
+        </div>
+        <div class="price-list">${rows}</div>
+      </article>`;
+  }).join('');
+  syncBasketUI();
+}
+
+async function init(){
+  const res = await fetch('data.json');
+  const data = await res.json();
+  STORES = data.stores || [];
+  ALL_ITEMS = (data.items || []).map(row=>{
+    const prices = row[3] || {};
+    const vals = Object.values(prices);
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    return {
+      gtin: row[0],
+      name: row[1],
+      nameLower: row[1].toLowerCase(),
+      mfg: row[2] || '',
+      prices,
+      min,
+      spread: max - min,
+      storeCount: vals.length
+    };
+  });
+  document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים`;
+  runSearch();
+}
+
+document.getElementById('qInput').addEventListener('input', runSearch);
+document.getElementById('commonOnly').addEventListener('change', runSearch);
+document.getElementById('sortSelect').addEventListener('change', runSearch);
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  document.getElementById('qInput').value='';
+  runSearch();
+  document.getElementById('qInput').focus();
+});
+document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+  document.getElementById('qInput').value = ch.dataset.q;
+  runSearch();
+}));
+const modal = document.getElementById('basketModal');
+document.getElementById('basketBar').addEventListener('click',()=>{renderBasketSheet();modal.classList.add('open');});
+document.getElementById('closeBasketBtn').addEventListener('click',()=>modal.classList.remove('open'));
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
+document.getElementById('clearBasketBtn').addEventListener('click',()=>{saveBasket({});syncBasketUI();renderBasketSheet();});
+
+init();
+</script>
+</body>
+</html>
