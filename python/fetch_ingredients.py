@@ -26,13 +26,17 @@ def query(g):
     url = ("https://world.openfoodfacts.org/api/v2/product/%s.json?fields=code,product_name,"
            "ingredients_text,ingredients_text_he,lang" % g)
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            d = json.load(r)
-    except urllib.error.HTTPError as e:
-        if e.code == 404: return None
-        raise
-    return d.get("product") if d.get("status") == 1 else None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                d = json.load(r)
+            return d.get("product") if d.get("status") == 1 else None
+        except urllib.error.HTTPError as e:
+            if e.code == 404: return None
+            if e.code == 429 and attempt < 3:
+                wait = min(int(e.headers.get("Retry-After") or 0) or 30 * 2 ** attempt, 300)
+                print("429 rate limit - waiting", wait, "s"); time.sleep(wait); continue
+            raise
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--limit", type=int, default=1000)
@@ -72,7 +76,7 @@ def main():
                 else: rec.update(status="found", text=text, lang=lang)
             counts[rec["status"]] = counts.get(rec["status"], 0) + 1
             f.write(json.dumps(rec, ensure_ascii=False) + "\n"); f.flush()
-            time.sleep(0.7)
+            time.sleep(1.2)
     print("run results:", counts)
 
 if __name__ == "__main__":
