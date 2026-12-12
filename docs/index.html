@@ -67,6 +67,7 @@ body{
 .store-stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .store-stat-name{font-size:.84rem;font-weight:700}
 .store-stat-meta{font-size:.76rem;color:var(--muted);margin-top:2px}
+.win-summary{background:#ecfdf5;border:1px solid #10b981;color:#065f46;border-radius:12px;padding:9px 12px;font-size:.84rem;margin:0 0 10px;line-height:1.5}
 .results-meta{font-size:.84rem;color:var(--muted);margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
 .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -148,7 +149,7 @@ body{
       <span>רק מוצרים ב-2+ סניפים</span>
     </label>
     <select class="sort-select" id="sortSelect" aria-label="מיון">
-      <option value="spread">פער מחיר גבוה תחילה</option>
+      <option value="rel">הכי רלוונטי</option><option value="spread">פער מחיר גבוה תחילה</option>
       <option value="price_asc">מחיר נמוך לגבוה</option>
       <option value="name">לפי א-ב</option>
     </select>
@@ -354,15 +355,20 @@ function runSearch(){
 
   if(sort==='price_asc') matched.sort((a,b)=>a.min-b.min);
   else if(sort==='name') matched.sort((a,b)=>a.it.name.localeCompare(b.it.name,'he'));
-  else matched.sort((a,b)=>((b.storeCount>1?1:0)-(a.storeCount>1?1:0))||(b.spread-a.spread)||a.it.name.localeCompare(b.it.name,'he'));
+  else if(sort==='spread') matched.sort((a,b)=>((b.storeCount>1?1:0)-(a.storeCount>1?1:0))||(b.spread-a.spread)||a.it.name.localeCompare(b.it.name,'he'));
+  else { const ql=q.toLowerCase(); const sc=m=>{const n=m.it.nameLower; return n.startsWith(ql)?0:(n.includes(' '+ql)?1:2)};
+    matched.sort((a,b)=>((b.storeCount>1?1:0)-(a.storeCount>1?1:0))||(sc(a)-sc(b))||(a.it.name.length-b.it.name.length)); }
 
+  const wins={}; let cmp=0;
+  for(const m of matched){ if(m.storeCount<2) continue; cmp++; for(const sid of selIds){ const p=m.it.prices[sid]; if(p!==undefined&&p!==null&&p===m.min) wins[sid]=(wins[sid]||0)+1; } }
+  const winTxt = cmp ? `<div class="win-summary">מתוך ${cmp} מוצרים בשני הסניפים: `+stores.map(s=>`<b>${esc(s.label)}</b> הכי זול ב-${wins[String(s.id)]||0}`).join(' · ')+'</div>' : '';
   const shown = matched.slice(0, 120);
   if(!shown.length){
     area.innerHTML = `<div class="empty-box">לא נמצאו מוצרים עבור "${esc(q)}" בסופרים שנבחרו.</div>`;
     syncBasketUI();
     return;
   }
-  area.innerHTML = `<p class="results-meta">נמצאו ${matched.length.toLocaleString('he-IL')} מוצרים${matched.length>120?' (מציג 120 ראשונים)':''}</p>` + shown.map(({it, min, storeCount})=>{
+  area.innerHTML = `<p class="results-meta">נמצאו ${matched.length.toLocaleString('he-IL')} מוצרים${matched.length>120?' (מציג 120 ראשונים)':''}</p>${winTxt}` + shown.map(({it, min, storeCount})=>{
     const hasCompare = storeCount > 1;
     const rows = stores.map(s=>{
       const p = it.prices[String(s.id)] ?? null;
@@ -372,8 +378,8 @@ function runSearch(){
         <div class="price-row ${p===null?'na':(isWin?'win':'')}">
           <span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}</span>
           <span class="price-val">
-            <span class="price-main">${p===null?'לא במלאי':fmt(p)}</span>
-            ${diff>0?`<span class="price-diff">+${fmt(diff)}</span>`:''}
+            <span class="price-main">${p===null?'לא נמצא בסניף':fmt(p)}</span>
+            ${diff>0?`<span class="price-diff">+${fmt(diff)} (+${Math.round(diff/min*100)}%)</span>`:''}
           </span>
         </div>`;
     }).join('');
@@ -393,7 +399,7 @@ function runSearch(){
 }
 
 async function init(){
-  const res = await fetch('data.json');
+  const res = await fetch('data.json',{cache:'no-cache'});
   const data = await res.json();
   STORES = data.stores || [];
   initSelectedStores();
@@ -405,7 +411,7 @@ async function init(){
     mfg: row[2] || '',
     prices: row[3] || {}
   }));
-  document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים`;
+  document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים` + (data.generated_at ? ' · ' + new Date(data.generated_at).toLocaleDateString('he-IL') : '');
   runSearch();
 }
 
