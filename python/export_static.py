@@ -64,19 +64,42 @@ def main() -> None:
             entry = [gtin, r["name"], r["mfg"], {}, {}]
             grouped[gtin] = entry
         entry[3][str(r["store_pk"])] = int(r["price_agorot"])
-        info = {"n": r["sname"] if r["sname"] != entry[1] else "", "q": r["qty"], "u": r["unit"],
+        sname_clean = " ".join((r["sname"] or "").split())
+        canon_clean = " ".join((entry[1] or "").split())
+        is_prefix = bool(sname_clean and canon_clean.startswith(sname_clean))
+        info = {"n": "" if is_prefix else r["sname"], "q": r["qty"], "u": r["unit"],
                 "p": r["unit_price_agorot"], "m": r["uom"], "w": r["weighted"]}
         info = {k: v for k, v in info.items() if v not in (None, "", 0, "0", "0.00", "לא ידוע")}
         info = normalize.norm_info(info)
         if info:
             entry[4].setdefault(str(r["store_pk"]), {}).update(info)
 
+    reconcile_units(grouped)
     write_split(stores, grouped)
     n, q = catalog.publish(catalog.load())
     print(f"Ingredients published: {n} with text, {q} looked up")
     cres = categories.build(write=True)
     print(f"Categories published: {cres['classified']}/{cres['total']} items")
 
+
+
+def reconcile_units(grouped):
+    """Unify g vs ml mismatches across branches for the same GTIN when base quantities match (e.g. 250g vs 250ml)."""
+    for e in grouped.values():
+        infos = e[4]
+        if len(infos) < 2:
+            continue
+        ml_zs = [inf["z"] for inf in infos.values() if inf.get("f") == "ml" and inf.get("z")]
+        if not ml_zs:
+            continue
+        ref_z = ml_zs[0]
+        for inf in infos.values():
+            if inf.get("f") == "g" and inf.get("z") and 0.9 <= (inf["z"] / ref_z) <= 1.1:
+                inf["f"] = "ml"
+                if inf.get("u") == "גרם":
+                    inf["u"] = 'מ"ל'
+                elif inf.get("u") == 'ק"ג':
+                    inf["u"] = "ליטר"
 
 def write_split(stores, grouped):
     """docs/data/: stores.json + prices/<chain>-<store_id>.json per branch (ingredients.json is published by catalog.publish).
