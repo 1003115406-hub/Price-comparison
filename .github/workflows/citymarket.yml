@@ -2,6 +2,8 @@ name: refresh-selected-store-prices
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '10 4 * * *'
   push:
     paths:
       - 'data/raw/**'
@@ -27,7 +29,8 @@ jobs:
         run: pip install -r python/requirements.txt
 
       - name: Fetch City Market Ein Ganim 65 (branch 029)
-        continue-on-error: true
+        id: fetch
+        continue-on-error: ${{ github.event_name != 'schedule' }}
         run: python python/citymarket_fetch.py --store 029
 
       - name: Build database from the two configured target branches
@@ -85,6 +88,7 @@ jobs:
             echo "Pages data is already up to date"
           else
             git commit -m "data: refresh selected Petah Tikva store prices"
+            git pull --rebase
             git push
           fi
 
@@ -93,3 +97,9 @@ jobs:
           name: selected-stores-prices-db
           path: data/prices.db
           retention-days: 14
+
+      - name: Flag a failed City Market download
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "Download failed: the site was built from the older committed file"
+          exit 1

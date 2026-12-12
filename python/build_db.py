@@ -5,17 +5,21 @@ import glob, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+def latest(s):
+    """Newest file by the timestamp in its name; same timestamp -> the fuller file."""
+    files = sorted(glob.glob(str(ROOT / s["glob"])), key=lambda f: (
+        re.findall(r"-(\d{8})-?(\d{4})", pathlib.Path(f).name)[:1], pathlib.Path(f).stat().st_size))
+    return files[-1] if files else None
+
 def main():
     sources = json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
     db = ROOT / "data" / "prices.db"
     db.unlink(missing_ok=True)
     for s in sources:
-        # newest by the timestamp in the file name; same timestamp -> the fuller file
-        files = sorted(glob.glob(str(ROOT / s["glob"])), key=lambda f: (
-            re.findall(r"-(\d{8})-?(\d{4})", pathlib.Path(f).name)[:1], pathlib.Path(f).stat().st_size))
-        if not files:
+        f = latest(s)
+        if not f:
             print("SKIP (no file yet):", s["glob"]); continue
-        subprocess.run([sys.executable, str(ROOT / "python" / "load_portal_file.py"), files[-1],
+        subprocess.run([sys.executable, str(ROOT / "python" / "load_portal_file.py"), f,
                         "--chain", s["chain"], "--store-id", s["store_id"], "--name", s["name"],
                         "--address", s["address"], "--city", s["city"], "--db", str(db)], check=True)
 
