@@ -29,9 +29,7 @@ jobs:
           print('PRODUCTS:', db.execute('SELECT COUNT(*) FROM products').fetchone()[0])
           print('PRICES:', db.execute('SELECT store_pk, COUNT(*) FROM prices GROUP BY store_pk').fetchall())
           PY
-          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "
-"; echo substr($out, 0, 1200) . "
-";'
+          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "\n"; echo substr($out, 0, 1200) . "\n";'
       - name: Commit the raw file
         run: |
           git config user.name "github-actions"
