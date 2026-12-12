@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: 'Max products to query this run'
+        description: 'Max products to query this run (0 = only rebuild docs/ingredients.json)'
         default: '6000'
   schedule:
     - cron: '17 3 * * *'   # daily; the ingredients database only grows
@@ -26,7 +26,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fetch ingredient texts (Open Food Facts)
-        run: python python/fetch_ingredients.py --limit ${{ github.event.inputs.limit || '6000' }} --max-minutes 100
+        env:
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: python python/fetch_ingredients.py --limit "${LIMIT:-6000}" --max-minutes 100
       - name: Export docs/ingredients.json
         if: always()
         run: python python/export_ingredients.py
