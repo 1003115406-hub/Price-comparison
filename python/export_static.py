@@ -1,3 +1,4 @@
+import datetime
 import json
 import os
 import pathlib
@@ -77,6 +78,41 @@ def main() -> None:
             rows[k] = [o[0], o[1], o[2], {}, o[4]]
     catalog.save(stores, rows)
     print(f"Exported {len(rows)} products to {catalog.PATH}")
+    write_split(stores, grouped, rows)
+
+
+def write_split(stores, grouped, rows):
+    """docs/data/: stores.json + prices/<chain>-<store_id>.json per branch + ingredients.json (loaded lazily by the page).
+    Price row: [gtin, name, manufacturer, price_agorot, {n,q,u,f,z,p,m,w}]. The name is the canonical product name
+    (keep_names from sources.json is already applied in build_db, so POS abbreviations never win over other branches)."""
+    out = pathlib.Path(catalog.PATH).parent / "data"
+    pdir = out / "prices"
+    pdir.mkdir(parents=True, exist_ok=True)
+    for f in pdir.glob("*.json"):
+        f.unlink()
+    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    meta = []
+    for s in stores:
+        sid = f"{s['chain']}-{s['store_id']}"
+        pk = str(s["id"])
+        lst = []
+        for g, e in grouped.items():
+            if pk in e[3]:
+                lst.append([catalog.key(g), e[1], normalize.clean_mfg(e[2]), e[3][pk], e[4].get(pk, {})])
+        lst.sort(key=lambda r: (r[1], r[0]))
+        fn = f"{sid}.json"
+        (pdir / fn).write_text('{"s":%s,"rows":[\n%s\n]}\n' % (dump(sid), ",\n".join(dump(r) for r in lst)), encoding="utf-8")
+        m = {k: v for k, v in s.items() if k != "id"}
+        meta.append({"id": sid, **m, "file": f"prices/{fn}"})
+    (out / "stores.json").write_text(dump({"generated_at": now, "stores": meta}) + "\n", encoding="utf-8")
+    # ingredients: only records with text; "queried" = how many products were looked up at all
+    ing = [[r[0], r[1], r[2], r[4]] for r in sorted(rows.values(), key=lambda r: (r[1], r[0]))
+           if len(r) > 4 and r[4] and r[4].get("t")]
+    queried = sum(1 for r in rows.values() if len(r) > 4 and r[4])
+    (out / "ingredients.json").write_text(
+        '{"generated_at":%s,"queried":%d,"items":[\n%s\n]}\n' % (dump(now), queried, ",\n".join(dump(r) for r in ing)), encoding="utf-8")
+    print(f"Split export: {len(meta)} stores, {len(ing)} ingredient records")
 
 
 if __name__ == "__main__":

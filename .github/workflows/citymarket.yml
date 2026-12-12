@@ -77,18 +77,26 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          payload = json.loads(Path("docs/data.json").read_text(encoding="utf-8"))
-          ids = {str(s["store_id"]) for s in payload["stores"]}
+          meta = json.loads(Path("docs/data/stores.json").read_text(encoding="utf-8"))
+          stores = meta["stores"]
+          ids = {str(s["store_id"]) for s in stores}
           assert ids <= {"407", "029", "334"}, f"Unexpected store IDs in Pages data: {ids}"
-          assert payload["stores"] and payload["items"], "Pages export is empty"
-          print(f"Pages export: {len(payload['stores'])} stores, {len(payload['items'])} products")
+          assert stores, "Pages export has no stores"
+          total = 0
+          for s in stores:
+              rows = json.loads(Path("docs/data", s["file"]).read_text(encoding="utf-8"))["rows"]
+              assert rows, f"Empty price file: {s['file']}"
+              assert len(rows) == s["item_count"], f"{s['file']}: {len(rows)} rows, expected {s['item_count']}"
+              total += len(rows)
+          assert Path("docs/data/ingredients.json").exists(), "ingredients.json missing"
+          print(f"Pages export: {len(stores)} stores, {total} prices")
           PY
 
       - name: Publish updated data to Pages source branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data.json
+          git add docs/data.json docs/data
           if git diff --cached --quiet; then
             echo "Pages data is already up to date"
           else
