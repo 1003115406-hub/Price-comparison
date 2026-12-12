@@ -33,7 +33,7 @@ def main():
     a = ap.parse_args()
 
     root = read_xml(a.file)
-    inner = (root.findtext("StoreID") or "").strip()
+    inner = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
     if inner.lstrip("0") != a.store_id.lstrip("0"):
         print(f"WARNING: <StoreID> inside file is {inner}, you assigned {a.store_id}")
 
