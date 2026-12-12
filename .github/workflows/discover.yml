@@ -5,24 +5,20 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Check p=2 and d=2026-12-11
+      - name: Check s=067 over last 10 days
         run: |
           python3 - <<'PY'
-          import collections, re, time, urllib.request
+          import datetime, re, time, urllib.request
           B = 'https://www.citymarket-shops.co.il/'
           def get(q):
               req = urllib.request.Request(B + q, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
               return urllib.request.urlopen(req, timeout=40).read().decode('utf-8', 'replace')
 
-          for q in ['?p=2&s=&f=&t=&d=', '?p=1&s=&f=&t=&d=2026-12-11']:
-              txt = get(q)
+          today = datetime.date(2026, 12, 12)
+          for i in range(1, 12):
+              d = (today - datetime.timedelta(days=i)).isoformat()
+              txt = get(f'?p=1&s=067&f=&t=&d={d}')
               names = re.findall(r'(?:Price|Promo|Stores)(?:Full)?\d+-[^<\s"]+', txt)
-              stores = collections.Counter()
-              for n in names:
-                  m = re.match(r'[A-Za-z]+\d+-(?:000-)?(\d+)-', n)
-                  if m:
-                      stores[m.group(1)] += 1
-              print('Q:', q, 'LEN:', len(txt), 'NAMES:', len(names), 'STORES:', sorted(stores.items()))
-              print('  StoresFiles:', [n for n in names if 'Stores' in n])
-              time.sleep(1)
+              print(d, 'LEN:', len(txt), 'NAMES:', len(names), names[:4])
+              time.sleep(0.8)
           PY
