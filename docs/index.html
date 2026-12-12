@@ -68,6 +68,20 @@ body{
 .store-stat-name{font-size:.84rem;font-weight:700}
 .store-stat-meta{font-size:.76rem;color:var(--muted);margin-top:2px}
 .win-summary{background:#ecfdf5;border:1px solid #10b981;color:#065f46;border-radius:12px;padding:9px 12px;font-size:.84rem;margin:0 0 10px;line-height:1.5}
+.tabs{display:flex;gap:6px;padding:10px 14px 0}
+.tab{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 6px;font-weight:700;font-size:.9rem;cursor:pointer}
+.tab.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cmp-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+.cmp-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cmp-box b{display:block;font-size:1.35rem}
+.cmp-box span{font-size:.78rem;color:var(--muted)}
+.cmp-box.win{background:var(--win-bg);border-color:var(--win-border)}
+.seg{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+.seg button{flex:1;min-width:110px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font-size:.84rem;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--brand-soft);border-color:var(--brand)}
+.cmp-tools{display:flex;gap:8px;margin-bottom:10px}
+.cmp-tools input{flex:1;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px}
+.more-btn{width:100%;padding:11px;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:10px;font-weight:700;cursor:pointer;margin:4px 0 12px}
 .results-meta{font-size:.84rem;color:var(--muted);margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
 .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -130,6 +144,7 @@ body{
   </div>
 </header>
 
+<div class="tabs"><button type="button" class="tab active" data-view="search">חיפוש מוצרים</button><button type="button" class="tab" data-view="compare">השוואת סניפים</button></div>
 <div class="chips" id="quickChips">
   <button type="button" class="chip" data-q="חלב">חלב</button>
   <button type="button" class="chip" data-q="קולה">קולה</button>
@@ -143,7 +158,7 @@ body{
 
 <main class="container">
   <div class="store-picker" id="storePicker" aria-label="בחירת סופרים להשוואה"></div>
-  <div class="controls">
+  <div class="controls" id="searchControls">
     <label class="toggle-pill">
       <input type="checkbox" id="commonOnly">
       <span>רק מוצרים ב-2+ סניפים</span>
@@ -155,6 +170,7 @@ body{
     </select>
   </div>
   <div id="resultsArea"><div class="empty-box">טוען מחירי סופרמרקטים...</div></div>
+  <div id="compareView" style="display:none"></div>
 </main>
 
 <div class="basket-bar" id="basketBar">
@@ -398,6 +414,74 @@ function runSearch(){
   syncBasketUI();
 }
 
+
+const CMP = {tab:'a', q:'', sort:'diff', limit:50, shared:null, built:false};
+function cmpPct(x){ return Math.abs(x.d)/Math.max(x.pa,x.pb); }
+function renderCompare(){
+  const el = document.getElementById('compareView');
+  if(STORES.length<2 || !ALL_ITEMS.length){ el.innerHTML='<div class="empty-box">צריך נתונים משני סניפים.</div>'; return; }
+  const A=STORES[0], B=STORES[1], ia=String(A.id), ib=String(B.id);
+  if(!CMP.shared){
+    CMP.shared=[];
+    for(const it of ALL_ITEMS){ const pa=it.prices[ia], pb=it.prices[ib]; if(pa==null||pb==null) continue; CMP.shared.push({it,pa,pb,d:pa-pb}); }
+  }
+  if(!CMP.built){
+    const S=CMP.shared, aC=S.filter(x=>x.d<0), bC=S.filter(x=>x.d>0), eq=S.length-aC.length-bC.length;
+    const avg=l=>l.length?Math.round(l.reduce((s,x)=>s+cmpPct(x),0)/l.length*100):0;
+    CMP.cnt={a:aC.length,b:bC.length,e:eq};
+    el.innerHTML = `
+      <p class="results-meta">מוצרים זהים = אותו ברקוד בשני הסניפים. מוצרי מותג פרטי של רשת בודדת לא נכללים.</p>
+      <div class="cmp-sum">
+        <div class="cmp-box"><b>${S.length.toLocaleString('he-IL')}</b><span>מוצרים זהים בשני הסניפים</span></div>
+        <div class="cmp-box ${aC.length>bC.length?'win':''}"><b>${aC.length.toLocaleString('he-IL')}</b><span>זולים יותר ב${esc(A.label)} · ממוצע ${avg(aC)}% פחות</span></div>
+        <div class="cmp-box ${bC.length>aC.length?'win':''}"><b>${bC.length.toLocaleString('he-IL')}</b><span>זולים יותר ב${esc(B.label)} · ממוצע ${avg(bC)}% פחות</span></div>
+        <div class="cmp-box"><b>${eq.toLocaleString('he-IL')}</b><span>באותו מחיר</span></div>
+      </div>
+      <div class="seg" id="cmpSeg">
+        <button type="button" data-t="a">זול יותר ב${esc(A.label)} (${aC.length.toLocaleString('he-IL')})</button>
+        <button type="button" data-t="b">זול יותר ב${esc(B.label)} (${bC.length.toLocaleString('he-IL')})</button>
+        <button type="button" data-t="e">אותו מחיר (${eq.toLocaleString('he-IL')})</button>
+      </div>
+      <div class="cmp-tools">
+        <input id="cmpQ" type="search" placeholder="סנן ברשימה לפי שם או ברקוד...">
+        <select class="sort-select" id="cmpSort"><option value="diff">פער בשקלים</option><option value="pct">פער באחוזים</option><option value="name">לפי א-ב</option></select>
+      </div>
+      <div id="cmpList"></div>`;
+    el.querySelectorAll('#cmpSeg button').forEach(b=>b.addEventListener('click',()=>{CMP.tab=b.dataset.t;CMP.limit=50;renderCmpList();}));
+    document.getElementById('cmpQ').addEventListener('input',e=>{CMP.q=e.target.value.trim().toLowerCase();CMP.limit=50;renderCmpList();});
+    document.getElementById('cmpSort').addEventListener('change',e=>{CMP.sort=e.target.value;CMP.limit=50;renderCmpList();});
+    CMP.built=true;
+  }
+  renderCmpList();
+}
+function cmpMore(){ CMP.limit+=50; renderCmpList(); }
+function renderCmpList(){
+  const A=STORES[0], B=STORES[1];
+  document.querySelectorAll('#cmpSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===CMP.tab));
+  let l = CMP.shared.filter(x=> CMP.tab==='a'?x.d<0 : CMP.tab==='b'?x.d>0 : x.d===0);
+  if(CMP.q){ const w=CMP.q.split(/\s+/).filter(Boolean); l=l.filter(x=>w.every(t=>x.it.nameLower.includes(t)||x.it.gtin.includes(t))); }
+  if(CMP.sort==='diff') l.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)||x.it.name.localeCompare(y.it.name,'he'));
+  else if(CMP.sort==='pct') l.sort((x,y)=>cmpPct(y)-cmpPct(x)||x.it.name.localeCompare(y.it.name,'he'));
+  else l.sort((x,y)=>x.it.name.localeCompare(y.it.name,'he'));
+  const shown=l.slice(0,CMP.limit);
+  const box=document.getElementById('cmpList');
+  if(!shown.length){ box.innerHTML='<div class="empty-box">אין מוצרים ברשימה.</div>'; return; }
+  box.innerHTML = `<p class="results-meta">${l.length.toLocaleString('he-IL')} מוצרים${l.length>shown.length?` (מציג ${shown.length})`:''}</p>` + shown.map(x=>{
+    const row=(s,p,win)=>`<div class="price-row ${win?'win':''}"><span class="store-label">${esc(s.label)}${win?'<span class="win-badge">הכי זול</span>':''}</span><span class="price-val"><span class="price-main">${fmt(p)}</span>${(!win&&x.d!==0)?`<span class="price-diff">+${fmt(Math.abs(x.d))} (+${Math.round(Math.abs(x.d)/Math.min(x.pa,x.pb)*100)}%)</span>`:''}</span></div>`;
+    return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div><div class="card-title">${esc(x.it.name)}</div><div class="card-meta">${x.it.mfg?esc(x.it.mfg)+' · ':''}${esc(x.it.gtin)}</div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,x.d<0)}${row(B,x.pb,x.d>0)}</div></article>`;
+  }).join('') + (l.length>shown.length?'<button type="button" class="more-btn" onclick="cmpMore()">הצג עוד 50</button>':'');
+  syncBasketUI();
+}
+function setView(v){
+  const cmp = v==='compare';
+  for(const id of ['quickChips','storePicker','searchControls','resultsArea']) document.getElementById(id).style.display = cmp?'none':'';
+  document.getElementById('compareView').style.display = cmp?'':'none';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
+  try{ history.replaceState(null,'',cmp?'#compare':location.pathname+location.search); }catch{}
+  if(cmp) renderCompare(); else runSearch();
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
+
 async function init(){
   const res = await fetch('data.json',{cache:'no-cache'});
   const data = await res.json();
@@ -413,6 +497,7 @@ async function init(){
   }));
   document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים` + (data.generated_at ? ' · ' + new Date(data.generated_at).toLocaleDateString('he-IL') : '');
   runSearch();
+  if(location.hash==='#compare') setView('compare');
 }
 
 document.getElementById('qInput').addEventListener('input', runSearch);
