@@ -144,7 +144,7 @@ body{
   </div>
 </header>
 
-<div class="tabs"><button type="button" class="tab active" data-view="search">חיפוש מוצרים</button><button type="button" class="tab" data-view="compare">השוואת סניפים</button></div>
+<div class="tabs"><button type="button" class="tab active" data-view="search">חיפוש מוצרים</button><button type="button" class="tab" data-view="compare">השוואת סניפים</button><button type="button" class="tab" data-view="ing">רכיבים</button></div>
 <div class="chips" id="quickChips">
   <button type="button" class="chip" data-q="חלב">חלב</button>
   <button type="button" class="chip" data-q="קולה">קולה</button>
@@ -171,6 +171,7 @@ body{
   </div>
   <div id="resultsArea"><div class="empty-box">טוען מחירי סופרמרקטים...</div></div>
   <div id="compareView" style="display:none"></div>
+  <div id="ingView" style="display:none"></div>
 </main>
 
 <div class="basket-bar" id="basketBar">
@@ -472,13 +473,69 @@ function renderCmpList(){
   }).join('') + (l.length>shown.length?'<button type="button" class="more-btn" onclick="cmpMore()">הצג עוד 50</button>':'');
   syncBasketUI();
 }
+
+const ING = {data:null, loading:false, built:false, he:false, q:'', sel:null, view:[], limit:80};
+async function renderIng(){
+  const el = document.getElementById('ingView');
+  if(!ING.data){
+    if(ING.loading) return;
+    ING.loading = true; el.innerHTML = '<div class="empty-box">טוען רכיבים...</div>';
+    try{ const r = await fetch('ingredients.json',{cache:'no-cache'}); ING.data = await r.json(); }
+    catch(e){ ING.data = {products:{}, stats:{}}; }
+    ING.loading = false;
+  }
+  drawIng();
+}
+function ingCounts(){
+  const m = new Map(); let n = 0;
+  for(const p of Object.values(ING.data.products)){
+    if(ING.he && p.l!=='he') continue;
+    n++; for(const x of p.i) m.set(x,(m.get(x)||0)+1);
+  }
+  return {n, list:[...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'he'))};
+}
+function drawIng(){
+  const el = document.getElementById('ingView');
+  const st = ING.data.stats || {};
+  if(!Object.keys(ING.data.products).length){
+    el.innerHTML = `<div class="empty-box">עדיין אין נתוני רכיבים. הרץ את ה-workflow ‏collect-ingredients.${st.queried?` נבדקו ${st.queried} מוצרים, ללא רכיבים בעברית/באנגלית.`:''}</div>`; return;
+  }
+  if(!ING.built){
+    el.innerHTML = `<div class="cmp-tools"><input id="ingQ" type="search" placeholder="חפש רכיב..."><label class="toggle-pill"><input type="checkbox" id="ingHe"><span>רק עברית</span></label></div><div id="ingList"></div>`;
+    document.getElementById('ingQ').addEventListener('input',e=>{ING.q=e.target.value.trim().toLowerCase();ING.sel=null;ING.limit=80;drawIngList();});
+    document.getElementById('ingHe').addEventListener('change',e=>{ING.he=e.target.checked;ING.sel=null;ING.limit=80;drawIngList();});
+    ING.built = true;
+  }
+  drawIngList();
+}
+function ingSel(i){ ING.sel = ING.view[i][0]; drawIngList(); }
+function ingBack(){ ING.sel = null; drawIngList(); }
+function ingMore(){ ING.limit += 80; drawIngList(); }
+function drawIngList(){
+  const box = document.getElementById('ingList');
+  const {n, list} = ingCounts();
+  const total = ALL_ITEMS.length || 1;
+  const cov = `<p class="results-meta">רכיבים ידועים ל-${n.toLocaleString('he-IL')} מוצרים מתוך ${total.toLocaleString('he-IL')} (${(n/total*100).toFixed(1)}%). הדירוג לפי מספר המוצרים שמכילים כל רכיב.</p>`;
+  if(ING.sel){
+    const items = Object.entries(ING.data.products).filter(([g,p])=>(!ING.he||p.l==='he') && p.i.includes(ING.sel));
+    box.innerHTML = `<button type="button" class="more-btn" onclick="ingBack()">← חזרה לדירוג</button><p class="results-meta"><b>${esc(ING.sel)}</b> · ${items.length.toLocaleString('he-IL')} מוצרים</p>` +
+      items.map(([g,p])=>`<article class="card"><div class="card-title">${esc(p.n)}</div><div class="card-meta">${esc(g)}</div><div style="font-size:.84rem;margin-top:6px;line-height:1.5">${esc(p.t)}</div></article>`).join('');
+    return;
+  }
+  ING.view = ING.q ? list.filter(x=>x[0].includes(ING.q)) : list;
+  const shown = ING.view.slice(0, ING.limit);
+  box.innerHTML = cov + (shown.length ? shown.map((x,i)=>`<div class="price-row" style="cursor:pointer;margin-bottom:6px" onclick="ingSel(${i})"><span class="store-label">${i+1}. ${esc(x[0])}</span><span class="price-main">${x[1].toLocaleString('he-IL')}</span></div>`).join('') : '<div class="empty-box">לא נמצאו רכיבים.</div>')
+    + (ING.view.length>shown.length ? '<button type="button" class="more-btn" onclick="ingMore()">הצג עוד</button>' : '');
+}
+
 function setView(v){
-  const cmp = v==='compare';
-  for(const id of ['quickChips','storePicker','searchControls','resultsArea']) document.getElementById(id).style.display = cmp?'none':'';
+  const cmp = v==='compare', ing = v==='ing';
+  for(const id of ['quickChips','storePicker','searchControls','resultsArea']) document.getElementById(id).style.display = (cmp||ing)?'none':'';
   document.getElementById('compareView').style.display = cmp?'':'none';
+  document.getElementById('ingView').style.display = ing?'':'none';
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
-  try{ history.replaceState(null,'',cmp?'#compare':location.pathname+location.search); }catch{}
-  if(cmp) renderCompare(); else runSearch();
+  try{ history.replaceState(null,'',cmp?'#compare':(ing?'#ingredients':location.pathname+location.search)); }catch{}
+  if(cmp) renderCompare(); else if(ing) renderIng(); else runSearch();
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 
@@ -498,6 +555,7 @@ async function init(){
   document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים` + (data.generated_at ? ' · ' + new Date(data.generated_at).toLocaleDateString('he-IL') : '');
   runSearch();
   if(location.hash==='#compare') setView('compare');
+  if(location.hash==='#ingredients') setView('ing');
 }
 
 document.getElementById('qInput').addEventListener('input', runSearch);
