@@ -1,0 +1,3 @@
+{
+  "_comment": "Manual or AI-verified GTIN -> category_id overrides (or null to exclude). Valid ids: soft_drinks, breads, salads, poultry, meat."
+}
