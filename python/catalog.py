@@ -54,16 +54,29 @@ def add(file):
 
 
 def merge(file):
-    """Adds the ingredients from a data.json-shaped file. Prices in it are ignored; unknown barcodes are skipped."""
-    other = json.loads(pathlib.Path(file).read_text(encoding="utf-8-sig"))["items"]
+    """Merges an uploaded ingredients file, either data.json-shaped {"items": rows} or
+    {"products": [{barcode, name, manufacturer, ingredients_text, source}]}. Prices are ignored.
+    Unknown barcodes are added without prices (shown in the ingredients tab only)."""
+    data = json.loads(pathlib.Path(file).read_text(encoding="utf-8-sig"))
+    if "products" in data:
+        entries = []
+        for p in data["products"]:
+            rec = text_record((p.get("ingredients_text") or "").strip(), "he", p.get("source") or "manual")
+            entries.append((p["barcode"], p.get("name"), p.get("manufacturer"), rec))
+    else:
+        entries = [(r[0], r[1], r[2], r[4] if len(r) > 4 else None) for r in data["items"]]
     stores, rows = load()
-    n = 0
-    for r in other:
-        k = key(r[0])
-        if k in rows and len(r) > 4 and r[4] and r[4].get("t"):
-            set_ing(rows, k, rows[k][1], r[4]); n += 1
+    added = updated = 0
+    for gtin, name, mfg, rec in entries:
+        if not (rec and rec.get("t")):
+            continue
+        k = key(gtin)
+        if k in rows:
+            set_ing(rows, k, rows[k][1], rec); updated += 1
+        else:
+            rows[k] = [k, name or k, mfg or "", {}, rec]; added += 1
     save(stores, rows)
-    print("merged", n, "of", len(other))
+    print("updated", updated, "| added", added, "| of", len(entries))
 
 
 if __name__ == "__main__":

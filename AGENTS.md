@@ -48,7 +48,7 @@ data/raw/**  -> python/build_db.py (לפי data/sources.json) -> data/prices.db
 - **קרפור:** המשתמש מוריד PriceFull של 407 מהטלפון ומעלה ל-`data/raw/carrefour/407/`. ה-push מפעיל בנייה. הפורטל `prices.carrefour.co.il` לא היה נגיש מ-GitHub Actions או Composio (timeout, כנראה חסימה גאוגרפית).
 - **סיטי מרקט:** להריץ את `refresh-selected-store-prices`. פורטל: `citymarket-shops.co.il/?p=<עמוד>&s=<סניף>&f=<0 חלקי|1 מלא>&t=<1 מחירים|2 מבצעים|3 חנויות>&d=<תאריך>`. לא נמצא תקנון בדף הבית; לשמור על בקשות מתונות.
 
-- **קובץ רכיבים בפורמט data.json:** מעלים לשורש הריפו בשם שמכיל `ingredients`; `merge-ingredients` ממזג לפי ברקוד ומוחק את הקובץ.
+- **קובץ רכיבים (פורמט data.json או `{products:[{barcode,name,manufacturer,ingredients_text,source}]}`):** מעלים לשורש הריפו בשם שמכיל `ingredients`; `merge-ingredients` ממזג לפי ברקוד ומוחק את הקובץ.
 
 ## מלכודות
 1. **קרפור, שני קבצים באותה תיקייה:**
