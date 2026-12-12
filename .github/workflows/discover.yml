@@ -1,44 +1,19 @@
 name: probe-citymarket
 on:
-  push:
-    paths:
-      - '.github/workflows/discover.yml'
   workflow_dispatch:
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Probe portal structure (read-only, 1 request)
+      - name: Show HTML around download links (store 067, full prices)
         run: |
-          UA="Mozilla/5.0 (personal price-comparison project)"
-          curl -sS -L -m 40 -A "$UA" -o /tmp/home.html -w "HOME status=%{http_code} size=%{size_download}\n" https://www.citymarket-shops.co.il/ || echo "HOME CURL FAILED"
+          curl -sS -L -m 40 -A "Mozilla/5.0 (personal price-comparison project)" -o /tmp/l.html -w "status=%{http_code} size=%{size_download}\n" "https://www.citymarket-shops.co.il/?p=1&s=067&f=1&t=1"
           python3 - <<'PY'
-          import re, html
-          t = open('/tmp/home.html', encoding='utf-8', errors='replace').read()
-          print('--- LINKS (href + text)')
-          seen = set()
-          for m in re.finditer(r'<a\s[^>]*href="([^"]*)"[^>]*>(.*?)</a>', t, re.S):
-              href, txt = m.group(1), html.unescape(re.sub(r'<[^>]+>', '', m.group(2))).strip()
-              if (href, txt) in seen or 'downloadFile' in href: continue
-              seen.add((href, txt)); print(' ', href[:100], '|', txt[:60])
-              if len(seen) > 60: break
-          print('--- DOWNLOAD LINKS count:', len(re.findall(r'downloadFile', t)))
-          for m in list(re.finditer(r'<a[^>]*href="([^"]*downloadFile[^"]*)"[^>]*>(.*?)</a>', t, re.S))[:3]:
-              print(' ', m.group(1)[:120], '|', html.unescape(re.sub(r'<[^>]+>', '', m.group(2))).strip()[:80])
-          print('--- SELECTS other than stores')
-          for m in re.finditer(r'<select\s[^>]*id="([^"]+)"[^>]*>(.*?)</select>', t, re.S):
-              if m.group(1) == 'ddlStores': continue
-              opts = [(o[0], html.unescape(o[1]).strip()) for o in re.findall(r'<option value="([^"]*)"[^>]*>([^<]*)', m.group(2))]
-              print(' ', m.group(1), opts[:12])
-          print('--- INPUTS')
-          for m in re.finditer(r'<input\s[^>]*>', t):
-              print(' ', m.group(0)[:140])
-          print('--- SCRIPT hints')
-          for line in t.splitlines():
-              if re.search(r'ajax|fetch\(|\.get\(|\.post\(|location\.href|\?p=|&s=', line):
-                  print(' ', line.strip()[:200])
-          print('--- footer/policy words')
-          for line in t.splitlines():
-              if re.search(r'תקנון|תנאי שימוש|מדיניות|פרטיות|זכויות יוצרים|חוק המזון|שקיפות מחירים', line):
-                  print(' ', html.unescape(re.sub(r'<[^>]+>', ' ', line)).strip()[:240])
+          import re
+          t = open('/tmp/l.html', encoding='utf-8', errors='replace').read()
+          ms = list(re.finditer(r'downloadFile', t))
+          print('download links:', len(ms))
+          for m in ms[:3]:
+              print('-----')
+              print(t[max(0, m.start()-700): m.start()+150])
           PY
