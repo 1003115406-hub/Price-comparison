@@ -30,6 +30,8 @@ def main():
     ap.add_argument("--store-id", required=True)
     ap.add_argument("--name"); ap.add_argument("--address"); ap.add_argument("--city")
     ap.add_argument("--db", default=str(DB_PATH))
+    ap.add_argument("--keep-names", action="store_true",
+                    help="do not overwrite the name of a product another store already loaded (for POS-style abbreviated names)")
     a = ap.parse_args()
 
     root = read_xml(a.file)
@@ -64,8 +66,8 @@ def main():
                       address=excluded.address, city=excluded.city""",
                    (a.chain, a.store_id, a.name, a.address, a.city))
         pk = db.execute("SELECT id FROM stores WHERE chain=? AND store_id=?", (a.chain, a.store_id)).fetchone()[0]
-        db.executemany("""INSERT INTO products (gtin,name,manufacturer) VALUES (?,?,?)
-                          ON CONFLICT(gtin) DO UPDATE SET name=excluded.name""", list(prods.values()))
+        on_conflict = "DO NOTHING" if a.keep_names else "DO UPDATE SET name=excluded.name"
+        db.executemany("INSERT INTO products (gtin,name,manufacturer) VALUES (?,?,?) ON CONFLICT(gtin) " + on_conflict, list(prods.values()))
         db.execute("DELETE FROM prices WHERE store_pk=?", (pk,))
         db.executemany("INSERT INTO prices VALUES (?,?,?,?,?,?,?,?,?,?,?)", [(pk, g, p, t, now, *x) for g, p, t, *x in prices])
     print(f"{a.chain}/{a.store_id}: loaded {len(prices)} prices, skipped {skipped}")
