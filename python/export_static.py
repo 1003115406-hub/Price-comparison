@@ -10,6 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_db
 import catalog
 import normalize
+import categories
 
 # display names of the chains in the branch picker (the chain/store_id values come from data/sources.json only)
 CHAIN_LABELS = {"carrefour": "קרפור", "city-market": "סיטי מרקט", "shufersal": "שופרסל"}
@@ -73,6 +74,8 @@ def main() -> None:
     write_split(stores, grouped)
     n, q = catalog.publish(catalog.load())
     print(f"Ingredients published: {n} with text, {q} looked up")
+    cres = categories.build(write=True)
+    print(f"Categories published: {cres['classified']}/{cres['total']} items")
 
 
 def write_split(stores, grouped):

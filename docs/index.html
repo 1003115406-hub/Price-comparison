@@ -154,6 +154,13 @@ body{
 .alt-diff.na{color:var(--muted);font-weight:600}
 .alt-acts{display:flex;gap:5px}
 .alt-acts .add-btn{padding:5px 9px;font-size:.76rem}
+.cat-bar{display:none;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.cat-bar.show{display:flex}
+.cat-label{font-size:.78rem;color:var(--muted);font-weight:600;margin-left:2px}
+.cat-pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-size:.8rem;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+.cat-pill.suggested{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
+.cat-pill.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.cat-pill .cat-cnt{opacity:.78;font-weight:500;font-size:.74rem;margin-right:3px}
 </style>
 </head>
 <body>
@@ -195,6 +202,7 @@ body{
       <option value="name">לפי א-ב</option>
     </select>
   </div>
+  <div class="cat-bar" id="catBar"></div>
   <div id="resultsArea"><div class="empty-box">טוען מחירי סופרמרקטים...</div></div>
   <div id="compareView" style="display:none"></div>
   <div id="ingView" style="display:none"></div>
@@ -230,6 +238,45 @@ const LOADED = new Set();   // ids of branches whose price file is merged into I
 const LOADING = new Map();  // id -> Promise of a load in flight
 let LOAD_ERR = false;
 const MAX_ACTIVE = 6;   // most branches that can be active at once
+const CATS = {list:[], byGtin:new Map(), loaded:false, p:null};
+let SELECTED_CAT = null;   // index into CATS.list or null
+function ensureCats(){
+  if(CATS.loaded) return Promise.resolve();
+  if(!CATS.p) CATS.p = fetch('data/categories.json',{cache:'no-cache'})
+    .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(d=>{
+      CATS.list = (d.c||[]).map(([id,label])=>({id,label}));
+      const m = d.m||{};
+      CATS.byGtin.clear();
+      for(const g in m) CATS.byGtin.set(g, m[g]);
+      CATS.loaded = true;
+    }).catch(()=>{ CATS.loaded = true; });
+  return CATS.p;
+}
+function setCategory(idx){
+  SELECTED_CAT = (SELECTED_CAT === idx) ? null : idx;
+  runSearch();
+}
+function renderCatBar(counts, totalMatched, hasQuery){
+  const bar = document.getElementById('catBar');
+  if(!bar) return;
+  if(!CATS.list.length){ bar.className='cat-bar'; bar.innerHTML=''; return; }
+  bar.className = 'cat-bar show';
+  if(!hasQuery){
+    const allBtn = SELECTED_CAT!==null ? `<button type="button" class="cat-pill" onclick="setCategory(null)">הכל</button>` : '';
+    bar.innerHTML = `<span class="cat-label">קטגוריות:</span>` + allBtn + CATS.list.map((c,i)=>
+      `<button type="button" class="cat-pill${SELECTED_CAT===i?' active':''}" onclick="setCategory(${i})">${esc(c.label)}</button>`
+    ).join('');
+    return;
+  }
+  const ranked = CATS.list.map((c,i)=>({i, label:c.label, cnt:counts[i]||0}))
+    .filter(x=>x.cnt>0 || SELECTED_CAT===x.i)
+    .sort((a,b)=>b.cnt-a.cnt || a.i-b.i);
+  if(!ranked.length){ bar.className='cat-bar'; bar.innerHTML=''; return; }
+  bar.innerHTML = `<span class="cat-label">סנן לפי קטגוריה מוצעת:</span>`
+    + `<button type="button" class="cat-pill${SELECTED_CAT===null?' active':''}" onclick="setCategory(null)">הכל<span class="cat-cnt">(${totalMatched})</span></button>`
+    + ranked.map(x=>`<button type="button" class="cat-pill${SELECTED_CAT===x.i?' active':' suggested'}" onclick="setCategory(${x.i})">${esc(x.label)}<span class="cat-cnt">(${x.cnt})</span></button>`).join('');
+}
 const STORE_UI = {open:false, q:'', limit:30};
 const BASKET_KEY = 'price_comp_basket_v1';
 const STORES_KEY = 'price_comp_stores_v2';
@@ -612,6 +659,7 @@ function similarTo(src, sids){
   const idf = t => SIM.idf.get(t) || 0;
   let wsrc = 0; for(const t of st) wsrc += idf(t);
   const ssz = anySize(src, sids), sup = unitPrice(src, sids);
+  const srcCat = CATS.byGtin.get(src.gtin);
   const seen = new Set([src.gtin]), out = [];
   for(const t of st){
     const list = SIM.post.get(t); if(!list || list.length>SIM_MAX_POST) continue;
@@ -622,7 +670,9 @@ function similarTo(src, sids){
       for(const u of simTok(c)){ const w = idf(u); wc += w; if(src._ts.has(u)) shared += w; }
       const dice = 2*shared / (wsrc + wc || 1);
       const csz = anySize(c, sids);
-      const score = 0.75*dice + 0.25*simSizeScore(ssz, csz);
+      const candCat = CATS.byGtin.get(c.gtin);
+      const catAdj = (srcCat!==undefined && candCat!==undefined) ? (srcCat===candCat ? 0.12 : -0.25) : 0;
+      const score = 0.75*dice + 0.25*simSizeScore(ssz, csz) + catAdj;
       if(score < SIM_MIN) continue;
       const ratio = (ssz && csz && ssz.fam===csz.fam) ? Math.max(ssz.v,csz.v)/Math.min(ssz.v,csz.v) : null;   // how many times bigger/smaller the pack is
       const up = unitPrice(c, sids);
@@ -717,24 +767,28 @@ function runSearch(){
   if(!STORES.length) return;
   if(!ready()){ area.innerHTML = loadingBox(); syncBasketUI(); return; }
   if(q && !ING.data && !ING.p && !ING.err) ensureIng().then(()=>{ const t=document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(); });
-  if(!q){
+  if(!q && SELECTED_CAT===null){
+    renderCatBar([], 0, false);
     area.innerHTML = `
       <div class="stats-bar">
         ${stores.map(s=>`<div class="store-stat"><div class="store-stat-name">${esc(s.label)}</div><div class="store-stat-meta">${Number(s.item_count).toLocaleString('he-IL')} מחירים</div></div>`).join('')}
       </div>
-      <div class="empty-box">בחר סופרים למעלה והקלד שם מוצר או ברקוד, או לחץ על אחד המוצרים המהירים.</div>
+      <div class="empty-box">בחר סופרים למעלה והקלד שם מוצר או ברקוד, או בחר קטגוריה / מוצר מהיר.</div>
     `;
     syncBasketUI();
     return;
   }
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = q ? q.toLowerCase().split(/\s+/).filter(Boolean) : [];
   const selIds = stores.map(s=>String(s.id));
-  let matched = [];
+  let matched = [], allCount = 0;
+  const catCounts = new Array(CATS.list.length).fill(0);
   for(const it of ALL_ITEMS){
-    if(words.length===1 && /^\d{4,}$/.test(words[0])){
-      if(!it.gtin.includes(words[0])) continue;
-    } else if(!words.every(w=>it.nameLower.includes(w))){
-      continue;
+    if(words.length){
+      if(words.length===1 && /^\d{4,}$/.test(words[0])){
+        if(!it.gtin.includes(words[0])) continue;
+      } else if(!words.every(w=>it.nameLower.includes(w))){
+        continue;
+      }
     }
     const selPrices = [];
     for(const sid of selIds){
@@ -743,10 +797,15 @@ function runSearch(){
     }
     if(!selPrices.length) continue;
     if(common && selPrices.length < 2) continue;
+    allCount++;
+    const ci = CATS.byGtin.get(it.gtin);
+    if(ci !== undefined) catCounts[ci]++;
+    if(SELECTED_CAT !== null && ci !== SELECTED_CAT) continue;
     const min = Math.min(...selPrices);
     const max = Math.max(...selPrices);
     matched.push({it, min, spread: max - min, storeCount: selPrices.length});
   }
+  renderCatBar(catCounts, allCount, !!q);
 
   if(sort==='price_asc') matched.sort((a,b)=>a.min-b.min);
   else if(sort==='name') matched.sort((a,b)=>a.it.name.localeCompare(b.it.name,'he'));
@@ -763,7 +822,7 @@ function runSearch(){
   const winTxt = cmp ? `<div class="win-summary">מתוך ${cmp} מוצרים שנמצאים ביותר מסניף אחד: `+stores.map(s=>`<b>${esc(s.label)}</b> זול יותר ב-${wins[String(s.id)]||0}`).join(' · ')+` · באותו מחיר ב-${tie}</div>` : '';
   const shown = matched.slice(0, 120);
   if(!shown.length){
-    area.innerHTML = `<div class="empty-box">לא נמצאו מוצרים עבור "${esc(q)}" בסופרים שנבחרו.</div>`;
+    area.innerHTML = `<div class="empty-box">לא נמצאו מוצרים${q?` עבור "${esc(q)}"`:""}${SELECTED_CAT!==null&&CATS.list[SELECTED_CAT]?` בקטגוריית "${esc(CATS.list[SELECTED_CAT].label)}"`:""} בסופרים שנבחרו.</div>`;
     syncBasketUI();
     return;
   }
@@ -944,7 +1003,7 @@ function drawIngList(){
 
 function setView(v){
   const cmp = v==='compare', ing = v==='ing';
-  for(const id of ['quickChips','storePicker','searchControls','resultsArea']) document.getElementById(id).style.display = (cmp||ing)?'none':'';
+  for(const id of ['quickChips','storePicker','searchControls','catBar','resultsArea']) document.getElementById(id).style.display = (cmp||ing)?'none':'';
   document.getElementById('compareView').style.display = cmp?'':'none';
   document.getElementById('ingView').style.display = ing?'':'none';
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
@@ -971,6 +1030,7 @@ async function init(){
   if(location.hash==='#compare') setView('compare');
   else if(location.hash==='#ingredients') setView('ing');
   else runSearch();
+  ensureCats().then(()=>{ const t=document.querySelector('.tab.active'); if(!t||t.dataset.view==='search') runSearch(); });
   loadSelected();
 }
 
