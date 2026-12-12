@@ -1,9 +1,5 @@
 """Downloads the latest PriceFull file of ONE City Market branch from the public
 price-transparency portal. Polite: exactly 2 requests (list page + one file).
-
-Usage:  python citymarket_fetch.py --store 067
-Saves to data/raw/citymarket/<store>/<original file name>.
-Exit codes: 0 ok | 1 inner <StoreID> differs from --store (nothing saved) | 2 no PriceFull row found.
 """
 import argparse, gzip, html, pathlib, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
@@ -19,10 +15,9 @@ def get(url):
         return r.read()
 
 def parse_rows(page):
-    """-> [(download_href, [cell texts])] for every table row that has a download link."""
     rows = []
     for tr in re.findall(r"<tr\\b.*?</tr>", page, re.S | re.I):
-        m = re.search(r'href=["\\']([^"\\']*downloadFile/[^"\\']+)["\\']', tr, re.I)
+        m = re.search(r"""href=["']([^"']*downloadFile/[^"']+)["']""", tr, re.I)
         if not m:
             continue
         cells = [html.unescape(re.sub(r"<[^>]+>", " ", c)).strip()
@@ -43,9 +38,8 @@ def stamp(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--store", required=True, help="branch number as in the portal dropdown, e.g. 067")
+    ap.add_argument("--store", required=True)
     a = ap.parse_args()
-
     url = f"{BASE}/?p=1&s={a.store}&f=1&t=1"
     page = get(url).decode("utf-8", "replace")
     rows = parse_rows(page)
@@ -59,7 +53,6 @@ def main():
         sys.exit(2)
     name, href = max(cands, key=lambda x: stamp(x[0]))
     print("latest:", name, "of", len(cands), "candidates")
-
     time.sleep(1)
     data = get(BASE + href)
     raw = gzip.decompress(data) if data[:2] == b"\\x1f\\x8b" else data
@@ -70,7 +63,6 @@ def main():
     if inner.lstrip("0") != a.store.lstrip("0"):
         print(f"STOP: inner StoreID {inner} != requested {a.store}; nothing saved.")
         sys.exit(1)
-
     out = ROOT / "data" / "raw" / "citymarket" / a.store
     out.mkdir(parents=True, exist_ok=True)
     fname = name if name.endswith((".gz", ".xml")) else name + ".gz"
