@@ -60,7 +60,7 @@ def main():
     data = get(BASE + href)
     raw = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
     root = ET.fromstring(raw.decode("utf-8-sig"))
-    inner = (root.findtext("StoreID") or "").strip()
+    inner = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
     n = len(root.find("Items")) if root.find("Items") is not None else 0
     print(f"inner StoreID={inner} items={n}")
     if inner.lstrip("0") != a.store.lstrip("0"):
