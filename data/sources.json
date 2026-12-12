@@ -26,5 +26,15 @@
     "glob": "data/raw/shufersal/334/PriceFull*",
     "note": "פורטל שופרסל prices.shufersal.co.il, סניף 334 (אקספרס פ\"ת - שפירא). הכתובת קק\"ל 35 אומתה בקובץ Stores של שופרסל (12.12.2026). שים לב: סניף 348 הוא אקספרס קק\"ל 2, סניף אחר.",
     "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "15",
+    "name": "יש בשכונה רוטשילד",
+    "address": "רוטשילד 79",
+    "city": "פתח תקווה",
+    "glob": "data/raw/shufersal/15/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 15 (יש פ\"ת - רוטשילד). הכתובת רוטשילד 79 אומתה בקובץ Stores של שופרסל (12.12.2026).",
+    "keep_names": true
   }
 ]

@@ -38,6 +38,11 @@ jobs:
         continue-on-error: ${{ github.event_name != 'schedule' }}
         run: python python/shufersal_fetch.py --store 334
 
+      - name: Fetch Yesh BaShchuna Rothschild 79 (branch 15)
+        id: fetch_yesh
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: python python/shufersal_fetch.py --store 15
+
       - name: Build database from the configured target branches
         run: python python/build_db.py
 
@@ -55,7 +60,7 @@ jobs:
           ).fetchall()
           products = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
           prices = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
-          allowed = {("carrefour", "407"), ("city-market", "029"), ("shufersal", "334")}
+          allowed = {("carrefour", "407"), ("city-market", "029"), ("shufersal", "334"), ("shufersal", "15")}
           actual = {(row[0], row[1]) for row in stores}
           print("STORES:", stores)
           print("PRODUCTS:", products)
@@ -80,7 +85,7 @@ jobs:
           meta = json.loads(Path("docs/data/stores.json").read_text(encoding="utf-8"))
           stores = meta["stores"]
           ids = {str(s["store_id"]) for s in stores}
-          assert ids <= {"407", "029", "334"}, f"Unexpected store IDs in Pages data: {ids}"
+          assert ids <= {"407", "029", "334", "15"}, f"Unexpected store IDs in Pages data: {ids}"
           assert stores, "Pages export has no stores"
           total = 0
           for s in stores:
@@ -112,7 +117,7 @@ jobs:
           retention-days: 14
 
       - name: Flag a failed City Market download
-        if: steps.fetch.outcome == 'failure' || steps.fetch_shufersal.outcome == 'failure'
+        if: steps.fetch.outcome == 'failure' || steps.fetch_shufersal.outcome == 'failure' || steps.fetch_yesh.outcome == 'failure'
         run: |
           echo "Download failed (City Market or Shufersal): the site was built from the older committed file"
           exit 1
