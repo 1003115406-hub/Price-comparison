@@ -11,6 +11,9 @@ import build_db
 import catalog
 import normalize
 
+# display names of the chains in the branch picker (the chain/store_id values come from data/sources.json only)
+CHAIN_LABELS = {"carrefour": "קרפור", "city-market": "סיטי מרקט", "shufersal": "שופרסל"}
+
 
 def main() -> None:
     db_path = "data/prices.db"
@@ -24,6 +27,7 @@ def main() -> None:
             """
             SELECT s.id, s.chain, s.store_id,
                    COALESCE(NULLIF(s.name, ''), s.chain) AS label,
+                   COALESCE(s.city, '') AS city, COALESCE(s.address, '') AS address,
                    COUNT(pr.gtin) AS item_count
             FROM stores s
             LEFT JOIN prices pr ON pr.store_pk = s.id
@@ -94,7 +98,7 @@ def write_split(stores, grouped):
         fn = f"{sid}.json"
         (pdir / fn).write_text('{"s":%s,"rows":[\n%s\n]}\n' % (dump(sid), ",\n".join(dump(r) for r in lst)), encoding="utf-8")
         m = {k: v for k, v in s.items() if k != "id"}
-        meta.append({"id": sid, **m, "file": f"prices/{fn}"})
+        meta.append({"id": sid, **m, "chain_label": CHAIN_LABELS.get(s["chain"], s["chain"]), "file": f"prices/{fn}"})
     (out / "stores.json").write_text(dump({"generated_at": now, "stores": meta}) + "\n", encoding="utf-8")
     print(f"Split export: {len(meta)} stores")
 
