@@ -2,6 +2,9 @@ name: refresh-selected-store-prices
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'data/raw/**'
 
 permissions:
   contents: write
