@@ -1,6 +1,4 @@
-"""Downloads the latest PriceFull file of ONE City Market branch from the public
-price-transparency portal. Polite: exactly 2 requests (list page + one file).
-"""
+"""Downloads one City Market branch's latest full PriceFull file."""
 import argparse, gzip, html, pathlib, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
@@ -18,11 +16,10 @@ def parse_rows(page):
     rows = []
     for tr in re.findall(r"<tr\\b.*?</tr>", page, re.S | re.I):
         m = re.search(r"""href=["']([^"']*downloadFile/[^"']+)["']""", tr, re.I)
-        if not m:
-            continue
-        cells = [html.unescape(re.sub(r"<[^>]+>", " ", c)).strip()
-                 for c in re.findall(r"<t[dh]\\b.*?</t[dh]>", tr, re.S | re.I)]
-        rows.append((m.group(1), cells))
+        if m:
+            cells = [html.unescape(re.sub(r"<[^>]+>", " ", c)).strip()
+                     for c in re.findall(r"<t[dh]\\b.*?</t[dh]>", tr, re.S | re.I)]
+            rows.append((m.group(1), cells))
     return rows
 
 def file_name(cells):
@@ -46,10 +43,10 @@ def main():
     cands = [(file_name(c), h) for h, c in rows if file_name(c)]
     if not cands:
         print("No PriceFull row found. Rows seen:", len(rows))
-        print("HTML length:", len(page))
-        print("downloadFile occurrences:", len(re.findall(r"downloadFile", page, re.I)))
-        print("HTML prefix:", page[:3500])
-        print("HTML tail:", page[-1200:])
+        print("HTML length:", len(page), "downloadFile occurrences:", len(re.findall(r"downloadFile", page, re.I)))
+        opts = re.findall(r'<option[^>]*value=["\']([^"\']*)["\'][^>]*>(.*?)</option>', page, re.S | re.I)
+        print("HERZL OPTIONS:", [(v, re.sub(r"<[^>]+>", "", t).strip()) for v,t in opts if "הרצל" in html.unescape(t) or v.lstrip("0") == a.store.lstrip("0")])
+        print("TABLE/RESULT TEXT:", re.findall(r"<h[1-4][^>]*>.*?</h[1-4]>", page, re.S | re.I))
         sys.exit(2)
     name, href = max(cands, key=lambda x: stamp(x[0]))
     print("latest:", name, "of", len(cands), "candidates")
