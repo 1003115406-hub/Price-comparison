@@ -44,9 +44,9 @@ def main():
     if not cands:
         print("No PriceFull row found. Rows seen:", len(rows))
         print("HTML length:", len(page), "downloadFile occurrences:", len(re.findall(r"downloadFile", page, re.I)))
-        opts = re.findall(r'<option[^>]*value=["\']([^"\']*)["\'][^>]*>(.*?)</option>', page, re.S | re.I)
+        opts = re.findall(r'<option[^>]*value="([^"]*)"[^>]*>(.*?)</option>', page, re.S | re.I)
         print("HERZL OPTIONS:", [(v, re.sub(r"<[^>]+>", "", t).strip()) for v,t in opts if "הרצל" in html.unescape(t) or v.lstrip("0") == a.store.lstrip("0")])
-        print("TABLE/RESULT TEXT:", re.findall(r"<h[1-4][^>]*>.*?</h[1-4]>", page, re.S | re.I))
+        print("RESULT HEADINGS:", re.findall(r"<h[1-4][^>]*>.*?</h[1-4]>", page, re.S | re.I))
         sys.exit(2)
     name, href = max(cands, key=lambda x: stamp(x[0]))
     print("latest:", name, "of", len(cands), "candidates")
