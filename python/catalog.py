@@ -1,10 +1,12 @@
 """The ONE database: docs/data.json. One row per barcode (GTIN-14), never duplicated.
-Row: [gtin, name, manufacturer, {store: price_agorot}, ingredients or null, {store: {n: name in that store, q: quantity, u: unit, p: unit price (agorot), m: per, w: weighted}}]
-ingredients: {"t": text, "i": [list], "l": lang, "s": source} or {"x": status, "d": date} (looked up, nothing found).
+Row: [gtin, name, manufacturer, {store: price_agorot}, ingredients or null, {store: {n: name in that store, q: quantity (number), u: unit label, f: size family g/ml/u/m, z: size in base units, p: unit price (agorot), m: ready "per ..." label, w: weighted}}]
+Normalized when written (python/normalize.py): the page only displays and compares these fields.
+ingredients: {"t": text, "i": [canonical names], "l": lang, "s": source} or {"x": status, "d": date} (looked up, nothing found).
 Add hand-collected ingredients:  python python/catalog.py add FILE.json"""
 import datetime, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ingredients_lib import ingredients
+import normalize
 
 PATH = pathlib.Path(__file__).resolve().parent.parent / "docs" / "data.json"
 
@@ -18,10 +20,19 @@ def load(path=PATH):
     return d.get("stores", []), {key(r[0]): r for r in d.get("items", [])}
 
 
+def normalized(row):
+    """Every write goes through here: manufacturer cleaned, ingredient names canonical (see normalize.py)."""
+    r = list(row)
+    r[2] = normalize.clean_mfg(r[2])
+    if len(r) > 4 and isinstance(r[4], dict) and r[4].get("i"):
+        r[4] = {**r[4], "i": normalize.canon_list(r[4]["i"])}
+    return r
+
+
 def save(stores, rows, path=PATH):
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    body = ",\n".join(dump(r) for r in sorted(rows.values(), key=lambda r: (r[1], r[0])))
+    body = ",\n".join(dump(normalized(r)) for r in sorted(rows.values(), key=lambda r: (r[1], r[0])))
     path.write_text('{"generated_at":%s,"stores":%s,"items":[\n%s\n]}\n' % (dump(now), dump(stores), body), encoding="utf-8")
 
 

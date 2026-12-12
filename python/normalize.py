@@ -1,0 +1,100 @@
+"""Build-time normalization. Runs once when data.json is written, so the browser does not repeat it for every visitor.
+
+- norm_info():  per-store product info. q becomes a number, u a display unit, f/z the size family and size in base
+  units (g / ml / u / m), m a ready 'per ...' label. The page only compares f/z.
+- clean_mfg():  manufacturer name without leading/trailing punctuation; '' when shorter than 2 characters.
+- canon_list(): ingredient names with synonyms and language duplicates merged (salt -> מלח), '(12%)' dropped.
+All functions are idempotent."""
+import re
+
+# unit name -> (family, display label, factor to the base unit)
+UNITS = {
+    "גרם": ("g", "גרם", 1), "גרמים": ("g", "גרם", 1), "גר'": ("g", "גרם", 1),
+    "קילוגרם": ("g", 'ק"ג', 1000), "קילוגרמים": ("g", 'ק"ג', 1000), 'ק"ג': ("g", 'ק"ג', 1000),
+    "מיליליטר": ("ml", 'מ"ל', 1), "מל'": ("ml", 'מ"ל', 1), 'מ"ל': ("ml", 'מ"ל', 1),
+    "ליטר": ("ml", "ליטר", 1000), "ליטרים": ("ml", "ליטר", 1000),
+    "יחידות": ("u", "יח'", 1), "יחידה": ("u", "יח'", 1), "יח'": ("u", "יח'", 1),
+    "מטרים": ("m", "מטר", 1), "מטר": ("m", "מטר", 1),
+}
+
+# raw 'per' text -> label
+PER = {
+    "100 גרם": "ל-100 גרם", "100 מיליליטר": 'ל-100 מ"ל', "100 מל'": 'ל-100 מ"ל',
+    "ליטר": "לליטר", "ליטר 1": "לליטר", "1 ליטר": "לליטר", "ליטרים": "לליטר",
+    "קילוגרם": 'לק"ג', "1 קילוגרם": 'לק"ג', '1 ק"ג': 'לק"ג', "קילוגרמים": 'לק"ג',
+    "יחידות": "ליחידה", "יחידה": "ליחידה", "1 יח'": "ליחידה",
+    "מיליליטר": 'למ"ל', "מטרים": "למטר",
+}
+
+ING_SYN = {
+    "salt": "מלח", "sel": "מלח", "sale": "מלח", "sea salt": "מלח ים", "sugar": "סוכר", "sucre": "סוכר",
+    "zucker": "סוכר", "סוכר לבן": "סוכר", "מלח שולחן": "מלח", "water": "מים", "wheat flour": "קמח חיטה",
+    "milk": "חלב", "cocoa butter": "חמאת קקאו", "palm oil": "שמן דקל", "sunflower oil": "שמן חמניות",
+    "coconut oil": "שמן קוקוס", "rapeseed oil": "שמן קנולה", "cream": "שמנת", "whey powder": "אבקת מי גבינה",
+    "emulsifier": "מתחלב", "emulsifiers": "מתחלב", "מתחלבים": "מתחלב", "מייצבים": "מייצב",
+    "מווסתי חומציות": "מווסת חומציות", "חומרי תפיחה": "חומר תפיחה", "ויטמין d": "ויטמין D", "ויטמין b12": "ויטמין B12",
+}
+
+_EDGE = re.compile(r"^[\s,.\-–]+|[\s,.\-–]+$")
+_PCT = re.compile(r"\s*\(\s*[\d.,]+\s*%\s*\)\s*$")
+
+
+def clean_mfg(s):
+    s = _EDGE.sub("", str(s or "")).strip()
+    return "" if len(s) < 2 else s
+
+
+def per_label(m):
+    s = " ".join(str(m or "").split())
+    if not s:
+        return "ליחידת מידה"
+    return PER.get(s) or (f"ל-{s}" if s[0].isdigit() else f"ל{s}")
+
+
+def _num(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    if v != v or v in (float("inf"), float("-inf")):
+        return None
+    return int(v) if v == int(v) else v
+
+
+def norm_info(info):
+    """info: {n,q,u,p,m,w} straight from the price file -> {n,q,u,f,z,p,m,w} (empty values dropped)."""
+    out = {}
+    if info.get("n"):
+        out["n"] = info["n"]
+    q = _num(info.get("q")) if info.get("q") not in (None, "") else None
+    u = str(info.get("u") or "").strip()
+    if q is not None:
+        out["q"] = q
+        un = UNITS.get(u)
+        if un:
+            out["u"] = un[1]
+            if q > 0:
+                out["f"], out["z"] = un[0], q * un[2]
+        elif u:
+            out["u"] = u
+    if info.get("p"):
+        out["p"] = info["p"]
+        out["m"] = per_label(info.get("m"))
+    if info.get("w"):
+        out["w"] = info["w"]
+    return out
+
+
+def canon_ing(x):
+    k = _PCT.sub("", str(x)).strip()
+    return ING_SYN.get(k.lower()) or k
+
+
+def canon_list(items):
+    seen, out = set(), []
+    for x in items or []:
+        c = canon_ing(x)
+        if c and c not in seen:
+            seen.add(c)
+            out.append(c)
+    return out

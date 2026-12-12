@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_db
 import catalog
+import normalize
 
 
 def main() -> None:
@@ -60,6 +61,7 @@ def main() -> None:
         info = {"n": r["sname"] if r["sname"] != entry[1] else "", "q": r["qty"], "u": r["unit"],
                 "p": r["unit_price_agorot"], "m": r["uom"], "w": r["weighted"]}
         info = {k: v for k, v in info.items() if v not in (None, "", 0, "0", "0.00", "לא ידוע")}
+        info = normalize.norm_info(info)
         if info:
             entry[4].setdefault(str(r["store_pk"]), {}).update(info)
 
