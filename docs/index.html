@@ -8,7 +8,7 @@
 <style>
 :root{
   --bg:#f4f6f8;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
-  --brand:#0f766e;--win-bg:#ecfdf5;--win-border:#10b981;--win-ink:#065f46;
+  --brand:#0f766e;--brand-soft:#ccfbf1;--win-bg:#ecfdf5;--win-border:#10b981;--win-ink:#065f46;
   --diff-ink:#b91c1c;--radius:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -44,6 +44,18 @@ body{
 }
 .chip.active{background:var(--brand);color:#fff;border-color:var(--brand)}
 .container{max-width:760px;margin:0 auto;padding:8px 12px 20px}
+.store-picker{
+  display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;
+}
+.store-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--line);background:#fff;color:var(--muted);
+  border-radius:10px;padding:7px 11px;font-size:.82rem;font-weight:600;cursor:pointer;
+  transition:all .12s ease;
+}
+.store-pill.on{
+  background:var(--brand-soft);border-color:var(--brand);color:#0f172a;
+}
 .controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}
 .toggle-pill{
   display:inline-flex;align-items:center;gap:6px;background:#fff;
@@ -129,6 +141,7 @@ body{
 </div>
 
 <main class="container">
+  <div class="store-picker" id="storePicker" aria-label="בחירת סופרים להשוואה"></div>
   <div class="controls">
     <label class="toggle-pill">
       <input type="checkbox" id="commonOnly">
@@ -166,12 +179,55 @@ body{
 <script>
 let STORES = [];
 let ALL_ITEMS = [];
+let SELECTED_STORES = new Set();
 const BASKET_KEY = 'price_comp_basket_v1';
+const STORES_KEY = 'price_comp_stores_v1';
 
 function loadBasket(){ try{return JSON.parse(localStorage.getItem(BASKET_KEY)||'{}')}catch{return {}} }
 function saveBasket(b){ localStorage.setItem(BASKET_KEY, JSON.stringify(b)); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(a){ return (a/100).toFixed(2) + ' ₪'; }
+
+function initSelectedStores(){
+  const allIds = STORES.map(s=>String(s.id));
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORES_KEY)||'null');
+    if(Array.isArray(saved)){
+      const valid = saved.map(String).filter(id=>allIds.includes(id));
+      if(valid.length){ SELECTED_STORES = new Set(valid); return; }
+    }
+  }catch{}
+  SELECTED_STORES = new Set(allIds);
+}
+function saveSelectedStores(){
+  localStorage.setItem(STORES_KEY, JSON.stringify([...SELECTED_STORES]));
+}
+function renderStorePicker(){
+  const el = document.getElementById('storePicker');
+  el.innerHTML = STORES.map(s=>{
+    const id = String(s.id);
+    const on = SELECTED_STORES.has(id);
+    return `<button type="button" class="store-pill ${on?'on':''}" data-store="${esc(id)}" aria-pressed="${on?'true':'false'}">${on?'✓ ':'+ '}${esc(s.label)}</button>`;
+  }).join('');
+  el.querySelectorAll('.store-pill').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.store;
+      if(SELECTED_STORES.has(id)){
+        if(SELECTED_STORES.size <= 1) return;
+        SELECTED_STORES.delete(id);
+      } else {
+        SELECTED_STORES.add(id);
+      }
+      saveSelectedStores();
+      renderStorePicker();
+      runSearch();
+      syncBasketUI();
+    });
+  });
+}
+function activeStores(){
+  return STORES.filter(s=>SELECTED_STORES.has(String(s.id)));
+}
 
 function toggleBasketItem(gtin){
   const b = loadBasket();
@@ -195,7 +251,7 @@ function changeQty(gtin, d){
 }
 function computeStoreTotals(basket){
   const items = Object.values(basket);
-  return STORES.map(s=>{
+  return activeStores().map(s=>{
     let total=0, missing=0;
     for(const it of items){
       const p = it.prices ? it.prices[String(s.id)] : null;
@@ -234,7 +290,7 @@ function renderBasketSheet(){
   const lEl = document.getElementById('basketItemsList');
   if(!items.length){ tEl.innerHTML='<div class="empty-box">הסל ריק.</div>'; lEl.innerHTML=''; return; }
   const totals = computeStoreTotals(b).sort((a,b)=>(a.missing-b.missing)||(a.total-b.total));
-  const bestId = totals[0].id;
+  const bestId = totals[0]?.id;
   tEl.innerHTML = totals.map(t=>`
     <div class="basket-store-row ${t.id===bestId?'best':''}">
       <div>
@@ -257,7 +313,9 @@ function renderBasketSheet(){
 }
 function runSearch(){
   const q = document.getElementById('qInput').value.trim();
-  const common = document.getElementById('commonOnly').checked;
+  const commonEl = document.getElementById('commonOnly');
+  const stores = activeStores();
+  const common = commonEl.checked && stores.length > 1;
   const sort = document.getElementById('sortSelect').value;
   document.getElementById('clearBtn').classList.toggle('show', q.length>0);
   document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('active', ch.dataset.q===q));
@@ -266,35 +324,50 @@ function runSearch(){
   if(!q){
     area.innerHTML = `
       <div class="stats-bar">
-        ${STORES.map(s=>`<div class="store-stat"><div class="store-stat-name">${esc(s.label)}</div><div class="store-stat-meta">${Number(s.item_count).toLocaleString('he-IL')} מחירים</div></div>`).join('')}
+        ${stores.map(s=>`<div class="store-stat"><div class="store-stat-name">${esc(s.label)}</div><div class="store-stat-meta">${Number(s.item_count).toLocaleString('he-IL')} מחירים</div></div>`).join('')}
       </div>
-      <div class="empty-box">הקלד שם מוצר או ברקוד למעלה, או לחץ על אחד המוצרים המהירים כדי להשוות מחירים ולהוסיף לסל.</div>
+      <div class="empty-box">בחר סופרים למעלה והקלד שם מוצר או ברקוד, או לחץ על אחד המוצרים המהירים.</div>
     `;
     syncBasketUI();
     return;
   }
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  let matched = ALL_ITEMS.filter(it=>{
-    if(common && it.storeCount < 2) return false;
-    if(words.length===1 && /^\d{4,}$/.test(words[0])) return it.gtin.includes(words[0]);
-    return words.every(w=>it.nameLower.includes(w));
-  });
+  const selIds = stores.map(s=>String(s.id));
+  let matched = [];
+  for(const it of ALL_ITEMS){
+    if(words.length===1 && /^\d{4,}$/.test(words[0])){
+      if(!it.gtin.includes(words[0])) continue;
+    } else if(!words.every(w=>it.nameLower.includes(w))){
+      continue;
+    }
+    const selPrices = [];
+    for(const sid of selIds){
+      const p = it.prices[sid];
+      if(p !== undefined && p !== null) selPrices.push(p);
+    }
+    if(!selPrices.length) continue;
+    if(common && selPrices.length < 2) continue;
+    const min = Math.min(...selPrices);
+    const max = Math.max(...selPrices);
+    matched.push({it, min, spread: max - min, storeCount: selPrices.length});
+  }
+
   if(sort==='price_asc') matched.sort((a,b)=>a.min-b.min);
-  else if(sort==='name') matched.sort((a,b)=>a.name.localeCompare(b.name,'he'));
-  else matched.sort((a,b)=>((b.storeCount>1?1:0)-(a.storeCount>1?1:0))||(b.spread-a.spread)||a.name.localeCompare(b.name,'he'));
+  else if(sort==='name') matched.sort((a,b)=>a.it.name.localeCompare(b.it.name,'he'));
+  else matched.sort((a,b)=>((b.storeCount>1?1:0)-(a.storeCount>1?1:0))||(b.spread-a.spread)||a.it.name.localeCompare(b.it.name,'he'));
 
   const shown = matched.slice(0, 120);
   if(!shown.length){
-    area.innerHTML = `<div class="empty-box">לא נמצאו מוצרים עבור "${esc(q)}".</div>`;
+    area.innerHTML = `<div class="empty-box">לא נמצאו מוצרים עבור "${esc(q)}" בסופרים שנבחרו.</div>`;
     syncBasketUI();
     return;
   }
-  area.innerHTML = `<p class="results-meta">נמצאו ${matched.length.toLocaleString('he-IL')} מוצרים${matched.length>120?' (מציג 120 ראשונים)':''}</p>` + shown.map(it=>{
-    const hasCompare = it.storeCount > 1;
-    const rows = STORES.map(s=>{
+  area.innerHTML = `<p class="results-meta">נמצאו ${matched.length.toLocaleString('he-IL')} מוצרים${matched.length>120?' (מציג 120 ראשונים)':''}</p>` + shown.map(({it, min, storeCount})=>{
+    const hasCompare = storeCount > 1;
+    const rows = stores.map(s=>{
       const p = it.prices[String(s.id)] ?? null;
-      const isWin = p!==null && p===it.min && hasCompare;
-      const diff = (p!==null && hasCompare && p>it.min) ? (p-it.min) : 0;
+      const isWin = p!==null && p===min && hasCompare;
+      const diff = (p!==null && hasCompare && p>min) ? (p-min) : 0;
       return `
         <div class="price-row ${p===null?'na':(isWin?'win':'')}">
           <span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}</span>
@@ -323,22 +396,15 @@ async function init(){
   const res = await fetch('data.json');
   const data = await res.json();
   STORES = data.stores || [];
-  ALL_ITEMS = (data.items || []).map(row=>{
-    const prices = row[3] || {};
-    const vals = Object.values(prices);
-    const min = Math.min(...vals);
-    const max = Math.max(...vals);
-    return {
-      gtin: row[0],
-      name: row[1],
-      nameLower: row[1].toLowerCase(),
-      mfg: row[2] || '',
-      prices,
-      min,
-      spread: max - min,
-      storeCount: vals.length
-    };
-  });
+  initSelectedStores();
+  renderStorePicker();
+  ALL_ITEMS = (data.items || []).map(row=>({
+    gtin: row[0],
+    name: row[1],
+    nameLower: row[1].toLowerCase(),
+    mfg: row[2] || '',
+    prices: row[3] || {}
+  }));
   document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים`;
   runSearch();
 }
