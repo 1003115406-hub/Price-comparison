@@ -5,7 +5,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Try filter variants
+      - name: Control test of store filter
         run: |
           python3 - <<'PY'
           import re, time, urllib.request
@@ -13,19 +13,9 @@ jobs:
           def get(q):
               req = urllib.request.Request(B + q, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
               return urllib.request.urlopen(req, timeout=40).read().decode('utf-8', 'replace')
-          for q in ['?p=1&s=&f=&t=&d=', '?p=1&s=067&f=&t=&d=', '?p=1&s=&f=1&t=1&d=', '?p=1&s=067&f=1&t=1&d=', '?p=1&s=067&f=1&t=1']:
-              t = get(q)
-              n = len(re.findall('downloadFile', t))
-              print('=== ' + q + ' -> size', len(t), 'download links', n)
-              if n and q.startswith('?p=1&s=&f=&t='):
-                  m = re.search('downloadFile', t)
-                  print(t[max(0, m.start()-900): m.start()+120])
+          for s in ['019', '052', '029', '055', '054', '067']:
+              t = get('?p=1&s=%s&f=1&t=1&d=' % s)
+              names = re.findall(r'PriceFull\d+-\d+-\d+', t)
+              print('store', s, 'rows', len(names), names[:2])
               time.sleep(1)
-              if n:
-                  names = re.findall(r'(?:Price|Promo|Stores)[A-Za-z]*\d{6,}[\w.\-]*', t)
-                  print('names sample:', names[:8])
-              else:
-                  body = re.sub(r'<[^>]+>', ' ', t)
-                  body = re.sub(r'\s+', ' ', body)
-                  print('text tail:', body[-300:])
           PY
