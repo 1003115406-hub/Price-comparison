@@ -478,10 +478,17 @@ function renderCmpList(){
 }
 
 const ING = {data:null, loading:false, built:false, he:false, q:'', sel:null, view:[], limit:80};
+
 async function ensureIng(){
   if(ING.data) return;
-  if(!ING.promise) ING.promise = fetch('ingredients.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({products:{}, stats:{}}));
-  ING.data = await ING.promise;
+  await dataReady;
+  const products = {}; let queried = 0;
+  for(const it of ALL_ITEMS){
+    if(!it.ing) continue;
+    queried++;
+    if(it.ing.t) products[ean13(it.gtin)] = {...it.ing, n: it.name};
+  }
+  ING.data = {products, stats:{queried}};
 }
 function ean13(g){ g = String(g).replace(/^0+/,''); return g.length<=13 ? g.padStart(13,'0') : g; }
 function ingFor(gtin){ return ING.data && ING.data.products ? ING.data.products[ean13(gtin)] : null; }
@@ -543,6 +550,8 @@ function setView(v){
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 
+let markReady;
+const dataReady = new Promise(r=>{ markReady = r; });
 async function init(){
   const res = await fetch('data.json',{cache:'no-cache'});
   const data = await res.json();
@@ -554,8 +563,10 @@ async function init(){
     name: row[1],
     nameLower: row[1].toLowerCase(),
     mfg: row[2] || '',
-    prices: row[3] || {}
+    prices: row[3] || {},
+    ing: row[4] || null
   }));
+  markReady();
   document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים` + (data.generated_at ? ' · ' + new Date(data.generated_at).toLocaleDateString('he-IL') : '');
   runSearch();
   ensureIng().then(()=>{ const t = document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(); });

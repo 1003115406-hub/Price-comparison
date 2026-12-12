@@ -75,3 +75,8 @@ SQLite (`data/prices.db`) + PHP (`php/search.php`) + Python להבאת נתונ�
 
 ### הצעד הבא
 workflow שמבקש `?s=067&f=1&t=1`, מוריד את ה-PriceFull האחרון (בקשה אחת), מוודא `<StoreID>` בפנים (אם שונה מ-067 — לעצור ולדווח), טוען עם `load_portal_file.py`, ומפרסם את `prices.db` כ-artifact. אחר כך להריץ את `php/search.php` בפועל.
+
+## מאגר אחד (בקשת המשתמש)
+- `docs/data.json` הוא המאגר היחיד: שורה אחת לכל ברקוד (GTIN-14) עם שם, מחירים לפי סניף ורכיבים. לא ליצור קבצי נתונים מפוצלים.
+- הזנת רכיבים ידנית: `python python/catalog.py add <file.json>` (ממוזג לפי ברקוד; ידני גובר על Open Food Facts).
+- מקור 55 הרשומות הידניות לא אומת מול אריזות.

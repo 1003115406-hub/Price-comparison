@@ -1,14 +1,9 @@
-"""Collects ingredient texts from Open Food Facts (ODbL) by barcode. Resumable, append-only.
-Usage: python python/fetch_ingredients.py --limit 6000 --max-minutes 100
-One search request covers up to BATCH barcodes (falls back to one request per barcode if the
-batch endpoint misbehaves). Results are appended to data/ingredients/products.jsonl as they
-arrive, so an interrupted run loses nothing. Manual entries (data/ingredients/manual.jsonl)
-always take precedence and are never queried."""
-import argparse, datetime, json, pathlib, time, urllib.error, urllib.parse, urllib.request
+"""Collects ingredient texts from Open Food Facts (ODbL) by barcode into the single database docs/data.json.
+Usage: python python/fetch_ingredients.py --limit 6000 --max-minutes 100"""
+import argparse, datetime, json, pathlib, sys, time, urllib.error, urllib.parse, urllib.request
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import catalog
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-DB = ROOT / "data" / "ingredients" / "products.jsonl"
-MAN = ROOT / "data" / "ingredients" / "manual.jsonl"
 UA = "PriceComparisonPT/0.1 (personal project; github.com/1003115406-hub/Price-comparison)"
 RECHECK_DAYS = 60
 BATCH = 50
@@ -20,15 +15,6 @@ CANARY = ["3017620422003", "5449000000996"]   # known products, used to verify b
 def ean(g):
     g = str(g).lstrip("0")
     return g.zfill(13) if len(g) <= 13 else g
-
-
-def load(path):
-    out = {}
-    if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                r = json.loads(line); out[ean(r["gtin"])] = r
-    return out
 
 
 def _get(url):
@@ -65,17 +51,18 @@ def query_one(g):
     return d.get("product") if d and d.get("status") == 1 else None
 
 
-def make_record(g, name, p, today):
-    rec = {"gtin": g, "name": name, "fetched": today.isoformat(), "source": "openfoodfacts"}
+def make_record(p, today):
     if p is None:
-        rec["status"] = "not_found"
-        return rec
+        return {"x": "not_found", "d": today.isoformat()}
     he = (p.get("ingredients_text_he") or "").strip()
     text, lang = (he, "he") if he else ((p.get("ingredients_text") or "").strip(), p.get("lang") or "und")
-    if not text: rec["status"] = "no_text"
-    elif "�" in text: rec["status"] = "bad_text"
-    else: rec.update(status="found", text=text, lang=lang)
-    return rec
+    if not text: status = "no_text"
+    elif "\ufffd" in text: status = "bad_text"
+    else:
+        rec = catalog.text_record(text, lang, "openfoodfacts")
+        if rec: return rec
+        status = "bad_text"
+    return {"x": status, "d": today.isoformat()}
 
 
 def batch_mode_ok():
@@ -88,18 +75,14 @@ def batch_mode_ok():
     return ok
 
 
-def pending_items(items, done, manual, today):
-    items = sorted(items, key=lambda i: -len(i[3]))      # products sold in more branches first (stable)
-    pending, seen = [], set()
-    for it in items:
-        g = ean(it[0])
-        if g in seen or g in manual: continue
-        seen.add(g)
-        r = done.get(g)
-        if r and (r["status"] == "found" or (today - datetime.date.fromisoformat(r["fetched"])).days < RECHECK_DAYS):
+def pending_items(rows, today):
+    out = []
+    for row in sorted(rows.values(), key=lambda r: -len(r[3])):      # sold in more branches first
+        r = row[4] if len(row) > 4 else None
+        if r and ("t" in r or (today - datetime.date.fromisoformat(r["d"])).days < RECHECK_DAYS):
             continue
-        pending.append((g, it[1]))
-    return pending
+        out.append((ean(row[0]), row[1]))
+    return out
 
 
 def main():
@@ -108,39 +91,37 @@ def main():
     ap.add_argument("--max-minutes", type=float, default=100)
     args = ap.parse_args()
     deadline = time.time() + args.max_minutes * 60
-    items = json.loads((ROOT / "docs" / "data.json").read_text(encoding="utf-8"))["items"]
-    done, manual = load(DB), load(MAN)
+    stores, rows = catalog.load()
     today = datetime.date.today()
-    pending = pending_items(items, done, manual, today)
+    pending = pending_items(rows, today)
     todo = pending[:args.limit]
     print("pending:", len(pending), "| this run:", len(todo), flush=True)
     if not todo: return
-    DB.parent.mkdir(parents=True, exist_ok=True)
     batch_on = batch_mode_ok()
     counts, handled = {}, 0
     step = BATCH if batch_on else 1
-    with DB.open("a", encoding="utf-8") as f:
-        for i in range(0, len(todo), step):
-            if time.time() > deadline:
-                print("time budget reached - stopping", flush=True); break
-            chunk = todo[i:i + step]
-            try:
-                if batch_on:
-                    found = query_batch([g for g, _ in chunk])
-                    prods = [found.get(g) for g, _ in chunk]
-                else:
-                    prods = [query_one(chunk[0][0])]
-            except urllib.error.HTTPError as e:
-                print("HTTP", e.code, "- stopping run", flush=True); break
-            except Exception as e:
-                print("error", str(e)[:100], "- stopping run", flush=True); break
-            for (g, name), p in zip(chunk, prods):
-                rec = make_record(g, name, p, today)
-                counts[rec["status"]] = counts.get(rec["status"], 0) + 1
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            f.flush(); handled += len(chunk)
-            if (i // step) % 10 == 0: print("progress:", handled, "/", len(todo), counts, flush=True)
-            time.sleep(PACE if batch_on else 1.2)
+    for i in range(0, len(todo), step):
+        if time.time() > deadline:
+            print("time budget reached - stopping", flush=True); break
+        chunk = todo[i:i + step]
+        try:
+            if batch_on:
+                found = query_batch([g for g, _ in chunk])
+                prods = [found.get(g) for g, _ in chunk]
+            else:
+                prods = [query_one(chunk[0][0])]
+        except urllib.error.HTTPError as e:
+            print("HTTP", e.code, "- stopping run", flush=True); break
+        except Exception as e:
+            print("error", str(e)[:100], "- stopping run", flush=True); break
+        for (g, name), p in zip(chunk, prods):
+            rec = make_record(p, today)
+            status = rec.get("x", "found")
+            counts[status] = counts.get(status, 0) + 1
+            catalog.set_ing(rows, g, name, rec)
+        catalog.save(stores, rows); handled += len(chunk)
+        if (i // step) % 10 == 0: print("progress:", handled, "/", len(todo), counts, flush=True)
+        time.sleep(PACE if batch_on else 1.2)
     print("run results:", handled, "handled", counts, flush=True)
 
 

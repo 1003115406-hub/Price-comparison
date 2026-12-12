@@ -1,7 +1,10 @@
-import datetime
-import json
 import os
+import pathlib
 import sqlite3
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import catalog
 
 
 def main() -> None:
@@ -42,15 +45,18 @@ def main() -> None:
             grouped[gtin] = entry
         entry[3][str(r["store_pk"])] = int(r["price_agorot"])
 
-    payload = {
-        "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "stores": stores,
-        "items": list(grouped.values()),
-    }
-    out_path = "docs/data.json"
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"Exported {len(payload['items'])} items to {out_path} ({os.path.getsize(out_path)} bytes)")
+    # keep the ingredients already in the single database; prices are replaced
+    _, old = catalog.load()
+    rows = {catalog.key(g): e for g, e in grouped.items()}
+    for k, o in old.items():
+        if len(o) < 5:
+            continue
+        if k in rows:
+            rows[k].append(o[4])
+        elif "t" in o[4]:
+            rows[k] = [o[0], o[1], o[2], {}, o[4]]
+    catalog.save(stores, rows)
+    print(f"Exported {len(rows)} products to {catalog.PATH}")
 
 
 if __name__ == "__main__":
