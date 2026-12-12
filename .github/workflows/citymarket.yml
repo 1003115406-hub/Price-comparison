@@ -11,16 +11,33 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch latest City Market PriceFull (branch 067)
-        run: python python/citymarket_fetch.py --store 067
+      - name: Install Python dependencies
+        run: pip install -r python/requirements.txt
+      - name: Fetch latest City Market PriceFull (branch 029)
+        run: python python/citymarket_fetch.py --store 029
       - name: Build prices.db from data/raw
         run: python python/build_db.py
+      - name: Fetch City Market branch 019 (Bina) into prices.db
+        run: python python/fetch_prices.py
+      - name: Verify DB contents and test php/search.php
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq php-cli php-sqlite3
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect('data/prices.db')
+          print('STORES:', db.execute('SELECT id, chain, store_id, name FROM stores').fetchall())
+          print('PRODUCTS:', db.execute('SELECT COUNT(*) FROM products').fetchone()[0])
+          print('PRICES:', db.execute('SELECT store_pk, COUNT(*) FROM prices GROUP BY store_pk').fetchall())
+          PY
+          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "
+"; echo substr($out, 0, 1200) . "
+";'
       - name: Commit the raw file
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/raw
-          git diff --cached --quiet || (git commit -m "data: latest City Market 067 PriceFull" && git push)
+          git diff --cached --quiet || (git commit -m "data: latest City Market 029 PriceFull" && git push)
       - uses: actions/upload-artifact@v4
         with:
           name: prices-db
