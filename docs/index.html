@@ -87,6 +87,8 @@ body{
 .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .card-title{font-size:1rem;font-weight:700;line-height:1.35}
 .card-meta{font-size:.76rem;color:var(--muted);margin-top:2px}
+.ing-box{margin-top:8px;font-size:.84rem;line-height:1.5}
+.ing-box summary{cursor:pointer;color:var(--brand);font-weight:700}
 .add-btn{
   flex-shrink:0;border:1px solid var(--brand);background:#fff;color:var(--brand);
   border-radius:10px;padding:7px 11px;font-size:.82rem;font-weight:700;cursor:pointer;
@@ -410,6 +412,7 @@ function runSearch(){
           <button type="button" class="add-btn" onclick="toggleBasketItem('${esc(it.gtin)}')">+ לסל</button>
         </div>
         <div class="price-list">${rows}</div>
+        ${(()=>{ const ip = ingFor(it.gtin); return ip ? `<details class="ing-box"><summary>רכיבים</summary><div>${esc(ip.t)}</div></details>` : ''; })()}
       </article>`;
   }).join('');
   syncBasketUI();
@@ -475,15 +478,16 @@ function renderCmpList(){
 }
 
 const ING = {data:null, loading:false, built:false, he:false, q:'', sel:null, view:[], limit:80};
+async function ensureIng(){
+  if(ING.data) return;
+  if(!ING.promise) ING.promise = fetch('ingredients.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({products:{}, stats:{}}));
+  ING.data = await ING.promise;
+}
+function ean13(g){ g = String(g).replace(/^0+/,''); return g.length<=13 ? g.padStart(13,'0') : g; }
+function ingFor(gtin){ return ING.data && ING.data.products ? ING.data.products[ean13(gtin)] : null; }
 async function renderIng(){
   const el = document.getElementById('ingView');
-  if(!ING.data){
-    if(ING.loading) return;
-    ING.loading = true; el.innerHTML = '<div class="empty-box">טוען רכיבים...</div>';
-    try{ const r = await fetch('ingredients.json',{cache:'no-cache'}); ING.data = await r.json(); }
-    catch(e){ ING.data = {products:{}, stats:{}}; }
-    ING.loading = false;
-  }
+  if(!ING.data){ el.innerHTML = '<div class="empty-box">טוען רכיבים...</div>'; await ensureIng(); }
   drawIng();
 }
 function ingCounts(){
@@ -554,6 +558,7 @@ async function init(){
   }));
   document.getElementById('countBadge').textContent = `${ALL_ITEMS.length.toLocaleString('he-IL')} מוצרים` + (data.generated_at ? ' · ' + new Date(data.generated_at).toLocaleDateString('he-IL') : '');
   runSearch();
+  ensureIng().then(()=>{ const t = document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(); });
   if(location.hash==='#compare') setView('compare');
   if(location.hash==='#ingredients') setView('ing');
 }
