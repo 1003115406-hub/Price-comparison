@@ -5,17 +5,11 @@ on:
       - '.github/workflows/discover.yml'
   workflow_dispatch:
 jobs:
-  discover:
+  probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r python/requirements.txt
       - run: |
-          python - <<'EOF'
-          import israeli_prices as ilp
-          for s in ilp.get_stores('city-market').stores:
-              print('ALL|', s.store_id, '|', s.name, '|', s.address, '|', s.city, '|', s.sub_chain_name)
-          EOF
+          for u in https://prices.carrefour.co.il http://prices.carrefour.co.il https://prices.carrefour.co.il/Main.aspx https://publishprice.mega.co.il https://www.carrefour.co.il https://url.publishedprices.co.il; do
+            echo "PROBE $u -> $(curl -sS -m 12 -o /dev/null -w '%{http_code} ip=%{remote_ip}' $u 2>&1 | tail -1)"
+          done
+          getent hosts prices.carrefour.co.il || echo 'PROBE dns: no answer'
