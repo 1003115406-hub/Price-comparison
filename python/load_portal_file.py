@@ -1,0 +1,71 @@
+"""Loads one PriceFull file (.gz/.xml, Israeli price-transparency format) into data/prices.db.
+Works offline on a file you downloaded yourself; no network and no extra packages.
+
+Usage:
+  python load_portal_file.py FILE --chain carrefour --store-id 407 \
+      --name "בעיר חפץ חיים (1171)" --address "הרצל 28" --city "פתח תקווה"
+
+--store-id is what YOU assign to the branch (it need not equal <StoreID> inside the file;
+a mismatch is printed as a warning). Prices are stored in agorot (integers).
+Only items with a real barcode (8-14 digits) are loaded; internal short codes are skipped.
+"""
+import argparse, datetime, gzip, pathlib, re, sqlite3
+import xml.etree.ElementTree as ET
+from decimal import Decimal
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DB_PATH = ROOT / "data" / "prices.db"
+SCHEMA = ROOT / "schema.sql"
+
+def read_xml(path):
+    raw = pathlib.Path(path).read_bytes()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    return ET.fromstring(raw.decode("utf-8-sig"))
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("file")
+    ap.add_argument("--chain", required=True)
+    ap.add_argument("--store-id", required=True)
+    ap.add_argument("--name"); ap.add_argument("--address"); ap.add_argument("--city")
+    ap.add_argument("--db", default=str(DB_PATH))
+    a = ap.parse_args()
+
+    root = read_xml(a.file)
+    inner = (root.findtext("StoreID") or "").strip()
+    if inner.lstrip("0") != a.store_id.lstrip("0"):
+        print(f"WARNING: <StoreID> inside file is {inner}, you assigned {a.store_id}")
+
+    prods, prices, skipped = {}, [], 0
+    now = datetime.datetime.now().isoformat(timespec="seconds")
+    for it in root.find("Items"):
+        g = lambda k: (it.findtext(k) or "").strip()
+        code, price = g("ItemCode"), g("ItemPrice")
+        if not (code.isdigit() and 8 <= len(code) <= 14) or not price:
+            skipped += 1; continue
+        gtin = code.zfill(14)
+        if gtin in prods:
+            skipped += 1; continue
+        prods[gtin] = (gtin, g("ItemName")[:255], g("ManufactureName")[:255])
+        agorot = int((Decimal(price) * 100).to_integral_value())
+        prices.append((gtin, agorot, g("PriceUpdateTime") or None))
+
+    pathlib.Path(a.db).parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(a.db)
+    db.executescript(SCHEMA.read_text(encoding="utf-8"))
+    with db:
+        db.execute("""INSERT INTO stores (chain, store_id, name, address, city) VALUES (?,?,?,?,?)
+                      ON CONFLICT(chain, store_id) DO UPDATE SET name=excluded.name,
+                      address=excluded.address, city=excluded.city""",
+                   (a.chain, a.store_id, a.name, a.address, a.city))
+        pk = db.execute("SELECT id FROM stores WHERE chain=? AND store_id=?", (a.chain, a.store_id)).fetchone()[0]
+        db.executemany("""INSERT INTO products (gtin,name,manufacturer) VALUES (?,?,?)
+                          ON CONFLICT(gtin) DO UPDATE SET name=excluded.name""", list(prods.values()))
+        db.execute("DELETE FROM prices WHERE store_pk=?", (pk,))
+        db.executemany("INSERT INTO prices VALUES (?,?,?,?,?)", [(pk, g, p, t, now) for g, p, t in prices])
+    print(f"{a.chain}/{a.store_id}: loaded {len(prices)} prices, skipped {skipped}")
+    db.close()
+
+if __name__ == "__main__":
+    main()
