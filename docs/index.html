@@ -56,6 +56,8 @@ body{
 .store-pill.on{
   background:var(--brand-soft);border-color:var(--brand);color:#0f172a;
 }
+.store-pill.add{background:#fff;border-style:dashed;border-color:var(--brand);color:var(--brand)}
+.store-opt.win .store-label{color:var(--win-ink)}
 .controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}
 .toggle-pill{
   display:inline-flex;align-items:center;gap:6px;background:#fff;
@@ -161,6 +163,7 @@ body{
 </div>
 
 <main class="container">
+  <div class="warn" id="loadNote" style="display:none;margin:4px 0 8px"></div>
   <div class="store-picker" id="storePicker" aria-label="בחירת סופרים להשוואה"></div>
   <div class="controls" id="searchControls">
     <label class="toggle-pill">
@@ -198,13 +201,31 @@ body{
   </div>
 </div>
 
+<div class="modal-backdrop" id="storeModal">
+  <div class="sheet" role="dialog" aria-label="בחירת סניפים">
+    <div class="sheet-head">
+      <h2 id="storeModalTitle">בחירת סניפים</h2>
+      <button type="button" class="sheet-close" id="closeStoreBtn">סגור</button>
+    </div>
+    <div class="cmp-tools"><input id="storeFilter" type="search" placeholder="חפש רשת, עיר או רחוב..." autocomplete="off"></div>
+    <div class="chips" id="storeChains" style="padding:0 0 8px"></div>
+    <p class="results-meta" id="storeMsg" style="color:#b91c1c"></p>
+    <div id="storeList"></div>
+  </div>
+</div>
+
 <script>
 let STORES = [];
 let ALL_ITEMS = [];
 let PRICED_COUNT = 0;
+let PRICED_SET = new Set();
 let SELECTED_STORES = new Set();
+const STORE_ROWS = new Map();   // store id -> rows of its price file (downloaded only when the store is selected)
+let FAILED_STORES = new Set();
+let LOAD_SEQ = 0;
+const MAX_ACTIVE = 6;           // stores compared at the same time (each one is a separate download)
 const BASKET_KEY = 'price_comp_basket_v1';
-const STORES_KEY = 'price_comp_stores_v1';
+const STORES_KEY = 'price_comp_stores_v2';
 
 function loadBasket(){ try{return JSON.parse(localStorage.getItem(BASKET_KEY)||'{}')}catch{return {}} }
 function saveBasket(b){ localStorage.setItem(BASKET_KEY, JSON.stringify(b)); }
@@ -257,53 +278,129 @@ function canonIng(x){
   ING_CACHE.set(x, r); return r;
 }
 
-const KNOWN_KEY = 'price_comp_known_v1';
 function initSelectedStores(){
   const allIds = STORES.map(s=>String(s.id));
-  const remember = ()=>{ try{ localStorage.setItem(KNOWN_KEY, JSON.stringify(allIds)); }catch{} };
+  let ids = [];
   try{
     const saved = JSON.parse(localStorage.getItem(STORES_KEY)||'null');
-    if(Array.isArray(saved)){
-      const valid = saved.map(String).filter(id=>allIds.includes(id));
-      if(valid.length){
-        // a store the visitor has never seen (e.g. a newly added branch) starts selected
-        let known = null; try{ known = JSON.parse(localStorage.getItem(KNOWN_KEY)||'null'); }catch{}
-        const seen = Array.isArray(known) ? known.map(String) : valid;
-        for(const id of allIds) if(!seen.includes(id) && !valid.includes(id)) valid.push(id);
-        SELECTED_STORES = new Set(valid); remember(); return;
-      }
-    }
+    if(Array.isArray(saved)) ids = saved.map(String).filter(id=>allIds.includes(id));
   }catch{}
-  SELECTED_STORES = new Set(allIds); remember();
+  if(!ids.length) ids = STORES.filter(s=>s.default).map(s=>String(s.id));
+  if(!ids.length) ids = allIds.slice(0,3);
+  SELECTED_STORES = new Set(ids.slice(0, MAX_ACTIVE));
 }
 function saveSelectedStores(){
-  localStorage.setItem(STORES_KEY, JSON.stringify([...SELECTED_STORES]));
+  try{ localStorage.setItem(STORES_KEY, JSON.stringify([...SELECTED_STORES])); }catch{}
+}
+function storeById(id){ return STORES.find(s=>String(s.id)===String(id)); }
+function activeStores(){
+  return STORES.filter(s=>SELECTED_STORES.has(String(s.id)));
+}
+async function loadStore(id){
+  if(STORE_ROWS.has(id)) return;
+  const res = await fetch('data/' + storeById(id).file, {cache:'no-cache'});
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const d = await res.json();
+  STORE_ROWS.set(id, d.rows || []);
+}
+async function ensureSelectedLoaded(){
+  FAILED_STORES = new Set();
+  await Promise.all([...SELECTED_STORES].map(id=>loadStore(id).catch(()=>{ FAILED_STORES.add(id); })));
+}
+// merges the price files of the selected stores into one list of products (by barcode)
+function rebuildItems(){
+  const byGtin = new Map();
+  for(const s of activeStores()){
+    const id = String(s.id), rows = STORE_ROWS.get(id);
+    if(!rows) continue;
+    for(const r of rows){
+      let it = byGtin.get(r[0]);
+      if(!it){ it = {gtin:r[0], name:r[1], mfg:cleanMfg(r[2]), prices:{}, info:{}}; byGtin.set(r[0], it); }
+      it.prices[id] = r[3];
+      if(r[4]) it.info[id] = r[4];
+    }
+  }
+  ALL_ITEMS = [...byGtin.values()];
+  for(const it of ALL_ITEMS) it.nameLower = [it.name, ...Object.values(it.info).map(x=>x.n||'')].join(' ').toLowerCase();
+  PRICED_COUNT = ALL_ITEMS.length;
+  PRICED_SET = new Set(ALL_ITEMS.map(it=>ean13(it.gtin)));
+  document.getElementById('countBadge').textContent = PRICED_COUNT.toLocaleString('he-IL') + ' מוצרים';
+  const bad = [...FAILED_STORES].map(id=>(storeById(id)||{}).label || id);
+  const note = document.getElementById('loadNote');
+  note.style.display = bad.length ? '' : 'none';
+  note.textContent = bad.length ? '⚠ לא הצלחתי לטעון מחירים של: ' + bad.join(', ') + '. נסה לרענן את הדף.' : '';
 }
 function renderStorePicker(){
   const el = document.getElementById('storePicker');
-  el.innerHTML = STORES.map(s=>{
+  const sel = activeStores();
+  el.innerHTML = sel.map(s=>{
     const id = String(s.id);
-    const on = SELECTED_STORES.has(id);
-    return `<button type="button" class="store-pill ${on?'on':''}" data-store="${esc(id)}" aria-pressed="${on?'true':'false'}">${on?'✓ ':'+ '}${esc(s.label)}${s.file_date?' · מחירים מ-'+esc(s.file_date):''}</button>`;
-  }).join('');
-  el.querySelectorAll('.store-pill').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const id = btn.dataset.store;
-      if(SELECTED_STORES.has(id)){
-        if(SELECTED_STORES.size <= 1) return;
-        SELECTED_STORES.delete(id);
-      } else {
-        SELECTED_STORES.add(id);
-      }
-      saveSelectedStores();
-      renderStorePicker();
-      runSearch();
-      syncBasketUI();
-    });
-  });
+    return `<button type="button" class="store-pill on" data-store="${esc(id)}" aria-pressed="true" title="הסר סניף">${FAILED_STORES.has(id)?'⚠ ':'✓ '}${esc(s.label)}${s.file_date?' · מחירים מ-'+esc(s.file_date):''} ×</button>`;
+  }).join('') + (STORES.length > sel.length ? `<button type="button" class="store-pill add" id="addStoreBtn">＋ הוסף סניף${STORES.length>MAX_ACTIVE?` (${sel.length}/${MAX_ACTIVE})`:''}</button>` : '');
+  el.querySelectorAll('.store-pill.on').forEach(btn=>btn.addEventListener('click', ()=>toggleStore(btn.dataset.store)));
+  const add = document.getElementById('addStoreBtn');
+  if(add) add.addEventListener('click', openStoreModal);
 }
-function activeStores(){
-  return STORES.filter(s=>SELECTED_STORES.has(String(s.id)));
+function toggleStore(id){
+  id = String(id);
+  const msg = document.getElementById('storeMsg');
+  msg.textContent = '';
+  if(SELECTED_STORES.has(id)){
+    if(SELECTED_STORES.size <= 1){ msg.textContent = 'חייב להישאר לפחות סניף אחד.'; return; }
+    SELECTED_STORES.delete(id);
+  } else {
+    if(SELECTED_STORES.size >= MAX_ACTIVE){ msg.textContent = `אפשר לבחור עד ${MAX_ACTIVE} סניפים בו-זמנית. הסר סניף כדי להוסיף אחר.`; return; }
+    SELECTED_STORES.add(id);
+  }
+  applyStoreChange();
+}
+async function applyStoreChange(){
+  const seq = ++LOAD_SEQ;
+  saveSelectedStores();
+  renderStorePicker();
+  renderStoreList();
+  if([...SELECTED_STORES].some(id=>!STORE_ROWS.has(id))){
+    document.getElementById('countBadge').textContent = 'טוען סניפים...';
+    document.getElementById('resultsArea').innerHTML = '<div class="empty-box">טוען מחירי סניפים...</div>';
+  }
+  await ensureSelectedLoaded();
+  if(seq !== LOAD_SEQ) return;     // a newer change is already loading
+  rebuildItems();
+  renderStorePicker();
+  renderStoreList();
+  Object.assign(CMP, {shared:null, built:false, ai:0, bi:1, tab:'a', q:'', limit:50});
+  const view = document.querySelector('.tab.active').dataset.view;
+  if(view==='compare') renderCompare();
+  else if(view==='ing'){ if(ING.data) drawIng(); }
+  else runSearch();
+  syncBasketUI();
+}
+let STORE_CHAIN = '';
+function openStoreModal(){
+  document.getElementById('storeMsg').textContent = '';
+  renderChainChips();
+  renderStoreList();
+  document.getElementById('storeModal').classList.add('open');
+}
+function renderChainChips(){
+  const chains = [...new Map(STORES.map(s=>[s.chain, s.chain_label || s.chain])).entries()];
+  const el = document.getElementById('storeChains');
+  el.innerHTML = chains.length>1 ? [['','הכול'], ...chains].map(([c,l])=>`<button type="button" class="chip ${c===STORE_CHAIN?'active':''}" data-chain="${esc(c)}">${esc(l)}</button>`).join('') : '';
+  el.querySelectorAll('.chip').forEach(b=>b.addEventListener('click', ()=>{ STORE_CHAIN = b.dataset.chain; renderChainChips(); renderStoreList(); }));
+}
+function renderStoreList(){
+  const box = document.getElementById('storeList');
+  const words = document.getElementById('storeFilter').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = STORES.filter(s=>(!STORE_CHAIN || s.chain===STORE_CHAIN) &&
+    words.every(w=>[s.label, s.chain_label, s.chain, s.city, s.address].join(' ').toLowerCase().includes(w)));
+  document.getElementById('storeModalTitle').textContent = `בחירת סניפים (${SELECTED_STORES.size} מתוך ${MAX_ACTIVE})`;
+  const shown = list.slice(0, 100);
+  box.innerHTML = shown.length ? shown.map(s=>{
+    const id = String(s.id), on = SELECTED_STORES.has(id);
+    const meta = [s.city, s.address].filter(Boolean).join(' · ') + (s.item_count ? ' · ' + Number(s.item_count).toLocaleString('he-IL') + ' מחירים' : '');
+    return `<div class="price-row store-opt ${on?'win':''}" data-store="${esc(id)}" role="button" tabindex="0" style="cursor:pointer;margin-bottom:6px"><span class="store-label">${on?'✓ ':'+ '}${esc(s.label)}<span class="card-meta" style="flex-basis:100%">${esc(meta)}</span></span></div>`;
+  }).join('') + (list.length>shown.length ? `<p class="results-meta">מוצגים ${shown.length} מתוך ${list.length}. צמצם את החיפוש.</p>` : '')
+    : '<div class="empty-box">לא נמצאו סניפים.</div>';
 }
 
 function sizeLine(it, sid){
@@ -507,11 +604,12 @@ function runSearch(){
 
 
 const CMP = {tab:'a', q:'', sort:'diff', limit:50, shared:null, built:false, ai:0, bi:1};
-function cmpPair(){ return [STORES[CMP.ai]||STORES[0], STORES[CMP.bi]||STORES[1]]; }
+function cmpPair(){ const L = activeStores(); return [L[CMP.ai]||L[0], L[CMP.bi]||L[1]]; }
 function cmpPct(x){ return Math.abs(x.d)/Math.max(x.pa,x.pb); }
 function renderCompare(){
   const el = document.getElementById('compareView');
-  if(STORES.length<2 || !ALL_ITEMS.length){ el.innerHTML='<div class="empty-box">צריך נתונים משני סניפים.</div>'; return; }
+  const L = activeStores();
+  if(L.length<2 || !ALL_ITEMS.length){ el.innerHTML='<div class="empty-box">צריך לפחות שני סניפים נבחרים כדי להשוות. הוסף סניף מהרשימה למעלה.</div>'; return; }
   const [A,B]=cmpPair(), ia=String(A.id), ib=String(B.id);
   if(!CMP.shared){
     CMP.shared=[];
@@ -522,8 +620,8 @@ function renderCompare(){
     const avg=l=>{ l=l.filter(x=>!x.sus); return l.length?Math.round(l.reduce((s,x)=>s+cmpPct(x),0)/l.length*100):0; };
     const nSus=S.filter(x=>x.sus).length;
     CMP.cnt={a:aC.length,b:bC.length,e:eq};
-    const opts = sel => STORES.map((s,i)=>`<option value="${i}" ${i===sel?'selected':''}>${esc(s.label)}</option>`).join('');
-    const picker = STORES.length>2 ? `<div class="cmp-tools"><select class="sort-select" id="cmpA" aria-label="סניף ראשון">${opts(CMP.ai)}</select><span style="align-self:center">מול</span><select class="sort-select" id="cmpB" aria-label="סניף שני">${opts(CMP.bi)}</select></div>` : '';
+    const opts = sel => L.map((s,i)=>`<option value="${i}" ${i===sel?'selected':''}>${esc(s.label)}</option>`).join('');
+    const picker = L.length>2 ? `<div class="cmp-tools"><select class="sort-select" id="cmpA" aria-label="סניף ראשון">${opts(CMP.ai)}</select><span style="align-self:center">מול</span><select class="sort-select" id="cmpB" aria-label="סניף שני">${opts(CMP.bi)}</select></div>` : '';
     el.innerHTML = picker + `
       <p class="results-meta">מוצרים זהים = אותו ברקוד בשני הסניפים. מוצרי מותג פרטי של רשת בודדת לא נכללים. ${nSus.toLocaleString('he-IL')} מוצרים עם פער חריג או כמות שונה מסומנים באזהרה ולא נכללים בממוצעי הפער.</p>
       <div class="cmp-sum">
@@ -579,14 +677,22 @@ const ING = {data:null, loading:false, built:false, he:false, q:'', sel:null, vi
 
 async function ensureIng(){
   if(ING.data) return;
-  await dataReady;
-  const products = {}; let queried = 0;
-  for(const it of ALL_ITEMS){
-    if(!it.ing) continue;
-    queried++;
-    if(it.ing.t) products[ean13(it.gtin)] = {...it.ing, n: it.name, pr: Object.keys(it.prices).length>0};
-  }
-  ING.data = {products, stats:{queried}};
+  if(!ING.promise) ING.promise = (async()=>{
+    const products = {}; let queried = 0;
+    try{
+      const res = await fetch('data/ingredients.json',{cache:'no-cache'});
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const d = await res.json();
+      for(const r of d.items || []){
+        const rec = r[3];
+        if(!rec) continue;
+        queried++;
+        if(rec.t) products[ean13(r[0])] = {...rec, n: r[1]};
+      }
+    }catch(e){ console.warn('ingredients', e); }
+    ING.data = {products, stats:{queried}};
+  })();
+  await ING.promise;
 }
 function ean13(g){ g = String(g).replace(/^0+/,''); return g.length<=13 ? g.padStart(13,'0') : g; }
 function ingFor(gtin){ return ING.data && ING.data.products ? ING.data.products[ean13(gtin)] : null; }
@@ -607,7 +713,7 @@ function drawIng(){
   const el = document.getElementById('ingView');
   const st = ING.data.stats || {};
   if(!Object.keys(ING.data.products).length){
-    el.innerHTML = `<div class="empty-box">עדיין אין נתוני רכיבים. הרץ את ה-workflow ‏collect-ingredients.${st.queried?` נבדקו ${st.queried} מוצרים, ללא רכיבים בעברית/באנגלית.`:''}</div>`; return;
+    el.innerHTML = `<div class="empty-box">עדיין אין נתוני רכיבים. הרכיבים נאספים אוטומטית בכל עדכון יומי.${st.queried?` נבדקו ${st.queried} מוצרים, ללא רכיבים בעברית/באנגלית.`:''}</div>`; return;
   }
   if(!ING.built){
     el.innerHTML = `<div class="cmp-tools"><input id="ingQ" type="search" placeholder="חפש רכיב..."><label class="toggle-pill"><input type="checkbox" id="ingHe"><span>רק עברית</span></label></div><div id="ingList"></div>`;
@@ -624,8 +730,8 @@ function drawIngList(){
   const box = document.getElementById('ingList');
   const {n, list} = ingCounts();
   const total = PRICED_COUNT || 1;
-  const np = Object.values(ING.data.products).filter(p=>p.pr && (!ING.he || p.l==='he')).length;
-  const cov = `<p class="results-meta">רכיבים ידועים ל-${np.toLocaleString('he-IL')} מתוך ${total.toLocaleString('he-IL')} מוצרים עם מחיר בסניפים (${(np/total*100).toFixed(1)}%)${n>np?`, ועוד ${(n-np).toLocaleString('he-IL')} מוצרים ללא מחיר`:''}. שמות רכיבים דומים (כגון salt ו-מלח) מאוחדים. הדירוג לפי מספר המוצרים שמכילים כל רכיב.</p>`;
+  const np = Object.entries(ING.data.products).filter(([g,p])=>PRICED_SET.has(g) && (!ING.he || p.l==='he')).length;
+  const cov = `<p class="results-meta">רכיבים ידועים ל-${np.toLocaleString('he-IL')} מתוך ${total.toLocaleString('he-IL')} מוצרים עם מחיר בסניפים שנבחרו (${(np/total*100).toFixed(1)}%)${n>np?`, ועוד ${(n-np).toLocaleString('he-IL')} מוצרים ללא מחיר בסניפים שנבחרו`:''}. שמות רכיבים דומים (כגון salt ו-מלח) מאוחדים. הדירוג לפי מספר המוצרים שמכילים כל רכיב.</p>`;
   if(ING.sel){
     const items = Object.entries(ING.data.products).filter(([g,p])=>(!ING.he||p.l==='he') && p.i.some(x=>canonIng(x)===ING.sel));
     box.innerHTML = `<button type="button" class="more-btn" onclick="ingBack()">← חזרה לדירוג</button><p class="results-meta"><b>${esc(ING.sel)}</b> · ${items.length.toLocaleString('he-IL')} מוצרים</p>` +
@@ -640,7 +746,8 @@ function drawIngList(){
 
 function setView(v){
   const cmp = v==='compare', ing = v==='ing';
-  for(const id of ['quickChips','storePicker','searchControls','resultsArea']) document.getElementById(id).style.display = (cmp||ing)?'none':'';
+  for(const id of ['quickChips','searchControls','resultsArea']) document.getElementById(id).style.display = (cmp||ing)?'none':'';
+  document.getElementById('storePicker').style.display = ing?'none':'';
   document.getElementById('compareView').style.display = cmp?'':'none';
   document.getElementById('ingView').style.display = ing?'':'none';
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
@@ -652,23 +759,21 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setV
 let markReady;
 const dataReady = new Promise(r=>{ markReady = r; });
 async function init(){
-  const res = await fetch('data.json',{cache:'no-cache'});
-  const data = await res.json();
-  STORES = data.stores || [];
+  try{
+    const res = await fetch('data/stores.json',{cache:'no-cache'});
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    STORES = (await res.json()).stores || [];
+  }catch(e){
+    document.getElementById('countBadge').textContent = '';
+    document.getElementById('resultsArea').innerHTML = '<div class="empty-box">לא הצלחתי לטעון את רשימת הסניפים. נסה לרענן את הדף.</div>';
+    return;
+  }
   initSelectedStores();
   renderStorePicker();
-  ALL_ITEMS = (data.items || []).map(row=>({
-    gtin: row[0],
-    name: row[1],
-    nameLower: [row[1], ...Object.values(row[5]||{}).map(x=>x.n||'')].join(' ').toLowerCase(),
-    mfg: cleanMfg(row[2]),
-    prices: row[3] || {},
-    ing: row[4] || null,
-    info: row[5] || {}
-  }));
-  PRICED_COUNT = ALL_ITEMS.filter(it=>Object.keys(it.prices).length>0).length;
+  await ensureSelectedLoaded();
+  rebuildItems();
+  renderStorePicker();
   markReady();
-  document.getElementById('countBadge').textContent = `${PRICED_COUNT.toLocaleString('he-IL')} מוצרים`;
   runSearch();
   ensureIng().then(()=>{ const t = document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(); });
   if(location.hash==='#compare') setView('compare');
@@ -687,6 +792,11 @@ document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
   document.getElementById('qInput').value = ch.dataset.q;
   runSearch();
 }));
+const storeModal = document.getElementById('storeModal');
+document.getElementById('closeStoreBtn').addEventListener('click',()=>storeModal.classList.remove('open'));
+storeModal.addEventListener('click',e=>{ if(e.target===storeModal) storeModal.classList.remove('open'); });
+document.getElementById('storeFilter').addEventListener('input', renderStoreList);
+document.getElementById('storeList').addEventListener('click',e=>{ const r = e.target.closest('.store-opt'); if(r) toggleStore(r.dataset.store); });
 const modal = document.getElementById('basketModal');
 document.getElementById('basketBar').addEventListener('click',()=>{renderBasketSheet();modal.classList.add('open');});
 document.getElementById('closeBasketBtn').addEventListener('click',()=>modal.classList.remove('open'));

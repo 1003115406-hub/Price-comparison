@@ -16,9 +16,11 @@ The importer supports this override: `--store-id 407` assigns the file to branch
 Herzl 39 (portal value 067) publishes no price files on citymarket-shops.co.il (0 rows, checked 12 Dec 2026 and the 6 prior days). Other Petah Tikva branches (052, 054, 055) also list no files. By user decision (12 Dec 2026) the comparison uses the only Petah Tikva City Market branch that publishes: Ein Ganim 65, portal value 029. The inner StoreID of its PriceFull file is 029 (verified; 31,607 items).
 
 ## Pages and data pipeline
-The Pages frontend is `docs/index.html` and reads `docs/data.json`. Updating the SQLite database alone does not update the website; the pipeline must export a fresh `docs/data.json` and commit it to the Pages source branch.
+The Pages frontend is `docs/index.html`. It loads `data/stores.json` and then only the price file of each selected store (`data/prices/<chain>-<store>.json`); ingredients are a separate file (`docs/data/ingredients.json`, the only data file kept in git).
 
-The build is configured to ingest only Carrefour 407 and City Market 029. Missing source files are skipped by the database builder; the build must stop with a clear error if neither target branch has usable price data. A successful refresh exports the static JSON and pushes it to `main`, which triggers the repository's Pages deployment.
+Price data is not committed. The `refresh-and-publish-site` workflow downloads the price files, builds the SQLite database, exports one JSON file per store, and publishes the result straight to GitHub Pages (Settings -> Pages -> Source: GitHub Actions). Missing source files are skipped by the database builder; the build stops with a clear error if no store has usable price data, and then the previously published site stays online.
+
+Stores are configured in `data/sources.json`; adding a store needs no code or workflow change (see `AGENTS.md`).
 
 ## Current limitations
 - The Carrefour file is user-assigned to branch 407 despite its internal XML StoreID=117; the discrepancy is retained in project metadata.
