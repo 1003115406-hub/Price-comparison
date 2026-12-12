@@ -5,7 +5,13 @@ on:
     inputs:
       limit:
         description: 'Max products to query this run'
-        default: '1000'
+        default: '6000'
+  schedule:
+    - cron: '17 3 * * *'   # daily; the ingredients database only grows
+
+concurrency:
+  group: collect-ingredients
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -13,17 +19,19 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Fetch ingredient texts (Open Food Facts)
-        run: python python/fetch_ingredients.py --limit ${{ github.event.inputs.limit || '1000' }}
+        run: python python/fetch_ingredients.py --limit ${{ github.event.inputs.limit || '6000' }} --max-minutes 100
       - name: Export docs/ingredients.json
+        if: always()
         run: python python/export_ingredients.py
       - name: Commit results
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
