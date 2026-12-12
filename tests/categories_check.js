@@ -34,7 +34,7 @@ const sleep = ms => new Promise(r=>setTimeout(r, ms));
     if(vm.runInContext('STORES.length>0 && LOADED.size===STORES.length && CATS.loaded', ctx)) break;
   }
   assert(C.CATS.loaded, 'CATS should be loaded');
-  assert.strictEqual(C.CATS.list.length, 5, 'Should have 5 categories');
+  assert(C.CATS.list.length >= 10, 'Should have at least 10 categories');
   assert(C.CATS.byGtin.size > 1000, 'Should classify >1000 items');
 
   // 1. Browse by category without query
