@@ -68,7 +68,7 @@ def merge(file):
     stores, rows = load()
     added = updated = 0
     for gtin, name, mfg, rec in entries:
-        if not (rec and rec.get("t")):
+        if not (str(gtin).isdigit() and rec and rec.get("t")):
             continue
         k = key(gtin)
         if k in rows:

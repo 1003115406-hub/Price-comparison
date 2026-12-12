@@ -71,7 +71,7 @@ def main() -> None:
             continue
         if k in rows:
             rows[k][4] = o[4]
-        elif "t" in o[4]:
+        elif "t" in o[4] and k.isdigit():
             rows[k] = [o[0], o[1], o[2], {}, o[4]]
     catalog.save(stores, rows)
     print(f"Exported {len(rows)} products to {catalog.PATH}")
