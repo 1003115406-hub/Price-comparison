@@ -15,29 +15,30 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
+        print("HTTP", r.status, "URL", r.geturl())
         return r.read()
 
 def parse_rows(page):
     """-> [(download_href, [cell texts])] for every table row that has a download link."""
     rows = []
-    for tr in re.findall(r"<tr\b.*?</tr>", page, re.S):
-        m = re.search(r'href="(/downloadFile/[^"]+)"', tr)
+    for tr in re.findall(r"<tr\\b.*?</tr>", page, re.S | re.I):
+        m = re.search(r'href=["\\']([^"\\']*downloadFile/[^"\\']+)["\\']', tr, re.I)
         if not m:
             continue
         cells = [html.unescape(re.sub(r"<[^>]+>", " ", c)).strip()
-                 for c in re.findall(r"<t[dh]\b.*?</t[dh]>", tr, re.S)]
+                 for c in re.findall(r"<t[dh]\\b.*?</t[dh]>", tr, re.S | re.I)]
         rows.append((m.group(1), cells))
     return rows
 
 def file_name(cells):
     for c in cells:
-        m = re.search(r"PriceFull[\w.\-]+", c)
+        m = re.search(r"PriceFull[\\w.\\-]+", c, re.I)
         if m:
             return m.group(0)
     return None
 
 def stamp(name):
-    g = re.findall(r"\d+", name)
+    g = re.findall(r"\\d+", name)
     return g[-1] if len(g[-1]) >= 12 else "".join(g[-2:])
 
 def main():
@@ -45,20 +46,23 @@ def main():
     ap.add_argument("--store", required=True, help="branch number as in the portal dropdown, e.g. 067")
     a = ap.parse_args()
 
-    page = get(f"{BASE}/?p=1&s={a.store}&f=1&t=1").decode("utf-8", "replace")
+    url = f"{BASE}/?p=1&s={a.store}&f=1&t=1"
+    page = get(url).decode("utf-8", "replace")
     rows = parse_rows(page)
     cands = [(file_name(c), h) for h, c in rows if file_name(c)]
     if not cands:
         print("No PriceFull row found. Rows seen:", len(rows))
-        for h, c in rows[:5]:
-            print(" ", h, c)
+        print("HTML length:", len(page))
+        print("downloadFile occurrences:", len(re.findall(r"downloadFile", page, re.I)))
+        print("HTML prefix:", page[:3500])
+        print("HTML tail:", page[-1200:])
         sys.exit(2)
     name, href = max(cands, key=lambda x: stamp(x[0]))
     print("latest:", name, "of", len(cands), "candidates")
 
     time.sleep(1)
     data = get(BASE + href)
-    raw = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+    raw = gzip.decompress(data) if data[:2] == b"\\x1f\\x8b" else data
     root = ET.fromstring(raw.decode("utf-8-sig"))
     inner = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
     n = len(root.find("Items")) if root.find("Items") is not None else 0
