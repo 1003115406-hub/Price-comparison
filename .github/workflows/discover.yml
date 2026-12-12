@@ -5,17 +5,26 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect HTML response
+      - name: Inspect root form and scripts
         run: |
           python3 - <<'PY'
-          import re, time, urllib.request
+          import re, urllib.request
           B = 'https://www.citymarket-shops.co.il/'
-          for q in ['', '?p=1&s=067&f=1&t=1&d=', '?p=1&s=&f=1&t=3&d=']:
-              req = urllib.request.Request(B + q, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
-              with urllib.request.urlopen(req, timeout=40) as r:
-                  txt = r.read().decode('utf-8', 'replace')
-                  print('URL:', B + q, 'STATUS:', r.status, 'LEN:', len(txt))
-                  print('HEAD:', re.sub(r'\s+', ' ', txt[:600]))
-                  print('NAMES:', re.findall(r'(?:Price|Promo|Stores)(?:Full)?\d+-[^<\s"]+', txt)[:5])
-              time.sleep(1)
+          req = urllib.request.Request(B, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
+          txt = urllib.request.urlopen(req, timeout=40).read().decode('utf-8', 'replace')
+          print('FORMS:', re.findall(r'<form[^>]*>', txt))
+          print('INPUTS:', re.findall(r'<input[^>]*>', txt))
+          for sel in re.findall(r'<select[^>]*>.*?</select>', txt, re.S):
+              tag = sel.split('>', 1)[0] + '>'
+              opts = re.findall(r'<option[^>]*>.*?</option>', sel, re.S)
+              if len(opts) < 20:
+                  print('SELECT:', tag, [re.sub(r'\s+', ' ', o).strip() for o in opts])
+              else:
+                  print('SELECT:', tag, 'options:', len(opts))
+                  for o in opts:
+                      if any(k in o for k in ['הרצל', '067', 'פתח']):
+                          print('  MATCH:', re.sub(r'\s+', ' ', o).strip())
+          for sc in re.findall(r'<script[^>]*>(.*?)</script>', txt, re.S):
+              if sc.strip():
+                  print('SCRIPT:', sc.strip()[:1000])
           PY
