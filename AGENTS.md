@@ -1,6 +1,6 @@
 # מדריך ל-AI הבא
 
-נכון ל-12.12.2026. זה המדריך העדכני היחיד. אם משהו כאן סותר את הקוד, הקוד קובע, ויש לתקן את המדריך.
+נכון ל-12.12.2026 (סעיף ארכיטקטורה 1 הושלם; 2 ו-3 בהמשך). זה המדריך העדכני היחיד. אם משהו כאן סותר את הקוד, הקוד קובע, ויש לתקן את המדריך.
 
 ## כללים
 - עונים למשתמש בעברית, בקצרה.
@@ -25,7 +25,11 @@
 ## זרימת הנתונים
 ```
 data/raw/**  -> python/build_db.py (לפי data/sources.json) -> data/prices.db
-             -> python/export_static.py -> docs/data.json -> docs/index.html
+             -> python/export_static.py -> docs/data/stores.json
+                                           docs/data/prices/<chain>-<store_id>.json  (קובץ לכל סניף)
+                                           docs/data/ingredients.json                (נטען עצלות)
+                                           docs/data.json  (עדיין מאגר הרכיבים; ייעלם בסעיף 2)
+             -> docs/index.html
 ```
 
 | קובץ | תפקיד |
@@ -38,7 +42,9 @@ data/raw/**  -> python/build_db.py (לפי data/sources.json) -> data/prices.db
 | `python/catalog.py` | קריאה/כתיבה של docs/data.json; `add <file.json>` להזנת רכיבים ידנית |
 | `schema.sql` | מבנה המסד; מחירים באגורות |
 
-`docs/data.json` הוא המאגר היחיד (בקשת המשתמש, לא לפצל). שורה לכל ברקוד GTIN-14:
+**פורמט האתר (סעיף 1):** `stores.json` = `{generated_at, stores:[{id:"<chain>-<store_id>", chain, store_id, label, item_count, file_date, file}]}`. קובץ סניף = `{s, rows:[[gtin, name, mfg, price_agorot, {n,q,u,f,z,p,m,w}]]}`, ממוין לפי (שם, ברקוד). השם בכל קובץ הוא השם הקנוני שכבר חושב בבנייה (`keep_names` של שופרסל מוחל ב-build_db, כך שקיצור קופה לעולם לא גובר על שם מסניף אחר), ולכן איחוד בדפדפן לא תלוי בסדר הטעינה. הדף טוען רק סניפים נבחרים (`loadStore`), ממזג לפי ברקוד, וממיין לפי (שם, ברקוד) כמו בפורמט הישן. עד שכל הסניפים הנבחרים נטענו, החיפוש/השוואה/סל מציגים "טוען" ולא תוצאות חלקיות. כותרת = מוצרים עם מחיר בסניפים הנבחרים. `ingredients.json` = `{generated_at, queried, items:[[gtin,name,mfg,rec]]}`, נטען רק בעת חיפוש או בלשונית רכיבים.
+
+`docs/data.json` (עד סעיף 2) הוא מאגר הרכיבים (קורא אותו `catalog.py`, `fetch_ingredients.py`, `merge-ingredients`). שורה לכל ברקוד GTIN-14:
 `[gtin, name, manufacturer, {storeKey: agorot}, ingredients|null, {storeKey: {n,q,u,f,z,p,m,w}}]`
 השדות מנורמלים בשלב הבנייה (`python/normalize.py`, נקרא מ-`export_static.py` ומ-`catalog.save`): `q` מספר, `u` שם יחידה לתצוגה, `f`/`z` משפחת יחידה וגודל ביחידת בסיס (g/ml/u/m), `m` תווית "ל-100 גרם" מוכנה; היצרן מנוקה מפיסוק; רכיבים ב-`i` מאוחדים לשם קנוני (salt ו-מלח) ללא כפילויות. האתר רק מציג ומשווה את `f`/`z`, ולא מנרמל בעצמו.
 `storeKey` הוא המספר הפנימי במסד ("1"/"2"), לא מספר הסניף.
@@ -77,9 +83,13 @@ data/raw/**  -> python/build_db.py (לפי data/sources.json) -> data/prices.db
 10. להוסיף באתר קרדיט ל-Open Food Facts (ODbL), ולציין שהמחירים בלי מבצעים.
 11. ב-data.json יש 300 רשומות רכיבים עם מקור `shufersal` ואין בריפו קוד שאסף אותן; לברר מקור ותנאים. גם 55 הרשומות הידניות לא אומתו מול אריזות.
 
+## בדיקת עמוד בלי דפדפן
+`node tests/page_harness.js <index.html> <תיקיית docs> <out.json>` מריץ את סקריפט העמוד עם DOM מדומה ומוציא hash לכל מסך (200 חיפושים, סל, 6 זוגות השוואה, רכיבים). הרצה על index.html הישן מול הישן והחדש מול הנתונים החדשים נתנה 266 מפתחות זהים (12.12.2026, סעיף 1). דפדפן אמיתי לא נבדק.
+
 ## איך עובדים
 - GitHub דרך Composio; הריפו ציבורי ואפשר לשכפל אותו.
 - בדיקה מקומית (בלי רשת): `python python/build_db.py && python python/export_static.py`. הייצוא דורס את `docs/data.json`, לכן להריץ על עותק.
 - לוגים: `/repos/{owner}/{repo}/actions/runs` -> `/runs/{id}/jobs` -> `/jobs/{id}/logs`.
 - ה-run האחרון של המחירים (12.12.2026) הצליח.
 - בסוף עבודה: לעדכן את המדריך הזה (תאריך, מה תוקן).
+- דחיפה דרך Composio מוגבלת לגוף של 4.7MB (קובץ עד כ-3.4MB). קבצי docs/data נבנים ב-CI ולא נדחפים ידנית. סדר: לדחוף קוד לענף, `workflow_dispatch` על citymarket.yml עם ref=הענף, לחכות להצלחה, ורק אז למזג ל-main (האתר והנתונים מגיעים יחד).
