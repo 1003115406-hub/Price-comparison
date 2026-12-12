@@ -1,8 +1,8 @@
-name: fetch-citymarket-and-build-db
+name: fetch-citymarket-herzl-and-build-db
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -13,64 +13,35 @@ jobs:
           python-version: '3.12'
       - name: Install Python dependencies
         run: pip install -r python/requirements.txt
-      - name: Assemble Carrefour 407 PriceFull if chunked
+      - name: Fetch City Market Herzl 39 (branch 067)
+        run: python python/citymarket_fetch.py --store 067
+      - name: Build database with only the selected City Market branch
         run: |
-          python3 - <<'PY'
-          import base64, glob, gzip, lzma, os, re
-          from xml.sax.saxutils import escape
-
-          chunk_dir = "data/raw/carrefour/407"
-          chunk_files = sorted(glob.glob(f"{chunk_dir}/.c[0-9][0-9].txt"))
-          if chunk_files:
-              parts = []
-              for f in chunk_files:
-                  lines = open(f, "r", encoding="utf-8").read().splitlines()
-                  parts.append(re.sub(r"\s+", "", "".join(lines[1:])))
-              raw_tsv = lzma.decompress(base64.b64decode("".join(parts))).decode("utf-8")
-              rows = [line.split("\t") for line in raw_tsv.splitlines() if line.strip()]
-              xml_lines = ['<?xml version="1.0" encoding="utf-8"?>', '<Root>', '  <StoreID>407</StoreID>', '  <Items>']
-              for r in rows:
-                  code, name, mfg, price, upd = (r + [""] * 5)[:5]
-                  xml_lines.append(
-                      f'    <Item><ItemCode>{escape(code)}</ItemCode><ItemName>{escape(name)}</ItemName>'
-                      f'<ManufactureName>{escape(mfg)}</ManufactureName><ItemPrice>{escape(price)}</ItemPrice>'
-                      f'<PriceUpdateTime>{escape(upd)}</PriceUpdateTime></Item>'
-                  )
-              xml_lines.extend(['  </Items>', '</Root>'])
-              out_gz = f"{chunk_dir}/PriceFull7290055700007-001-407-20261212-051007.gz"
-              with gzip.open(out_gz, "wb") as gz:
-                  gz.write("\n".join(xml_lines).encode("utf-8"))
-              print(f"Assembled {len(rows)} items into {out_gz}")
-              for f in chunk_files + glob.glob(f"{chunk_dir}/.part*.txt"):
-                  if os.path.exists(f):
-                      os.remove(f)
-          PY
-      - name: Fetch latest City Market PriceFull (branch 029)
-        run: python python/citymarket_fetch.py --store 029
-      - name: Build prices.db from data/raw
-        run: python python/build_db.py
-      - name: Fetch City Market branch 019 (Bina) into prices.db
-        run: python python/fetch_prices.py
-      - name: Verify DB contents and test php/search.php
+          python python/load_portal_file.py data/raw/citymarket/067/$(ls -1t data/raw/citymarket/067/PriceFull* | head -n 1 | xargs basename) \
+            --chain city-market \
+            --store-id 067 \
+            --name "סיטי מרקט הרצל 39" \
+            --address "הרצל 39" \
+            --city "פתח תקווה"
+      - name: Verify branch, product count, and PHP search
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq php-cli php-sqlite3
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq php-cli php-sqlite3
           python3 - <<'PY'
           import sqlite3
           db = sqlite3.connect('data/prices.db')
-          print('STORES:', db.execute('SELECT id, chain, store_id, name FROM stores').fetchall())
-          print('PRODUCTS:', db.execute('SELECT COUNT(*) FROM products').fetchone()[0])
-          print('PRICES:', db.execute('SELECT store_pk, COUNT(*) FROM prices GROUP BY store_pk').fetchall())
+          stores = db.execute('SELECT chain, store_id, name, address, city FROM stores').fetchall()
+          products = db.execute('SELECT COUNT(*) FROM products').fetchone()[0]
+          prices = db.execute('SELECT COUNT(*) FROM prices').fetchone()[0]
+          print('STORES:', stores)
+          print('PRODUCTS:', products)
+          print('PRICES:', prices)
+          assert len(stores) == 1 and stores[0][1] == '067', 'Unexpected store set'
+          assert products > 0 and prices > 0, 'No prices loaded'
           PY
-          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "\n"; echo substr($out, 0, 1200) . "\n";'
-      - name: Export static site for GitHub Pages
-        run: python python/export_static.py
-      - name: Commit the raw file and static site
-        run: |
-          git config user.name "github-actions"
-          git config user.email "actions@users.noreply.github.com"
-          git add data/raw docs/data.json
-          git diff --cached --quiet || (git commit -m "data: update prices and static site" && git push)
+          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "\n"; echo substr($out, 0, 1200) . "\n"; if (strlen($out) < 2) exit(1);'
       - uses: actions/upload-artifact@v4
         with:
-          name: prices-db
+          name: citymarket-herzl-39-prices-db
           path: data/prices.db
+          retention-days: 14
