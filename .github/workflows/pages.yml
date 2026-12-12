@@ -1,0 +1,148 @@
+name: refresh-and-publish-site
+
+# Downloads the prices, rebuilds the database, and publishes the site to GitHub Pages.
+# Price data is NOT committed to git: it is built here and published straight to Pages (one file per store).
+# Pages must be set to: Settings -> Pages -> Source: GitHub Actions.
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Max products to look up for ingredients this run (0 = none)'
+        default: '6000'
+  schedule:
+    - cron: '10 4 * * *'
+  push:
+    paths:
+      - 'data/raw/**'
+      - 'data/sources.json'
+      - 'docs/**'
+      - 'python/**'
+      - '.github/workflows/pages.yml'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    outputs:
+      fetch_failed: ${{ steps.fetch.outcome == 'failure' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install -r python/requirements.txt
+
+      - name: Download the latest price file of every store that has a downloader (data/sources.json)
+        id: fetch
+        continue-on-error: true
+        run: python python/fetch_all.py
+
+      - name: Build database from the configured stores
+        run: python python/build_db.py
+
+      - name: Verify the database
+        run: |
+          python - <<'PY'
+          import json, sqlite3
+          from pathlib import Path
+
+          expected = {(s["chain"], s["store_id"]) for s in json.loads(Path("data/sources.json").read_text(encoding="utf-8"))}
+          db = sqlite3.connect("data/prices.db")
+          loaded = {(r[0], r[1]) for r in db.execute("SELECT chain, store_id FROM stores")}
+          products = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+          prices = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+          print("STORES loaded:", len(loaded), "of", len(expected), "| PRODUCTS:", products, "| PRICES:", prices)
+          for chain, store in sorted(expected - loaded):
+              print(f"::warning::no price file for {chain}/{store} - the store is missing from the site")
+          assert loaded, "No price file was found for any store in data/sources.json"
+          assert loaded <= expected, f"Unexpected stores loaded: {loaded - expected}"
+          assert products > 0 and prices > 0, "No usable prices loaded"
+          PY
+
+      - name: Check PHP search endpoint
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq php-cli php-sqlite3
+          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "\n"; echo substr($out, 0, 1200) . "\n"; if (strlen($out) < 2) exit(1);'
+
+
+      - name: Collect ingredient texts (Open Food Facts)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: python python/fetch_ingredients.py --limit "${LIMIT:-6000}" --max-minutes 90
+
+      - name: Assemble the site (docs + one price file per store)
+        run: |
+          mkdir -p _site
+          cp -r docs/. _site/
+          python python/export_static.py --out _site
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          site = Path("_site/data")
+          stores = json.loads((site / "stores.json").read_text(encoding="utf-8"))["stores"]
+          assert stores, "Site export has no stores"
+          size = 0
+          for s in stores:
+              f = site / s["file"]
+              rows = json.loads(f.read_text(encoding="utf-8"))["rows"]
+              assert rows and len(rows) == s["item_count"], f"Bad price file for {s['id']}"
+              size += f.stat().st_size
+          print(f"Site data: {len(stores)} stores, {size / 1e6:.1f} MB of price files (each store is downloaded only when selected)")
+          PY
+
+      - name: Commit the ingredients database
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/ingredients.json
+          if git diff --cached --quiet; then
+            echo "No new ingredients"
+          else
+            git commit -m "data: update ingredients database"
+            git pull --rebase
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prices-db
+          path: data/prices.db
+          retention-days: 14
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Flag a failed price download
+        if: needs.build.outputs.fetch_failed == 'true'
+        run: |
+          echo "At least one price download failed (see the fetch step): the site was built from the older committed file for that store, or without it"
+          exit 1

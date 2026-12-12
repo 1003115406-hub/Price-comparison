@@ -5,6 +5,9 @@
     "name": "קרפור סיטי חפץ חיים",
     "address": "הרצל 28",
     "city": "פתח תקווה",
+    "chain_label": "קרפור",
+    "fetch": "manual",
+    "default": true,
     "glob": "data/raw/carrefour/407/PriceFull*.gz",
     "note": "שיוך לסניף 407 לפי בחירת הסניף באתר ואישור המשתמש. בקובץ שהועלה מופיע XML StoreID=117; הטעינה תחת 407 היא override מפורש של שיוך המקור, ולא אימות של StoreID פנימי."
   },
@@ -14,6 +17,9 @@
     "name": "סיטי מרקט עין גנים",
     "address": "עין גנים 65",
     "city": "פתח תקווה",
+    "chain_label": "סיטי מרקט",
+    "fetch": "citymarket",
+    "default": true,
     "glob": "data/raw/citymarket/029/PriceFull*",
     "note": "הרצל 39 (פורטל 067) לא מפרסם קבצי מחירים; בהחלטת המשתמש (12.12.2026) משתמשים בסניף היחיד של סיטי מרקט בפ\"ת שמפרסם: עין גנים 65. StoreID פנימי בקובץ = 029 (אומת)."
   },
@@ -23,6 +29,9 @@
     "name": "שופרסל אקספרס שפירא",
     "address": "קק\"ל 35",
     "city": "פתח תקווה",
+    "chain_label": "שופרסל",
+    "fetch": "shufersal",
+    "default": true,
     "glob": "data/raw/shufersal/334/PriceFull*",
     "note": "פורטל שופרסל prices.shufersal.co.il, סניף 334 (אקספרס פ\"ת - שפירא). הכתובת קק\"ל 35 אומתה בקובץ Stores של שופרסל (12.12.2026). שים לב: סניף 348 הוא אקספרס קק\"ל 2, סניף אחר.",
     "keep_names": true

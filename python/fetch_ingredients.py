@@ -1,6 +1,7 @@
-"""Collects ingredient texts from Open Food Facts (ODbL) by barcode into the single database docs/data.json.
+"""Collects ingredient texts from Open Food Facts (ODbL) by barcode into docs/data/ingredients.json.
+Which barcodes to look up comes from data/prices.db (run python/build_db.py first): products sold in the most stores first.
 Usage: python python/fetch_ingredients.py --limit 6000 --max-minutes 100"""
-import argparse, datetime, json, pathlib, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime, json, pathlib, sqlite3, sys, time, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import catalog
 
@@ -75,13 +76,24 @@ def batch_mode_ok():
     return ok
 
 
-def pending_items(rows, today):
+def sold_products():
+    """[(gtin, name)] of every product in the latest build, sold in more stores first."""
+    db = pathlib.Path(__file__).resolve().parent.parent / "data" / "prices.db"
+    if not db.exists():
+        raise SystemExit("data/prices.db not found - run python/build_db.py first")
+    con = sqlite3.connect(db)
+    return con.execute("SELECT p.gtin, p.name FROM products p JOIN prices pr ON pr.gtin = p.gtin "
+                       "GROUP BY p.gtin ORDER BY COUNT(*) DESC, p.gtin").fetchall()
+
+
+def pending_items(rows, today, products):
     out = []
-    for row in sorted(rows.values(), key=lambda r: -len(r[3])):      # sold in more branches first
-        r = row[4] if len(row) > 4 else None
+    for gtin, name in products:
+        row = rows.get(catalog.key(gtin))
+        r = row[3] if row else None
         if r and ("t" in r or (today - datetime.date.fromisoformat(r["d"])).days < RECHECK_DAYS):
             continue
-        out.append((ean(row[0]), row[1]))
+        out.append((ean(gtin), name))
     return out
 
 
@@ -91,9 +103,9 @@ def main():
     ap.add_argument("--max-minutes", type=float, default=100)
     args = ap.parse_args()
     deadline = time.time() + args.max_minutes * 60
-    stores, rows = catalog.load()
+    rows = catalog.load()
     today = datetime.date.today()
-    pending = pending_items(rows, today)
+    pending = pending_items(rows, today, sold_products())
     todo = pending[:args.limit]
     print("pending:", len(pending), "| this run:", len(todo), flush=True)
     if not todo: return
@@ -119,7 +131,7 @@ def main():
             status = rec.get("x", "found")
             counts[status] = counts.get(status, 0) + 1
             catalog.set_ing(rows, g, name, rec)
-        catalog.save(stores, rows); handled += len(chunk)
+        catalog.save(rows); handled += len(chunk)
         if (i // step) % 10 == 0: print("progress:", handled, "/", len(todo), counts, flush=True)
         time.sleep(PACE if batch_on else 1.2)
     print("run results:", handled, "handled", counts, flush=True)
