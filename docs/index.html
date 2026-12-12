@@ -210,29 +210,9 @@ function loadBasket(){ try{return JSON.parse(localStorage.getItem(BASKET_KEY)||'
 function saveBasket(b){ localStorage.setItem(BASKET_KEY, JSON.stringify(b)); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(a){ return (a/100).toFixed(2) + ' ₪'; }
-function cleanMfg(s){ s = String(s||'').replace(/^[\s,.\-–]+|[\s,.\-–]+$/g,'').trim(); return s.length<2 ? '' : s; }
 function showGtin(g){ g = String(g).replace(/^0+/,''); return g.length<=8 ? g.padStart(8,'0') : (g.length<=13 ? g.padStart(13,'0') : g); }
-// unit name -> [family, display label, factor to base unit]
-const UNITS = {'גרם':['g','גרם',1],'גרמים':['g','גרם',1],"גר'":['g','גרם',1],
-  'קילוגרם':['g','ק"ג',1000],'קילוגרמים':['g','ק"ג',1000],'ק"ג':['g','ק"ג',1000],
-  'מיליליטר':['ml','מ"ל',1],"מל'":['ml','מ"ל',1],'מ"ל':['ml','מ"ל',1],
-  'ליטר':['ml','ליטר',1000],'ליטרים':['ml','ליטר',1000],
-  'יחידות':['u',"יח'",1],'יחידה':['u',"יח'",1],"יח'":['u',"יח'",1],
-  'מטרים':['m','מטר',1],'מטר':['m','מטר',1]};
-function normUnit(u){ return UNITS[String(u||'').trim()] || null; }
-function sizeOf(x){
-  if(!x || !x.q || !x.u) return null;
-  const n = normUnit(x.u), q = Number(x.q);
-  return (n && q>0) ? {fam:n[0], v:q*n[2]} : null;
-}
-const PER = {'100 גרם':'ל-100 גרם','100 מיליליטר':'ל-100 מ"ל',"100 מל'":'ל-100 מ"ל','ליטר':'לליטר','ליטר 1':'לליטר','1 ליטר':'לליטר','ליטרים':'לליטר',
-  'קילוגרם':'לק"ג','1 קילוגרם':'לק"ג','1 ק"ג':'לק"ג','קילוגרמים':'לק"ג','יחידות':'ליחידה','יחידה':'ליחידה',"1 יח'":'ליחידה',
-  'מיליליטר':'למ"ל','מטרים':'למטר'};
-function perLabel(m){
-  const s = String(m||'').trim().replace(/\s+/g,' ');
-  if(!s) return 'ליחידת מידה';
-  return PER[s] || (/^\d/.test(s) ? 'ל-' + s : 'ל' + s);
-}
+// size arrives pre-normalized from the build: f = unit family (g/ml/u/m), z = size in base units
+function sizeOf(x){ return (x && x.f && x.z>0) ? {fam:x.f, v:x.z} : null; }
 // Warning text when the two prices are probably not for the same pack size; '' when fine
 function suspect(it, ids){
   const ps = ids.map(id=>it.prices[id]).filter(p=>p!=null);
@@ -245,18 +225,6 @@ function suspect(it, ids){
   if(Math.max(...ps)/Math.min(...ps) >= 2) return 'פער חריג – ייתכן שמושווים מארז ויחידה בודדת';
   return '';
 }
-const ING_SYN = {'salt':'מלח','sel':'מלח','sale':'מלח','sea salt':'מלח ים','sugar':'סוכר','sucre':'סוכר','zucker':'סוכר','סוכר לבן':'סוכר','מלח שולחן':'מלח',
-  'water':'מים','wheat flour':'קמח חיטה','milk':'חלב','cocoa butter':'חמאת קקאו','palm oil':'שמן דקל','sunflower oil':'שמן חמניות',
-  'coconut oil':'שמן קוקוס','rapeseed oil':'שמן קנולה','cream':'שמנת','whey powder':'אבקת מי גבינה','emulsifier':'מתחלב','emulsifiers':'מתחלב',
-  'מתחלבים':'מתחלב','מייצבים':'מייצב','מווסתי חומציות':'מווסת חומציות','חומרי תפיחה':'חומר תפיחה','ויטמין d':'ויטמין D','ויטמין b12':'ויטמין B12'};
-const ING_CACHE = new Map();
-function canonIng(x){
-  let r = ING_CACHE.get(x); if(r!==undefined) return r;
-  const k = String(x).replace(/\s*\(\s*[\d.,]+\s*%\s*\)\s*$/,'').trim();
-  r = ING_SYN[k.toLowerCase()] || k;
-  ING_CACHE.set(x, r); return r;
-}
-
 const KNOWN_KEY = 'price_comp_known_v1';
 function initSelectedStores(){
   const allIds = STORES.map(s=>String(s.id));
@@ -310,8 +278,8 @@ function sizeLine(it, sid){
   const x = it.info[sid]; if(!x) return '';
   const t = [];
   if(x.n) t.push('בסניף: ' + x.n);
-  if(x.q){ const nu = normUnit(x.u); t.push('כמות: ' + Number(x.q) + (nu ? ' ' + nu[1] : (x.u ? ' ' + x.u : ' (יחידת מידה לא צוינה)'))); }
-  if(x.p) t.push(fmt(x.p) + ' ' + perLabel(x.m));
+  if(x.q) t.push('כמות: ' + x.q + (x.u ? ' ' + x.u : ' (יחידת מידה לא צוינה)'));
+  if(x.p) t.push(fmt(x.p) + ' ' + (x.m || 'ליחידת מידה'));
   if(x.w) t.push('מוצר שקיל');
   return t.length ? `<span class="card-meta" style="flex-basis:100%">${esc(t.join(' · '))}</span>` : '';
 }
@@ -599,7 +567,7 @@ function ingCounts(){
   const m = new Map(); let n = 0;
   for(const p of Object.values(ING.data.products)){
     if(ING.he && p.l!=='he') continue;
-    n++; for(const x of new Set(p.i.map(canonIng))) m.set(x,(m.get(x)||0)+1);
+    n++; for(const x of new Set(p.i)) m.set(x,(m.get(x)||0)+1);
   }
   return {n, list:[...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'he'))};
 }
@@ -627,7 +595,7 @@ function drawIngList(){
   const np = Object.values(ING.data.products).filter(p=>p.pr && (!ING.he || p.l==='he')).length;
   const cov = `<p class="results-meta">רכיבים ידועים ל-${np.toLocaleString('he-IL')} מתוך ${total.toLocaleString('he-IL')} מוצרים עם מחיר בסניפים (${(np/total*100).toFixed(1)}%)${n>np?`, ועוד ${(n-np).toLocaleString('he-IL')} מוצרים ללא מחיר`:''}. שמות רכיבים דומים (כגון salt ו-מלח) מאוחדים. הדירוג לפי מספר המוצרים שמכילים כל רכיב.</p>`;
   if(ING.sel){
-    const items = Object.entries(ING.data.products).filter(([g,p])=>(!ING.he||p.l==='he') && p.i.some(x=>canonIng(x)===ING.sel));
+    const items = Object.entries(ING.data.products).filter(([g,p])=>(!ING.he||p.l==='he') && p.i.includes(ING.sel));
     box.innerHTML = `<button type="button" class="more-btn" onclick="ingBack()">← חזרה לדירוג</button><p class="results-meta"><b>${esc(ING.sel)}</b> · ${items.length.toLocaleString('he-IL')} מוצרים</p>` +
       items.map(([g,p])=>`<article class="card"><div class="card-title">${esc(p.n)}</div><div class="card-meta">${esc(g)}</div><div style="font-size:.84rem;margin-top:6px;line-height:1.5">${esc(p.t)}</div></article>`).join('');
     return;
@@ -661,7 +629,7 @@ async function init(){
     gtin: row[0],
     name: row[1],
     nameLower: [row[1], ...Object.values(row[5]||{}).map(x=>x.n||'')].join(' ').toLowerCase(),
-    mfg: cleanMfg(row[2]),
+    mfg: row[2] || '',
     prices: row[3] || {},
     ing: row[4] || null,
     info: row[5] || {}
