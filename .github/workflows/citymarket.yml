@@ -22,9 +22,9 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r python/requirements.txt
 
-      - name: Try to fetch City Market Herzl 39 (branch 067)
+      - name: Fetch City Market Ein Ganim 65 (branch 029)
         continue-on-error: true
-        run: python python/citymarket_fetch.py --store 067
+        run: python python/citymarket_fetch.py --store 029
 
       - name: Build database from the two configured target branches
         run: python python/build_db.py
@@ -43,12 +43,12 @@ jobs:
           ).fetchall()
           products = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
           prices = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
-          allowed = {("carrefour", "407"), ("city-market", "067")}
+          allowed = {("carrefour", "407"), ("city-market", "029")}
           actual = {(row[0], row[1]) for row in stores}
           print("STORES:", stores)
           print("PRODUCTS:", products)
           print("PRICES:", prices)
-          assert stores, "No target price files found. Add the Carrefour 407 file and/or wait for City Market 067 publication."
+          assert stores, "No target price files found. Add the Carrefour 407 file and/or City Market 029 file."
           assert actual <= allowed, f"Unexpected stores loaded: {actual - allowed}"
           assert products > 0 and prices > 0, "No usable prices loaded"
           PY
@@ -67,7 +67,7 @@ jobs:
           from pathlib import Path
           payload = json.loads(Path("docs/data.json").read_text(encoding="utf-8"))
           ids = {str(s["store_id"]) for s in payload["stores"]}
-          assert ids <= {"407", "067"}, f"Unexpected store IDs in Pages data: {ids}"
+          assert ids <= {"407", "029"}, f"Unexpected store IDs in Pages data: {ids}"
           assert payload["stores"] and payload["items"], "Pages export is empty"
           print(f"Pages export: {len(payload['stores'])} stores, {len(payload['items'])} products")
           PY
