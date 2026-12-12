@@ -112,3 +112,5 @@ data/ingredients.src.json  = מקור האמת היחיד של הרכיבים (�
 - ה-run האחרון של המחירים (12.12.2026) הצליח.
 - בסוף עבודה: לעדכן את המדריך הזה (תאריך, מה תוקן).
 - דחיפה דרך Composio מוגבלת לגוף של 4.7MB (קובץ עד כ-3.4MB). קבצי docs/data נבנים ב-CI ולא נדחפים ידנית. סדר: לדחוף קוד לענף, `workflow_dispatch` על citymarket.yml עם ref=הענף, לחכות להצלחה, ורק אז למזג ל-main (האתר והנתונים מגיעים יחד).
+
+**עדכון קטלוג רכיבים ידני (12.12.2026):** נוספו/עודכנו 264 מוצרים מקובץ `barcodes_ingredients.json` (מתוך 300 שורות, 264 עם `status=found`) דרך `python python/catalog.py add`. סה"כ 2,119 רשומות ב-`data/ingredients.src.json` וב-`docs/data/ingredients.json` (`source="manual"`, לא נדרס אוטומטית). נבדק ב-`node tests/page_harness.js` (266 מפתחות, 35,612 פריטים).
