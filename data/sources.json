@@ -2,19 +2,19 @@
   {
     "chain": "carrefour",
     "store_id": "407",
-    "name": "קרפור סיטי חפץ חיים (1171)",
+    "name": "קרפור סיטי חפץ חיים",
     "address": "הרצל 28",
     "city": "פתח תקווה",
     "glob": "data/raw/carrefour/407/PriceFull*.gz",
-    "note": "UNVERIFIED: file's inner <StoreID> is 117; user states it is 407. Carrefour portal is geo-blocked outside Israel: file must be downloaded manually and uploaded to this folder."
+    "note": "שיוך לסניף 407 לפי בחירת הסניף באתר ואישור המשתמש. בקובץ שהועלה מופיע XML StoreID=117; הטעינה תחת 407 היא override מפורש של שיוך המקור, ולא אימות של StoreID פנימי."
   },
   {
     "chain": "city-market",
-    "store_id": "029",
-    "name": "סיטי מרקט עין גנים (029)",
-    "address": "עין גנים 65",
+    "store_id": "067",
+    "name": "סיטי מרקט הרצל 39",
+    "address": "הרצל 39",
     "city": "פתח תקווה",
-    "glob": "data/raw/citymarket/029/PriceFull*",
-    "note": "Fetched by .github/workflows/citymarket.yml via python/citymarket_fetch.py"
+    "glob": "data/raw/citymarket/067/PriceFull*",
+    "note": "סניף היעד הוא הרצל 39, פתח תקווה. אם הפורטל אינו מפרסם קובץ מלא, הסניף יישאר ללא נתונים ולא יוחלף בסניף אחר."
   }
 ]

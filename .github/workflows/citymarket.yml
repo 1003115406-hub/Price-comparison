@@ -1,47 +1,88 @@
-name: fetch-citymarket-herzl-and-build-db
+name: refresh-selected-store-prices
+
 on:
   workflow_dispatch:
+
 permissions:
-  contents: read
+  contents: write
+
 jobs:
-  run:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - name: Install Python dependencies
         run: pip install -r python/requirements.txt
-      - name: Fetch City Market Herzl 39 (branch 067)
+
+      - name: Try to fetch City Market Herzl 39 (branch 067)
+        continue-on-error: true
         run: python python/citymarket_fetch.py --store 067
-      - name: Build database with only the selected City Market branch
+
+      - name: Build database from the two configured target branches
+        run: python python/build_db.py
+
+      - name: Verify that only the selected branches were loaded
         run: |
-          python python/load_portal_file.py data/raw/citymarket/067/$(ls -1t data/raw/citymarket/067/PriceFull* | head -n 1 | xargs basename) \
-            --chain city-market \
-            --store-id 067 \
-            --name "סיטי מרקט הרצל 39" \
-            --address "הרצל 39" \
-            --city "פתח תקווה"
-      - name: Verify branch, product count, and PHP search
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          db_path = Path("data/prices.db")
+          assert db_path.exists(), "Database was not created"
+          db = sqlite3.connect(db_path)
+          stores = db.execute(
+              "SELECT chain, store_id, name, address, city FROM stores ORDER BY chain, store_id"
+          ).fetchall()
+          products = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+          prices = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+          allowed = {("carrefour", "407"), ("city-market", "067")}
+          actual = {(row[0], row[1]) for row in stores}
+          print("STORES:", stores)
+          print("PRODUCTS:", products)
+          print("PRICES:", prices)
+          assert stores, "No target price files found. Add the Carrefour 407 file and/or wait for City Market 067 publication."
+          assert actual <= allowed, f"Unexpected stores loaded: {actual - allowed}"
+          assert products > 0 and prices > 0, "No usable prices loaded"
+          PY
+
+      - name: Check PHP search endpoint
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq php-cli php-sqlite3
-          python3 - <<'PY'
-          import sqlite3
-          db = sqlite3.connect('data/prices.db')
-          stores = db.execute('SELECT chain, store_id, name, address, city FROM stores').fetchall()
-          products = db.execute('SELECT COUNT(*) FROM products').fetchone()[0]
-          prices = db.execute('SELECT COUNT(*) FROM prices').fetchone()[0]
-          print('STORES:', stores)
-          print('PRODUCTS:', products)
-          print('PRICES:', prices)
-          assert len(stores) == 1 and stores[0][1] == '067', 'Unexpected store set'
-          assert products > 0 and prices > 0, 'No prices loaded'
-          PY
           php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "\n"; echo substr($out, 0, 1200) . "\n"; if (strlen($out) < 2) exit(1);'
+
+      - name: Export static data for GitHub Pages
+        run: |
+          python python/export_static.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          payload = json.loads(Path("docs/data.json").read_text(encoding="utf-8"))
+          ids = {str(s["store_id"]) for s in payload["stores"]}
+          assert ids <= {"407", "067"}, f"Unexpected store IDs in Pages data: {ids}"
+          assert payload["stores"] and payload["items"], "Pages export is empty"
+          print(f"Pages export: {len(payload['stores'])} stores, {len(payload['items'])} products")
+          PY
+
+      - name: Publish updated data to Pages source branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.json
+          if git diff --cached --quiet; then
+            echo "Pages data is already up to date"
+          else
+            git commit -m "data: refresh selected Petah Tikva store prices"
+            git push
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
-          name: citymarket-herzl-39-prices-db
+          name: selected-stores-prices-db
           path: data/prices.db
           retention-days: 14

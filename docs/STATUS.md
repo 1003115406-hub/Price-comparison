@@ -1,30 +1,29 @@
 # Project status — 12 December 2026
 
 ## Scope
-The comparison is limited to two branches in Petah Tikva:
-- Carrefour City, Hafetz Haim, Herzl 28 — candidate branch ID 407.
+The comparison is limited to exactly two branches in Petah Tikva:
+- Carrefour City, Hafetz Haim, Herzl 28 — branch 407.
 - City Market, Herzl 39 — portal selector value 067.
 
+## Carrefour City — branch 407
+The user selected branch 407 on Carrefour's website and explicitly confirmed that the uploaded price file should be treated as the file for that selected branch.
+
+The uploaded file is a valid gzip PriceFull XML with 8,536 items. Its inner XML reports StoreID=117 and BikoretNo=3, while the uploaded official store registry lists branch 407 at Herzl 28, Petah Tikva (ZIP 4943519) with BikoretNo=6. Per the user's source-selection confirmation, the file is assigned to comparison branch 407 using an explicit override. This is a user-confirmed source mapping, not an internal XML identity match.
+
+The importer supports this override: `--store-id 407` assigns the file to branch 407 and prints a warning when the inner StoreID differs. The raw file must be placed at `data/raw/carrefour/407/` for the GitHub Actions build to ingest it.
+
 ## City Market — branch 067
-The branch appears in the official City Market price-transparency portal's store selector as:
-"כ.פ.ד בינ"ו אחזקות בע"מ, הרצל 39 פתח תקווה".
+The target branch appears in the official City Market price-transparency portal's store selector as the Herzl 39, Petah Tikva branch.
 
-However, live requests from GitHub Actions to the portal returned HTTP 200 but the page content stated "לא נמצאו תוצאות" for all of:
-- `/?s=067`
-- `/?s=067&f=1&t=1`
-- `/?s=067&f=0&t=1`
+Live requests from GitHub Actions returned HTTP 200 but no price rows or download links for branch 067. The workflow must not substitute another branch. If no file is available, this branch remains without prices.
 
-No `downloadFile` links or price rows were returned. Therefore, branch 067 is identifiable, but no price file was available from the portal during these checks. The workflow must fail closed and must not attempt to build a database for this branch until a real PriceFull file appears.
+## Pages and data pipeline
+The Pages frontend is `docs/index.html` and reads `docs/data.json`. Updating the SQLite database alone does not update the website; the pipeline must export a fresh `docs/data.json` and commit it to the Pages source branch.
 
-The portal's client-side script `/js/StoreFiles.js` confirms that the search filters are `s` (store), `d` (date), `t` (file type), and `f` (full/partial). The branch option alone is not evidence that a price file exists.
-
-## Carrefour — branch 407
-The portal's store list identified the Carrefour City Hafetz Haim branch at Herzl 28 as candidate ID 407. A previously uploaded PriceFull file named with branch 407 contained inner XML `<StoreID>117</StoreID>`, so its prices are not verified as belonging to this branch. Do not load them as verified Carrefour 407 prices until the source file is reconciled.
+The build is configured to ingest only Carrefour 407 and City Market 067. Missing source files are skipped by the database builder; the build must stop with a clear error if neither target branch has usable price data. A successful refresh exports the static JSON and pushes it to `main`, which triggers the repository's Pages deployment.
 
 ## Current limitations
-- The public City Market portal currently exposes no price file for branch 067 in the tested listing.
-- Carrefour's portal is blocked from the GitHub Actions cloud region; an Israeli network or manually supplied file is still needed.
-- No legal review of the City Market portal's terms of use has been completed. Public availability of the price files is not itself legal advice.
-
-## Next step
-Recheck the exact City Market branch 067 for a full PriceFull file. In parallel, obtain and verify a genuine Carrefour 407 file from an Israeli network. Only then build the two-store SQLite database and validate PHP search results.
+- The Carrefour file is user-assigned to branch 407 despite its internal XML StoreID=117; the discrepancy is retained in project metadata.
+- City Market branch 067 has no downloadable full PriceFull file in the latest cloud check.
+- The uploaded Carrefour file is available in this conversation but has not yet been committed to the repository's raw-data directory. Until it is added there, GitHub Actions cannot use it.
+- The site can display one available store while the other has no prices; a meaningful cross-store comparison requires both branches' price files.
