@@ -60,14 +60,18 @@ def main() -> None:
     ):
         gtin = r["gtin"]
         entry = grouped.get(gtin)
+        cname = re.sub(r"^[\\/]+", "", (r["name"] or "").strip()).replace("מבשרת שיניים", "מברשת שיניים")
         if entry is None:
-            entry = [gtin, r["name"], r["mfg"], {}, {}]
+            entry = [gtin, cname, r["mfg"], {}, {}]
             grouped[gtin] = entry
         entry[3][str(r["store_pk"])] = int(r["price_agorot"])
-        sname_clean = " ".join((r["sname"] or "").split())
+        sname_raw = re.sub(r"^[\\/]+", "", (r["sname"] or "").strip())
+        if re.match(r"^~\d+$", entry[1]) and sname_raw and not re.match(r"^~\d+$", sname_raw):
+            entry[1] = sname_raw
+        sname_clean = " ".join(sname_raw.split())
         canon_clean = " ".join((entry[1] or "").split())
         is_prefix = bool(sname_clean and canon_clean.startswith(sname_clean))
-        info = {"n": "" if is_prefix else r["sname"], "q": r["qty"], "u": r["unit"],
+        info = {"n": "" if is_prefix else sname_raw, "q": r["qty"], "u": r["unit"],
                 "p": r["unit_price_agorot"], "m": r["uom"], "w": r["weighted"]}
         info = {k: v for k, v in info.items() if v not in (None, "", 0, "0", "0.00", "לא ידוע")}
         info = normalize.norm_info(info)
