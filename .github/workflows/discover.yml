@@ -5,10 +5,37 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch StoreFiles.js
+      - name: Probe s=067 across recent dates and t=3 StoresFull
         run: |
           python3 - <<'PY'
-          import urllib.request
-          req = urllib.request.Request('https://www.citymarket-shops.co.il/js/StoreFiles.js', headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
-          print(urllib.request.urlopen(req, timeout=40).read().decode('utf-8', 'replace'))
+          import gzip, re, time, urllib.request
+          import xml.etree.ElementTree as ET
+          B = 'https://www.citymarket-shops.co.il/'
+          def get(q, raw=False):
+              req = urllib.request.Request(B + q, headers={'User-Agent': 'Mozilla/5.0 (personal price-comparison project)'})
+              data = urllib.request.urlopen(req, timeout=40).read()
+              return data if raw else data.decode('utf-8', 'replace')
+
+          for q in ['?s=067&d=2026-12-11', '?s=067&d=2026-12-10', '?s=067&d=2026-12-09', '?t=3']:
+              t = get(q)
+              names = re.findall(r'(?:Price|Promo|Stores)(?:Full)?\d+-[^<\s"]+', t)
+              print('Q:', q, 'LEN:', len(t), 'NAMES:', len(names), names[:6])
+              if q == '?t=3' and 'Stores' in t:
+                  for tr in re.findall(r'<tr\b.*?</tr>', t, re.S):
+                      if 'Stores' in tr:
+                          hm = re.search(r'href="(/downloadFile/[^"]+)"', tr)
+                          if hm:
+                              time.sleep(1)
+                              raw = get(hm.group(1).lstrip('/'), raw=True)
+                              if raw[:2] == b'\x1f\x8b':
+                                  raw = gzip.decompress(raw)
+                              root = ET.fromstring(raw.decode('utf-8-sig', 'replace'))
+                              stores = root.findall('.//Store')
+                              print('StoresFull count:', len(stores))
+                              for st in stores:
+                                  txt = ' | '.join((c.tag + ':' + (c.text or '').strip()) for c in st if c.text and c.text.strip())
+                                  if any(k in txt for k in ['7900', 'הרצל', 'פתח', '067']):
+                                      print('  STORE:', txt)
+                              break
+              time.sleep(1)
           PY
