@@ -56,6 +56,12 @@ body{
 .store-pill.on{
   background:var(--brand-soft);border-color:var(--brand);color:#0f172a;
 }
+.store-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.store-panel{display:none;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px}
+.store-panel.open{display:block}
+.store-panel input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;margin-bottom:8px}
+.store-panel .price-row{margin-bottom:6px}
+.add-btn[disabled]{opacity:.45;cursor:not-allowed}
 .controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}
 .toggle-pill{
   display:inline-flex;align-items:center;gap:6px;background:#fff;
@@ -207,6 +213,8 @@ const ITEMS = new Map();    // gtin -> item, merged from the branch files loaded
 const LOADED = new Set();   // ids of branches whose price file is merged into ITEMS
 const LOADING = new Map();  // id -> Promise of a load in flight
 let LOAD_ERR = false;
+const MAX_ACTIVE = 6;   // most branches that can be active at once
+const STORE_UI = {open:false, q:'', limit:30};
 const BASKET_KEY = 'price_comp_basket_v1';
 const STORES_KEY = 'price_comp_stores_v2';
 
@@ -297,40 +305,75 @@ function initSelectedStores(){
   try{
     const saved = JSON.parse(localStorage.getItem(STORES_KEY)||'null');
     if(Array.isArray(saved)){
-      const valid = saved.map(String).filter(id=>allIds.includes(id));
+      const valid = [...new Set(saved.map(String).filter(id=>allIds.includes(id)))];
       if(valid.length){
-        // a store the visitor has never seen (e.g. a newly added branch) starts selected
+        // with a small catalogue a branch the visitor has never seen starts selected; with many branches nothing is added on its own
         let known = null; try{ known = JSON.parse(localStorage.getItem(KNOWN_KEY)||'null'); }catch{}
         const seen = Array.isArray(known) ? known.map(String) : valid;
-        for(const id of allIds) if(!seen.includes(id) && !valid.includes(id)) valid.push(id);
-        SELECTED_STORES = new Set(valid); remember(); return;
+        if(allIds.length <= MAX_ACTIVE) for(const id of allIds) if(!seen.includes(id) && !valid.includes(id)) valid.push(id);
+        SELECTED_STORES = new Set(valid.slice(0, MAX_ACTIVE)); remember(); return;
       }
     }
   }catch{}
-  SELECTED_STORES = new Set(allIds); remember();
+  SELECTED_STORES = new Set(allIds.slice(0, MAX_ACTIVE)); remember();
 }
 function saveSelectedStores(){
-  localStorage.setItem(STORES_KEY, JSON.stringify([...SELECTED_STORES]));
+  try{ localStorage.setItem(STORES_KEY, JSON.stringify([...SELECTED_STORES])); }catch{}
+}
+function storeMeta(s){ return [s.chain_label||'', s.chain||'', s.label||'', s.city||'', s.address||''].join(' ').toLowerCase(); }
+function storeMatches(q){
+  const words = String(q||'').toLowerCase().split(/\s+/).filter(Boolean);
+  const list = STORES.filter(s=>{ const m = storeMeta(s); return words.every(w=>m.includes(w)); });
+  // selected branches first, then the catalogue order
+  return list.sort((a,b)=>(SELECTED_STORES.has(String(b.id))?1:0)-(SELECTED_STORES.has(String(a.id))?1:0));
+}
+function toggleStore(id){
+  id = String(id);
+  if(SELECTED_STORES.has(id)){
+    if(SELECTED_STORES.size <= 1) return;
+    SELECTED_STORES.delete(id);
+  } else {
+    if(SELECTED_STORES.size >= MAX_ACTIVE) return;
+    SELECTED_STORES.add(id);
+  }
+  selectionChanged();
+}
+function storeLine(s){ return [s.chain_label||s.chain, s.city, s.address].filter(Boolean).join(' · '); }
+function buildStorePicker(){
+  const el = document.getElementById('storePicker');
+  el.innerHTML = `<div class="store-chips" id="storeChips"></div>
+    <div class="store-panel" id="storePanel">
+      <input id="storeQ" type="search" placeholder="חפש רשת או עיר..." autocomplete="off" aria-label="חיפוש סניף לפי רשת או עיר">
+      <p class="results-meta" id="storeMeta"></p>
+      <div id="storeList"></div>
+    </div>`;
+  el.addEventListener('click', e=>{
+    const t = e.target.closest ? e.target.closest('[data-tg],[data-open],[data-more]') : null;
+    if(!t) return;
+    if(t.dataset.tg !== undefined) toggleStore(t.dataset.tg);
+    else if(t.dataset.open !== undefined){ STORE_UI.open = !STORE_UI.open; renderStorePicker(); }
+    else if(t.dataset.more !== undefined){ STORE_UI.limit += 30; renderStorePicker(); }
+  });
+  document.getElementById('storeQ').addEventListener('input', e=>{ STORE_UI.q = e.target.value; STORE_UI.limit = 30; renderStorePicker(); });
 }
 function renderStorePicker(){
-  const el = document.getElementById('storePicker');
-  el.innerHTML = STORES.map(s=>{
-    const id = String(s.id);
-    const on = SELECTED_STORES.has(id);
-    return `<button type="button" class="store-pill ${on?'on':''}" data-store="${esc(id)}" aria-pressed="${on?'true':'false'}">${on?'✓ ':'+ '}${esc(s.label)}${s.file_date?' · מחירים מ-'+esc(s.file_date):''}</button>`;
-  }).join('');
-  el.querySelectorAll('.store-pill').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const id = btn.dataset.store;
-      if(SELECTED_STORES.has(id)){
-        if(SELECTED_STORES.size <= 1) return;
-        SELECTED_STORES.delete(id);
-      } else {
-        SELECTED_STORES.add(id);
-      }
-      selectionChanged();
-    });
-  });
+  const chips = STORES.filter(s=>SELECTED_STORES.has(String(s.id))).map(s=>
+    `<button type="button" class="store-pill on" data-tg="${esc(String(s.id))}" aria-label="הסר ${esc(s.label)}">✓ ${esc(s.label)}${s.file_date?' · מחירים מ-'+esc(s.file_date):''} ×</button>`).join('');
+  document.getElementById('storeChips').innerHTML = chips +
+    `<button type="button" class="store-pill" data-open="1" aria-expanded="${STORE_UI.open?'true':'false'}">${STORE_UI.open?'סגור בחירת סניפים':'+ בחירת סניפים'} (${SELECTED_STORES.size}/${MAX_ACTIVE})</button>`;
+  const panel = document.getElementById('storePanel');
+  panel.classList.toggle('open', STORE_UI.open);
+  if(!STORE_UI.open) return;
+  const full = SELECTED_STORES.size >= MAX_ACTIVE;
+  const list = storeMatches(STORE_UI.q);
+  const shown = list.slice(0, STORE_UI.limit);
+  document.getElementById('storeMeta').textContent = `${list.length.toLocaleString('he-IL')} סניפים${list.length>shown.length?` (מציג ${shown.length})`:''} · פעילים ${SELECTED_STORES.size} מתוך ${MAX_ACTIVE}${full?'. הגעת למגבלה, הסר סניף כדי להוסיף אחר':''}`;
+  document.getElementById('storeList').innerHTML = shown.length ? shown.map(s=>{
+    const id = String(s.id), on = SELECTED_STORES.has(id);
+    const dis = (!on && full) || (on && SELECTED_STORES.size<=1);
+    return `<div class="price-row ${on?'win':''}"><span class="store-label">${esc(s.label)}<span class="card-meta" style="flex-basis:100%">${esc(storeLine(s))}</span></span><button type="button" class="add-btn ${on?'in-basket':''}" data-tg="${esc(id)}" ${dis?'disabled':''}>${on?'✓ פעיל · הסר':'+ הוסף'}</button></div>`;
+  }).join('') + (list.length>shown.length?'<button type="button" class="more-btn" data-more="1">הצג עוד</button>':'')
+    : '<div class="empty-box">לא נמצאו סניפים.</div>';
 }
 function activeStores(){
   return STORES.filter(s=>SELECTED_STORES.has(String(s.id)));
@@ -706,6 +749,7 @@ async function init(){
     return;
   }
   initSelectedStores();
+  buildStorePicker();
   renderStorePicker();
   updateCount();
   if(location.hash==='#compare') setView('compare');
