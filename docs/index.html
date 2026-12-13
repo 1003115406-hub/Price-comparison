@@ -1266,7 +1266,7 @@ function runSearch(keepLimit){
         </div>
         <div class="price-list">${rows}</div>
         ${warnTxt?`<div class="warn">⚠ ${warnTxt}</div>`:''}
-        ${(()=>{ const ip = ingFor(it.gtin); return ip ? `<details class="ing-box"><summary>רכיבים</summary><div dir="${ip.l==='en'?'ltr':'auto'}" style="text-align:start">${esc(ip.t)}</div></details>` : ''; })()}
+        ${(()=>{ const ip = ingFor(it.gtin); if(!ip) return ''; const cnt = Array.isArray(ip.i) ? ip.i.length : 0; return `<details class="ing-box"><summary>רכיבים${cnt?` (${cnt})`:''}</summary><div dir="${ip.l==='en'?'ltr':'auto'}" style="text-align:start">${esc(ip.t)}</div></details>`; })()}
       </article>`;
   }).join('') + (matched.length>shown.length ? `<button type="button" class="more-btn" onclick="searchMore()">הצג עוד (${Math.min(120, matched.length-shown.length)} מתוך ${(matched.length-shown.length).toLocaleString('he-IL')} הנותרים)</button>` : '');
   syncBasketUI();
@@ -1420,7 +1420,7 @@ function drawIngList(){
           return `<div class="price-row ${pr===null?'na':(isWin?'win':'')}"><span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}</span><span class="price-val"><span class="price-main">${pr===null?'לא נמצא בסניף':fmt(pr)}</span></span></div>`;
         }).join('')}</div>` : `<div class="card-meta" style="margin-top:6px">לא נמצא בסניפים שנבחרו</div>`;
         const btn = it && ps.length ? `<button type="button" class="add-btn" onclick="toggleBasketItem('${esc(it.gtin)}')">+ לסל</button>` : '';
-        return `<article class="card" ${it?`data-gtin="${esc(it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${esc(p.n)}</div><div class="card-meta">${esc(g)}</div></div>${btn}</div>${rows}<div dir="${p.l==='en'?'ltr':'auto'}" style="font-size:.84rem;margin-top:6px;line-height:1.5;text-align:start">${esc(p.t)}</div></article>`;
+        const cnt = Array.isArray(p.i) ? p.i.length : 0; return `<article class="card" ${it?`data-gtin="${esc(it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${esc(p.n)}</div><div class="card-meta">${esc(g)}${cnt?` · ${cnt} רכיבים`:''}</div></div>${btn}</div>${rows}<div dir="${p.l==='en'?'ltr':'auto'}" style="font-size:.84rem;margin-top:6px;line-height:1.5;text-align:start">${esc(p.t)}</div></article>`;
       }).join('');
     syncBasketUI();
     return;
