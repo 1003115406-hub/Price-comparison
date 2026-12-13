@@ -1,0 +1,1404 @@
+{
+  "products": [
+    {
+      "barcode": "7290116933719",
+      "name": "גבינה לבנה תנובה 5% שומן 750 גרם עדח",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000056760",
+      "name": "גבינה צהובה עמק 28% שומן 400 גרם עדח",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר, מלח, צבע מאכל (אנאטו), חומר משמר (E202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290114311472",
+      "name": "גבינה לבנה 5% שומן מהדרין טרה 500 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, רכיבי חלב, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000055756",
+      "name": "גבינה לבנה תנובה 5% 2*850 גרם מארז עדח",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108502145",
+      "name": "גבינת צ'דר בשלה פרוסות 150 גרם יורו מחלבות אירופה",
+      "manufacturer": "",
+      "ingredients_text": "חלב פרה מפוסטר, מלח, תרבית לקטית, צבע מאכל, מקריש",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004132903",
+      "name": "גבינה לבנה 3% תנובה 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290102397532",
+      "name": "גבינה לבנה 9% טרה 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110326821",
+      "name": "גבינה לבנה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290114310901",
+      "name": "גבינה לבנה 5% טרה 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, רכיבי חלב, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290116934280",
+      "name": "גבינה לבנה תנובה עם שמיר ושום 5% 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח, שמיר, שום, חומר משמר (E202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770275048354",
+      "name": "גבינה מלוחה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770337048377",
+      "name": "גבינה צהובה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108506167",
+      "name": "גבינה צהובה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108506693",
+      "name": "גבינה צהובה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770275048293",
+      "name": "גבינה למריחה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770275048231",
+      "name": "גבינה בולגרית",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290102399079",
+      "name": "גבינה בולגרית 16% משק צוריאל",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, מי מלח, רכיבי חלב, מייצבים (אגר, גומי זרעי חרובים), סיבים תזונתיים, מלח, חומר משמר (פוטסיום סורבאט)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290006664402",
+      "name": "גבינה לבנה סקי 5% שטראוס 750 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, רכיבי חלב, מלח, סידן, מייצב (לוקוסט-בין גאם מזרעי חרובים)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290010945450",
+      "name": "גבינה לבנה טרה 3% 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004861056",
+      "name": "גבינה צפתית פרח 5% שומן מחלבת המושבה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110325220",
+      "name": "גבינה לבנה מיני",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770337047448",
+      "name": "תחליף גבינה דברו סוואליה 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290116931074",
+      "name": "גבינת טל העמק 32% שומן 300 גרם תנובה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר, מלח, צבע מאכל (אנאטו), חומר משמר (E202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110325213",
+      "name": "גבינה לבנה 5% תנובה 80 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004480349",
+      "name": "גאודה עיזים משולשים מחלבות גד",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מפוסטר, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004131227",
+      "name": "גבינה לבנה 3% למריחה תנובה 500 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110326814",
+      "name": "גבינה לבנה עם בצל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108505375",
+      "name": "גבינה צהובה פרוסות גולדן 400 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר (75%), שמן דקלים (23.6%), מלח, תרבית גבינה, חומר מייצב (קלציום כלוריד), צבע מאכל (E160a)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108508048",
+      "name": "גולדן פרוסות 1 ק\"ג (2*500)",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר (75%), שמן דקלים (23.6%), מלח, תרבית גבינה, חומר מייצב (קלציום כלוריד), צבע מאכל (E160a)",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770265219443",
+      "name": "גבינה אנלוגי סוואליה 600 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290116931920",
+      "name": "פרוסות צהובה אלטרנטיב 200 גרם תנובה",
+      "manufacturer": "",
+      "ingredients_text": "מיצוי פולי סויה (53%) (מים, פולי סויה 3.5%), שמן קוקוס, עמילן מעובד (E1450, E1414), חלבון סויה (2.5%), תוסף תזונה (סידן - טרי קלציום ציטרט) (מתוכו 0.4% סידן), מלח, מווסת חומציות (חומצת לימון), מייצב (לוקוסט בין גאם), חומר משמר (פוטסיום סורבאט), חומרי טעם וריח, מתחלב (לציטין סויה), צבע מאכל (בטא קרוטן)",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770337048780",
+      "name": "גבינה צהובה טליסטר",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108506419",
+      "name": "גבינה צהובה מגורדת יורו צ'יז 400 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מלח, תרבית לקטית, חומר מייצב (קלציום כלוריד), מקריש, חומר מונע התגיישות (E460)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000211145",
+      "name": "גבינת גאודה 34%",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004123284",
+      "name": "גבינה לבנה דלת נתרן",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000211138",
+      "name": "גבינת עיזים הולנדית קשה הנרי ויליך",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מפוסטר, מלח, רנט, קלציום כלוריד, חומר משמר (סודיום ניטראט), תרבית לקטית",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000079290",
+      "name": "גבינה צהובה 15% נעם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002083979",
+      "name": "גבינה צהובה 28% רמי לוי במשקל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770265219382",
+      "name": "גבינה אנלוגי מעושנת סוואליה 600 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108500769",
+      "name": "גבינה צהובה חצי קשה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000002872",
+      "name": "גבינה צפתית במים 5%",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004861070",
+      "name": "גבינה צפתית קשה 24% מחלבת המושבה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290117260821",
+      "name": "גבינת כבשים + פטריות כמהין 150 גרם וילי פוד",
+      "manufacturer": "",
+      "ingredients_text": "חלב כבשים מפוסטר, פטריות כמהין, חומרי טעם וריח כמהין 1%, מקריש, מלח, מייצב: קלציום כלוריד, תרבית לקטית, ציפוי (לא למאכל), חומר משמר E202 E235",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000047485",
+      "name": "גבינת בולגרית 24% פיראוס במשקל",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר, רכיבי חלב, מלח, חומר משמר (E202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000507383",
+      "name": "גבינה בולגרית 5% מחל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290017065601",
+      "name": "קוביות גבינה בולגרית מעודנת מופחתת נתרן 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000004792",
+      "name": "גבינה בולגרית מעודנת",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000004891",
+      "name": "גבינה בולגרית מעודנת",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000005455",
+      "name": "גבינה בולגרית מעודנת",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000035324",
+      "name": "גבינה בולגרית מעודנת 5% במשקל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290001022689",
+      "name": "גבינה בולגרית מעודנת 18% שומן 1 ק\"ג יורו",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מלח, תרבית לקטית, מקריש",
+      "source": "manual"
+    },
+    {
+      "barcode": "4823065726670",
+      "name": "גבינה לבנה 9% טבורוג פרזידנט 220 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מנורמל, חומר מקשה: קלציום כלוריד, מחמצת חיידקים",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000021853",
+      "name": "גבינה צהובה 28% במשק",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000004914",
+      "name": "גבינה צפתית 5% במשקל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004126650",
+      "name": "גבינה צפתית פיראוס 5% שומן במשקל תנובה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר, אבקת חלב, מלח, חומר משמר (E-202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004861360",
+      "name": "גבינה צפתית בטעמים 5% מחלבת המושבה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, מלח, שום 1.8%, שמיר 0.97%, חומר משמר E202, אנזים",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000036291",
+      "name": "גבינה צפתית מעודנת 5",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000026650",
+      "name": "גבינה צפתית עגולה 5%",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000022856",
+      "name": "גבינה קשה 34% שומן עם רוטב פיקנטי יורו מחלבות אירופה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, חלב כבשים מפוסטר 5%, רוטב פלפל פיקנטי 3% (שמן חמניות מזוכך, פלפל אדום, מים, חומץ, מלח, סוכר לבן, מסמיך: עמילן תירס מעובד E1442, צבע מאכל: תמצית פפריקה, תבלינים, חומר מעבה: E415, חומר מווסת חומציות: E330, חומר משמר E202, מעכב חמצון E200), מלח, מקריש רנט, תרבית לקטית, ציפוי מכיל חומרים משמרים E235, E202 (הציפוי אינו למאכל)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000022825",
+      "name": "גבינה קשה 35% שומן ומחית פטריות כמהין יורו מחלבות אירופה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, חלב כבשים מפוסטר (מינימום 5%), מחית פטריות כמהין 3% (פטריות כמהין 82%, שמן חמניות, מיץ פטריות כמהין, מלח, חומר טעם וריח כמהין), מלח, מקריש, תרבית לקטית, ציפוי (לא למאכל): מכיל חומרים משמרים E202, E235, צבעי מאכל E160a(ii), E150b",
+      "source": "manual"
+    },
+    {
+      "barcode": "4823065731865",
+      "name": "גבינה קשה למחצה גאודה 28.5% 160 גרם PRESIDENT",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מלח, חומר מסמיך קלציום כלוריד, תרבית חיידקים לקטובצילים, אנזימים",
+      "source": "manual"
+    },
+    {
+      "barcode": "4823065735627",
+      "name": "פרוסות גבינה קשה למחצה גאודה 28.5% 135 גרם PRESIDENT",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מלח, חומר מסמיך קלציום כלוריד, תרבית חיידקים לקטובצילים, אנזימים",
+      "source": "manual"
+    },
+    {
+      "barcode": "4823065735580",
+      "name": "פרוסות גבינה קשה למחצה הולנד 24.5% 135 גרם PRESIDENT",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מלח, חומר מסמיך קלציום כלוריד, תרבית חיידקים לקטובצילים, צבע מאכל אנאטו, אנזימים",
+      "source": "manual"
+    },
+    {
+      "barcode": "4823065731902",
+      "name": "גבינה קשה למחצה טילזיטר 28.5% 160 גרם PRESIDENT",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מלח, חומר מסמיך קלציום כלוריד, תרבית חיידקים מזופילים, צבע מאכל אנאטו, אנזימים",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290001022825",
+      "name": "גלגל גבינה קשה ומחית פטריות כמהין 35% יורו מחלבות אירופה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, חלב כבשים מפוסטר (מינימום 5%), מחית פטריות כמהין 3% (פטריות כמהין 82%, שמן חמניות, מיץ פטריות כמהין, מלח, חומר טעם וריח כמהין), מלח, מקריש, תרבית לקטית, ציפוי (לא למאכל): מכיל חומרים משמרים E202, E235, צבעי מאכל E160a(ii), E150b",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000022832",
+      "name": "גבינה קשה 35% שומן ומחית שום שחור יורו מחלבות אירופה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, חלב כבשים מפוסטר מינימום 5%, מחית שום שחור 3% (שום שחור וסגול 56%, שמן חמניות, דבש, מים, מווסת חומציות: חומצת לימון), מלח, מקריש, תרבית לקטית, ציפוי (לא למאכל), מכיל חומרים משמרים E202, E235",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290014083950",
+      "name": "גבינה בולגרית הבולגריה 22% שומן",
+      "manufacturer": "",
+      "ingredients_text": "חלב פרה רזה מפוסטר 65%, שומן צמחי (שמן דקלים) 22%, חלבוני חלב, מלח, תרבית לקטית, מקריש, חומר משמר E202",
+      "source": "manual"
+    },
+    {
+      "barcode": "8720791238810",
+      "name": "גבינה קשה למחצה מסוג גאודה 31% שומן מגורדת 400 גרם Shefa",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290011499730",
+      "name": "גבינה בולגרית מסורתית מהדרין 5% 250 גרם מחלבות גד",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, מלח, חומר משמר (E-202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004127916",
+      "name": "תנובה גבינה לבנה 0.5% שומן 500 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770275048316",
+      "name": "Svalya גבינה למריחה עם שום שמיר 130 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290011499723",
+      "name": "פרוסות גבינה בולגרית מעודנת 5% 250 גרם מחלבות גד",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, מלח ים טבעי, חומר משמר (E-202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000050966",
+      "name": "תנובה גבינה לבנה 5% 850 גרם מהדרין בד\"צ",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "8002503211138",
+      "name": "אמברוזי גוש גבינה קשה גרנה פדנו",
+      "manufacturer": "",
+      "ingredients_text": "חלב גולמי, מלח, אנזים מגבין, חומר משמר: ליזוזים (חלבון ביצה)",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770337048131",
+      "name": "גוש גבינה צהובה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110324308",
+      "name": "תנובה מנצ'גו גבינה קשה פלח 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002244400",
+      "name": "מעדן גבינה שמנת טבעי במשקל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002083283",
+      "name": "מעדן גבינה שמנת עירית במשקל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000050300",
+      "name": "תנובה גבינה לבנה אישית 5% 125 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000055206",
+      "name": "תנובה גבינה לבנה 5% עם בצל מטוגן 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "גבינה לבנה 5% שומן (97%) (חלב, מלח), בצל מיובש (2%), חומרי טעם וריח, חומר משמר E-202",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000056272",
+      "name": "גבינה לבנה תנובה זיתים ירוקים 5% 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב, זיתים ירוקים (8.1%), מים, מלח, מייצבים (E-466, E-410, E-417), חומר משמר (E-202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108501490",
+      "name": "יורו מחלבות אירופה גבינת מוצרלה פרוסות 24% שומן 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב פרה מפוסטר, מלח, חומר מייצב: קלציום כלוריד, אנזים, תרבית לקטית",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000055350",
+      "name": "גבינה צהובה עמק מלבני 28% שומן 4.5 ק\"ג - תנובה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר, מלח, צבע מאכל (אנאטו), חומר משמר (E202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "4823065718361",
+      "name": "גבינת שמנת קלאסית 24.5% פרזידנט 180 גרם",
+      "manufacturer": "",
+      "ingredients_text": "שמנת חמוצה מפוסטרת 74.45%, גבינה לבנה מפוסטרת 24.05%, חומר מייצב קרגנן, מלח, חומר מייצב E466",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290117260401",
+      "name": "יורו גבינת מוצרלה מגורדת 500 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מקריש, תרבית לקטית, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000046020",
+      "name": "גבינה צהובה גלבוע 22% שומן במשקל - תנובה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, מלח, צבע מאכל: אנאטו (ממקור צמחי), חומר משמר (E-202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290114311168",
+      "name": "גבינת נעם בטעמים כמהין 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4823065713823",
+      "name": "גבינת שמנת 18% בטעם אגוז מלך פרזידנט 180 גרם",
+      "manufacturer": "",
+      "ingredients_text": "גבינה לבנה (55%), שמנת חמוצה (42%), מלח, מייצב, רכז חלבון מי גבינה, חמאה, מייצב סודיום אלגינט, סוכרוז, קרגינן, דקסטרוז, פוטסיום כלוריד, קלציום סולפט, חומר טעם וריח אגוז מלך",
+      "source": "manual"
+    },
+    {
+      "barcode": "5711953038372",
+      "name": "גבינת שמנת",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "5711953038396",
+      "name": "גבינת שמנת 24% שומן עם שום 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "5711953038419",
+      "name": "גבינת שמנת",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290019635376",
+      "name": "גד גבינת שמנת ניו יורק גורגונזולה 24% 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "שמנת מפוסטרת 40% שומן, חלב מפוסטר, חלבוני חלב, גבינת גורגונזולה (10%) (חלב מלא מפוסטר, מלח, אנזים מגבין), מלח, מתחלב (טריסודיום ציטראט), חומר משמר (פוטסיום סורבט)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290102398973",
+      "name": "גבינת שמנת זיתים 25% שומן 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108502558",
+      "name": "יורו גבינת שמנת לייט טבעי 5% שומן 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108502565",
+      "name": "גבינת שמנת",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108502589",
+      "name": "יורו מחלבות גבינת שמנת עם שום 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110328900",
+      "name": "נפוליאון גבינת שמנת טבעי 25% 800 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח, חומר משמר (E202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110328924",
+      "name": "נפוליאון גבינת שמנת שום שמיר 25% 800 גרם",
+      "manufacturer": "",
+      "ingredients_text": "גבינת שמנת 25% שומן (98%) (חלב), שום, מלח, שמיר, חומר משמר (E202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290112355751",
+      "name": "סימפוניה 16% שום קונפי 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב רזה מפוסטר, רכיבי חלב, ממרח שום קונפי (11.5%) (שום, שמן קנולה, סוכר לבן, רכז לימון), שמנת (8.2%), מים, תערובת תיבול, סיבים תזונתיים, לקטוז, מייצבים (E-466, גואר גאם, לוקוסט-בין גאם), מלח, חומרי טעם וריח, חומר משמר (פוטסיום סורבט)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290114311809",
+      "name": "גבינת שמנת",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108501391",
+      "name": "יורו גבינה חצי קשה מחלב עיזים פרוסות 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108504163",
+      "name": "גבינת עיזים",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "3523230025638",
+      "name": "סואניון גבינת בושה עיזים טבעית 125 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מפוסטר (98.1%), מלח, חומר משמר (E202), תרבית לקטית, אנזים",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108504408",
+      "name": "יורו גבינת שמנת לייט עם חלפיניו 5% שומן 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290114311786",
+      "name": "משק צוריאל גבינת שמנת עיזים 20% 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מפוסטר, עמילן, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290114311793",
+      "name": "גבינת שמנת עזים",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290011499853",
+      "name": "גד גבינת שמנת ניו יורק זיתים 30% שומן 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "שמנת מפוסטרת 30% שומן, מחית זיתים (זיתים ירוקים (6%), שמן זית, שום מיובש, סוכר, שמן קנולה (בפסח שמן זית), קורנית, מעכב חמצון (סודיום לקטאט), מווסת חומציות (חומצה לקטית, חומצה לימון), פלפל שחור, מיץ לימון), חלבוני חלב, מלח, חומר משמר (פוטסיום סורבאט)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290003578085",
+      "name": "יורו גבינת מוצרלה 21% שומן במשקל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290116935478",
+      "name": "גבינה צהובה עמק בומבה 28% שומן 400 גרם - תנובה",
+      "manufacturer": "",
+      "ingredients_text": "חלב בקר מפוסטר, מלח, צבע מאכל: אנאטו (ממקור צמחי), חומר משמר (E-202)",
+      "source": "manual"
+    },
+    {
+      "barcode": "4823065713809",
+      "name": "גבינת שמנת 18% עם שמיר ופטרוזיליה פרזידנט 180 גרם",
+      "manufacturer": "",
+      "ingredients_text": "שמנת חמוצה (48%), גבינה לבנה (40.1%), מילוי שמיר-פטרוזיליה 10% (מים, שמיר (15%), פטרוזיליה (15%), מלח שולחן, סירופ גלוקוזה-פרוקטוזה, עמילן תירס מעובד, חומר טעם וריח טבעי שמיר-פטרוזיליה, מווסת חומציות: חומצת לימון, פלפל, מסמיכים: גואר גאם, קסנטן גאם), מייצב: רכז חלבון מי גבינה, מלח, מייצבים: סודיום אלגינט, סוכרוז, קרגינן, דקסטרוז, פוטסיום כלוריד, קלציום סולפט",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290005079290",
+      "name": "טרה גבינה צהובה נעם 15% שומן במשקל",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מלח, צבע מאכל (אנאטו)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290005079658",
+      "name": "טרה גבינה צהובה נעם 28% שומן במשקל",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מלח, צבע מאכל (אנאטו)",
+      "source": "manual"
+    },
+    {
+      "barcode": "3523230032278",
+      "name": "סואניון גבינת עיזים למריחה 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מפוסטר (83.8%), שמנת מחלב עיזים, מלח, מחמצת, אנזים",
+      "source": "manual"
+    },
+    {
+      "barcode": "3523230039970",
+      "name": "סואניון גבינת עיזים למריחה 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "3523230026888",
+      "name": "סואניון גבינת עיזים שום עשבי תיבול 140 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מפוסטר (81.3%), שמנת מחלב עיזים, עשבי תיבול (1.8%) (פטרוזיליה, מיורן, בזיליקום, אורגנו, רוזמרין, טימין), מלח, שום (0.65%), מחמצת, אנזים",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290102398775",
+      "name": "טרה קרם גבינת שמנת עם פלפלים 5% 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, פלפלים (12.5%) (אדום, ירוק חריף), מים, דבש, סיבים תזונתיים (אינולין), מלח, עמילן תירס, מייצבים טבעיים (טרה גאם, אגר), בצל מיובש, תבלינים, רכז לימון",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002370604",
+      "name": "וילי פוד גבינת עיזים חצי קשה 32% במשקל",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מפוסטר, תרבית לקטית, מקריש, חומר מייצב, קלציום כלוריד, מלח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290102302949",
+      "name": "גאיה גבינה טבעונית בסגנון עיזים בפרוסות 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "8413376022965",
+      "name": "אל פסטור גבינת עיזים רכה 29% 110 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מפוסטר, מלח, חומר מייצב (קלציום כלוריד), תרבית לקטית, מקריש",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004861278",
+      "name": "מחלבת המושבה גבינת שמנת 30% טבעי במשקל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108504378",
+      "name": "גבינת שמנת עם זיתים 20% שומן יורו מחלבות אירופה 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, תרבית לקטית, מקריש, חמאה (שמנת מפוסטרת, תרבית לקטית), מוצקי מי גבינה, מלח, חומרים מעבים E410, E407",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108504392",
+      "name": "גבינת שמנת לייט עם זיתים ירוקים Euro",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110328917",
+      "name": "גבינת שמנת עם זיתים",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290017065670",
+      "name": "גבינת קרם שמנת 5% ניו יורק עם עירית מחלבות גד 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290001258996",
+      "name": "שמנת שום שמיר 25% משק יעקבס",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002511250",
+      "name": "גבינת שמנת שום שמיר 30% מחלבת המושבה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290102398966",
+      "name": "גבינת שמנת שום שמיר",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "5711953158063",
+      "name": "קוביות בולגרית מעודנת 17% ארלה 430 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290001794296",
+      "name": "גבינת גלבוע 22% מגור",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000004815",
+      "name": "גבינת מוצרלה חצי קשה 23%-20% במשקל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290117264690",
+      "name": "גבינת מוצרלה נטולת לקטוז 16% יורו 100 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, מלח, מקריש רנט, מווסת, תרבית לקטית",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290005079672",
+      "name": "גבינה צהובה נעם 22% שומן",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290005079665",
+      "name": "גבינה צהובה נעם 9% שומן",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290001794043",
+      "name": "גבינת עמק 28% שומן",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290001258941",
+      "name": "שמנת זיתים 25% משק יעקבס",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002511274",
+      "name": "גבינת שמנת זיתים 30% מחלבת המושבה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290006920638",
+      "name": "גבינת שמנת זיתים 30% הכפריה 500 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290001258200",
+      "name": "שמנת טבעית 25% משק יעקבס",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "8711162013433",
+      "name": "גבינת שמנת 25% בטעם ירקות שפע 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב, שמנת (חלב), קמח זרעי חרובים, תרביות, אנזים מקריש, מלח, רסק עגבניות, שום ותבלינים, חומצה סורבית",
+      "source": "manual"
+    },
+    {
+      "barcode": "8711162013419",
+      "name": "גבינת שמנת עשבי תיבול עם תבלינים 26% שפע 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108504385",
+      "name": "גבינת שמנת עם חלפיניו Euro מחלבות אירופה 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "8711162013440",
+      "name": "גבינת שמנת עם זיתים ירוקים 25% שפע 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "5711953113277",
+      "name": "גבינת שמנת זיתים שחורים ארלה 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "8711162013402",
+      "name": "גבינת שמנת בטעם טבעי 27% שפע 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב, שמנת (חלב), קמח זרעי חרובים, תרבית מחמצת, אנזים מקריש, מלח, חומצה סורבית",
+      "source": "manual"
+    },
+    {
+      "barcode": "8413376024839",
+      "name": "גבינת עיזים רכה עם עשבי תיבול 29% וילי פוד 110 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290105366993",
+      "name": "גבינה סימפוניה במרקם שמנת 5% פלפל שיפקה 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב רזה מפוסטר, מים, רכיבי חלב, חתיכות פלפל שיפקה חריף מוחמץ (7%), שמנת (6.8%), סיבים תזונתיים, לקטוז, מייצבים (E-466, גואר גאם, לוק וסט- בין גאם), מלח, חומר משמר (פוטסיום סורבאט)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290102398416",
+      "name": "קרם גבינת שמנת טרה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108503821",
+      "name": "כדור גבינת מוצרלה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002083399",
+      "name": "מעדן גבינת שמנת שום",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7622300340285",
+      "name": "פילדלפיה גבינת שמנת 21% שומן Original 175 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מלא מפוסטר, שמנת, חלבון מי גבינה מרוכז, מלח, מייצב (גוארגאם), מווסת חומציות (חומצה ציטרית), תרביות לקטיות",
+      "source": "manual"
+    },
+    {
+      "barcode": "7622300340292",
+      "name": "פילדלפיה גבינת שמנת מופחתת שומן 11% שומן 175 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מלא מפוסטר, חלבון מי גבינה מרוכז, שמנת, מלח, מייצבים (קריגינאן ואבקת חרובים), מווסת חומציות (חומצה ציטרית), תרביות לקטיות",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000004754",
+      "name": "כדורי גבינת מוצרלה ק",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002083337",
+      "name": "מעדן גבינת שמנת פלפל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002083344",
+      "name": "מעדן גבינת שמנת פסטו",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290006492647",
+      "name": "גד מטבעות גבינת עיזים 22% שומן 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מלא מפוסטר, מלח, חומר משמר (פוטסיום סורבט)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290014762756",
+      "name": "נפוליאון גבינת שמנת עם בצל 16% תנובה 225 גרם",
+      "manufacturer": "",
+      "ingredients_text": "גבינת שמנת 16% שומן (96%) (חלב), בצל מיובש (2%), מלח, חומרי טעם וריח, חומר משמר E202",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108503050",
+      "name": "מדליוני גבינת עיזים 29%",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290014763098",
+      "name": "קרם גבינת שמנת בניחוח טוסקנה 5% תנובה 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "גבינה לבנה 0% שומן (76%) (חלב), שמנת, חומרים מסמיכים (סיבים תזונתיים: אינולין, E-460), אבקת חלב, מייצבים (E-417, E-415, E-332, E-410, E-466), חלבוני חלב, שום יבש (0.9%), מלח, תבלינים, פלפל אדום יבש (0.3%), סוכר, בצל יבש (0.18%), שמן קנולה, מווסת חומציות (חומצה לקטית), חומר משמר (E-202), חומרי טעם וריח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290116931678",
+      "name": "נפוליאון גבינת שמנת עם פלפל שחור גרוס תנובה 225 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7622300756413",
+      "name": "פילדלפיה גבינת שמנת 20% שומן עם עשבי תיבול 175 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מלא מפוסטר, שמנת, חלבון מי גבינה מרוכז, עשבי תיבול 0.4% (פטרוזיליה, עירית, בזיליקום), בצל יבש, שום, מלח, מייצב (גוארגאם), מווסת חומציות (חומצה ציטרית), חומרי טעם וריח (מכיל סלרי), תרביות לקטיות",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290104725326",
+      "name": "קוטג' 5% שטראוס 400 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110321284",
+      "name": "קוטג' בקטנה 9% כשרות מהדרין 100 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110323530",
+      "name": "קוטג' בקטנה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110326548",
+      "name": "גבינת קוטג' מועשרת בסידן עם מיורן וזעתר 5% שומן 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000004976",
+      "name": "גבינות שמנת זיתים 30",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000004969",
+      "name": "גבינות שמנת טבעי 30%",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000005486",
+      "name": "גבינות שמנת טבעי מהד",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000002902",
+      "name": "גבינת שמנת עם ירקות 30% במשקל",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000002889",
+      "name": "גבינות שמנת שום שמיר",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290000041445",
+      "name": "קוטג' תנובה 5% שומן 250 ג' עדח",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח, תוסף תזונה: סידן (טריקלציום פוספט, מתוכו סידן 0.07%)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002868996",
+      "name": "קוטג' 5% מועשר בסידן טרה 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, רכיבי חלב, מלח, סידן (טרי קלציום פוספט)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290004127077",
+      "name": "קוטג' תנובה 3% שומן 250 ג'",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח, תוסף תזונה: סידן (טריקלציום פוספט, מתוכו סידן 0.07%)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110321277",
+      "name": "קוטג' תנובה בקטנה 5% שומן 100 ג'",
+      "manufacturer": "",
+      "ingredients_text": "חלב, מלח, תוסף תזונה: סידן (טריקלציום פוספט, מתוכו סידן 0.07%)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002824183",
+      "name": "גבינה לבנה סקי משפחתית 5% שומן 500 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, רכיבי חלב, מלח, סידן, מייצב (לוקוסט-בין גאם מזרעי חרובים)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002824640",
+      "name": "סקי גבינה לבנה 5% 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, רכיבי חלב, מלח, סידן, מייצב (לוקוסט-בין גאם מזרעי חרובים)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290005838972",
+      "name": "גבינה לבנה סקי יום יום 5% שומן 125 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, רכיבי חלב, מלח, סידן, מייצב (לוקוסט-בין גאם מזרעי חרובים)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290107946506",
+      "name": "סקי תוספות טפנד זיתים 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290107946513",
+      "name": "סקי גבינה לבנה בתוספת סחוג אדום 5.5%",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, סחוג אדום (8%) (מים, כוסברה, שמן קנולה, פלפל אדום, פלפל שאטה יבש (0.36%), שום יבש, תבלינים, עמילן תירס, מלח, רכז לימון), שמנת, רכיבי חלב, מלח, סידן (טרי קלציום פוספאט), מייצב (לוקוסט-בין גאם)",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290112355744",
+      "name": "סקי מעדן גבינה בטעם קוקוס 3.2% 125 גרם",
+      "manufacturer": "",
+      "ingredients_text": "גבינה לבנה (חלב) (77.4%), מים, סוכר, סיבים תזונתיים, שבבי קוקוס מיובשים (0.4%), סידן, מייצב (לוקוסט-בין גאם מזרעי חרובים), רכז לימון, חומרי טעם וריח",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290119379323",
+      "name": "גבינה לבנה 9% שומן סקי 500 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב מפוסטר, רכיבי חלב, מלח, סידן, מייצב (לוקוסט-בין גאם מזרעי חרובים)",
+      "source": "manual"
+    },
+    {
+      "barcode": "66644310",
+      "name": "סקי 3%",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290006664310",
+      "name": "גבינת סקי 3% שטראוס 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290003321292",
+      "name": "גבינת סקי 9% שטראוס 250 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290002109419",
+      "name": "גבינה מותכת בטעם שום שמיר 7% טעם טוב 120 גרם",
+      "manufacturer": "",
+      "ingredients_text": "גבינות (67%), מים, אבקת חלב, מלחים מתחלבים (E452, E450), שום ושמיר יבשים (1%), מלח, מווסת חומציות (קלציום לקסט), מייצבים (E410, E407), חומרים משמרים (E234, E202), צבע מאכל (בטאקרוטן)",
+      "source": "manual"
+    },
+    {
+      "barcode": "8710866074993",
+      "name": "גבינה אדמר",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "3272770003148",
+      "name": "איל דה פרנס גבינת שברו עיזים 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "חלב עיזים מפוסטר (98.6%), שמנת מחלב עזים, מלח, מחמצת, רנט",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108504477",
+      "name": "גבינה כחושה 9% EURO 500 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "3073781077278",
+      "name": "גבינת לה וואש קירי 12 יח' 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "אבקת חלב רזה, גבינה (חלב, מלח, תרביות לקטיות, רנט-אנזים הגבנה), חמאה (שומן חלב), חלבון חלב, מינרלים של חלב, מלחים מתחלבים: (E452), תרכיז חומצת חלב",
+      "source": "manual"
+    },
+    {
+      "barcode": "3073781161663",
+      "name": "גבינת לה וואש קירי 8 יח' 128 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770265212024",
+      "name": "גבינה מותכת",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770265219535",
+      "name": "תחליף גבינה פרוסה מעושנת אנלוגי גורמן סוואליה 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110328191",
+      "name": "גבינה ספרדית",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "3073780828628",
+      "name": "גבינת מיני בייביבל אורגינל 6 יח' 120 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "3073781177220",
+      "name": "מיני בייביבל ספירולס 102 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "4770337047295",
+      "name": "גבינה חצי קשה",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290110328511",
+      "name": "פתיתי טל העמק 32% תנובה 200 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108503982",
+      "name": "פרוסות גבינה צ'דר יורו מחלבות אירופה",
+      "manufacturer": "",
+      "ingredients_text": "גבינה (חלב מפוסטר, מלח, תרבית לקטית, מקריש רנט), עמילן מעובד E1442, מתחלבים E331, E330, E339, מלח, חומר משמר: E202, צבעי מאכל E160C, E160A",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290108503999",
+      "name": "פרוסות גבינה מותכת בטעם גאודה יורו מחלבות אירופה 150 גרם",
+      "manufacturer": "",
+      "ingredients_text": "גבינה (חלב מפוסטר, מלח, תרבית לקטית, מקריש רנט), עמילן מעובד E 144, מתחלבים E331, E330, E339, מלח, חומר משמר E202",
+      "source": "manual"
+    },
+    {
+      "barcode": "7290001485545",
+      "name": "גבינה לבנה טרה 50 גרם",
+      "manufacturer": "",
+      "ingredients_text": "",
+      "source": "manual"
+    },
+    {
+      "barcode": "7622210640062",
+      "name": "פילדלפיה עם חלפיניו",
+      "manufacturer": "",
+      "ingredients_text": "חלב מלא, תכשיר חלבוני חלב ושמנת, פלפל חלפיניו (5.5%), פלפל ירוק (5%), תסנין מי גבינה מרוכז (חלב), מלח, מייצבים (גאם חרובים, קרגינן), סוכר, חומץ אלכוהול, רכז מיץ לימון, מווסת חומציות (חומצת לימון)",
+      "source": "manual"
+    }
+  ]
+}
