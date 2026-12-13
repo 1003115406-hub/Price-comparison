@@ -50,6 +50,7 @@ STORES = {
     "shufersal-22": ("shufersal", "22"),
     "shufersal-300": ("shufersal", "300"),
     "mahsanei-hashuk-263": ("matrixcatalog", "263"),
+    "netiv-hachesed-042": ("netiv-hachesed", "042"),
 }
 MAX_ITEMS_PER_PROMO = 3000          # bigger than this is a store-wide promo, not a product promo
 MAX_RULES_PER_GTIN = 3
@@ -140,7 +141,16 @@ def fetch_matrixcatalog(store):
     return name, data
 
 
-FETCH = {"rami": fetch_rami, "freshmarket": fetch_freshmarket, "shufersal": fetch_shufersal, "citymarket": fetch_citymarket, "matrixcatalog": fetch_matrixcatalog}
+def fetch_local(chain_dir, store):
+    folder = ROOT / "data" / "raw" / chain_dir / store
+    cands = [p for p in folder.glob("[Pp]romo[Ff]ull*") if p.is_file()]
+    if not cands:
+        raise RuntimeError(f"no local PromoFull in {folder}")
+    p = max(cands, key=lambda f: (re.sub(r"\D", "", f.name)[-14:], f.stat().st_mtime))
+    return p.name, p.read_bytes()
+
+
+FETCH = {"rami": fetch_rami, "freshmarket": fetch_freshmarket, "shufersal": fetch_shufersal, "citymarket": fetch_citymarket, "matrixcatalog": fetch_matrixcatalog, "netiv-hachesed": lambda store: fetch_local("netiv-hachesed", store)}
 
 
 # ------------------------------------------------------------------ parsing
