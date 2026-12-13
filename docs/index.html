@@ -129,7 +129,7 @@ body{
 .modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center}
 .modal-backdrop.open{display:flex}
 .sheet{width:100%;max-width:760px;max-height:85vh;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px 14px 24px}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:12px;position:sticky;top:-16px;background:#fff;z-index:2}
 .sheet-head h2{margin:0;font-size:1.08rem}
 .sheet-close{border:0;background:#f1f5f9;border-radius:10px;padding:6px 12px;font-size:.9rem;cursor:pointer}
 .basket-totals{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
@@ -292,6 +292,7 @@ function renderCatBar(counts, totalMatched, hasQuery){
   if(!ranked.length){ bar.className='cat-bar'; bar.innerHTML=''; return; }
   bar.innerHTML = `<span class="cat-label">סנן לפי קטגוריה מוצעת:</span>`
     + `<button type="button" class="cat-pill${SELECTED_CAT===null?' active':''}" onclick="setCategory(null)">הכל<span class="cat-cnt">(${totalMatched})</span></button>`
+    + (totalMatched > counts.reduce((a,b)=>a+b,0) || SELECTED_CAT===-1 ? `<button type="button" class="cat-pill${SELECTED_CAT===-1?' active':''}" onclick="setCategory(-1)">ללא קטגוריה<span class="cat-cnt">(${totalMatched - counts.reduce((a,b)=>a+b,0)})</span></button>` : '')
     + ranked.map(x=>`<button type="button" class="cat-pill${SELECTED_CAT===x.i?' active':' suggested'}" onclick="setCategory(${x.i})">${esc(x.label)}<span class="cat-cnt">(${x.cnt})</span></button>`).join('');
 }
 const STORE_UI = {open:false, q:'', limit:30};
@@ -309,7 +310,9 @@ function showGtin(g){ g = String(g).replace(/^0+/,''); return g.length<=8 ? g.pa
 // size arrives pre-normalized from the build: f = unit family (g/ml/u/m), z = size in base units
 function sizeOf(x){ return (x && x.f && x.z>0) ? {fam:x.f, v:x.z} : null; }
 // Warning text when the two prices are probably not for the same pack size; '' when fine
+const MIXED = new Set(['08714789733289','07290014760912','07610008641506','07290016319187']);
 function suspect(it, ids){
+  if(MIXED.has(it.gtin)) return 'שמות שונים בין הסניפים – ודאו שזה אותו מוצר';
   const ps = ids.map(id=>it.prices[id]).filter(p=>p!=null);
   if(ps.length<2) return '';
   const sz = ids.map(id=>sizeOf(it.info[id])).filter(Boolean);
@@ -345,7 +348,7 @@ async function loadStore(id){
     const d = await res.json();
     for(const r of d.rows){
       let it = ITEMS.get(r[0]);
-      if(!it){ it = {gtin:r[0], name:fixName(r[1]), nameLower:'', mfg:r[2]||'', prices:{}, info:{}, ing:null}; ITEMS.set(r[0], it); }
+      if(!it){ it = {gtin:r[0], name:fixName(r[1]), nameLower:'', mfg:cutMark(r[2]), prices:{}, info:{}, ing:null}; ITEMS.set(r[0], it); }
       it.prices[id] = r[3];
       if(r[4] && Object.keys(r[4]).length) it.info[id] = r[4];
       it._d = 1;
@@ -442,9 +445,16 @@ function buildStorePicker(){
   });
   document.getElementById('storeQ').addEventListener('input', e=>{ STORE_UI.q = e.target.value; STORE_UI.limit = 30; renderStorePicker(); });
 }
+function syncCommon(el, n){
+  if(!el) return;
+  el.disabled = n <= 1;
+  if(el.parentElement) el.parentElement.style.opacity = n <= 1 ? '0.5' : '';
+  if(n <= 1 && el.checked){ el.dataset.was = '1'; el.checked = false; }
+  else if(n > 1 && el.dataset && el.dataset.was){ el.checked = true; delete el.dataset.was; }
+}
 function renderStorePicker(){
   const ce = document.getElementById('commonOnly');
-  if(ce){ ce.disabled = SELECTED_STORES.size <= 1; if(ce.parentElement) ce.parentElement.style.opacity = SELECTED_STORES.size <= 1 ? '0.5' : ''; }
+  syncCommon(ce, SELECTED_STORES.size);
   const cap = STORES.length ? Math.min(MAX_ACTIVE, STORES.length) : MAX_ACTIVE;
   const oneOnly = SELECTED_STORES.size <= 1;
   const chips = STORES.filter(s=>SELECTED_STORES.has(String(s.id))).map(s=>
@@ -523,7 +533,11 @@ function computeStoreTotals(basket){
   });
 }
 function cheapest(totals){
-  if(totals.length<2 || !totals[0].shared) return null;
+  if(totals.length<2) return null;
+  if(!totals[0].shared){
+    const full = totals.filter(t=>!t.missing).sort((a,b)=>a.total-b.total);
+    return full.length>1 && full[0].total<full[1].total ? full[0] : null;
+  }
   const l = [...totals].sort((a,b)=>a.common-b.common);
   return l[0].common<l[1].common ? l[0] : null;
 }
@@ -567,11 +581,11 @@ function renderBasketSheet(){
   const sh = totals[0].shared;
   const meta = totals.length<2 ? ''
     : sh>0 ? `ההשוואה בין הסניפים נעשית על ${sh===1?'מוצר 1 שנמצא בכולם':`${sh} מוצרים שנמצאים בכולם`}. הסכום הגדול הוא כל מה שזמין בסניף.`
-    : 'אין בסל מוצרים שנמצאים בכל הסניפים שנבחרו, ולכן אין השוואת מחיר. מוצג סכום המוצרים הזמינים בכל סניף.';
+    : totals.filter(t=>!t.missing).length>1 ? 'ההשוואה היא בין הסניפים שבהם כל הסל זמין.' : 'אין בסל מוצרים שנמצאים בכל הסניפים שנבחרו, ולכן אין השוואת מחיר. מוצג סכום המוצרים הזמינים בכל סניף.';
   tEl.innerHTML = (meta?`<p class="results-meta">${meta}</p>`:'') + totals.map(t=>`
     <div class="basket-store-row ${t.id===bestId?'best':''}">
       <div>
-        <strong>${esc(t.label)}</strong>${t.id===bestId?' <span class="win-badge">זול יותר על המשותפים</span>':''}
+        <strong>${esc(t.label)}</strong>${t.id===bestId?` <span class="win-badge">${sh>0?'זול יותר על המשותפים':'הזול מבין הסניפים עם כל הסל'}</span>`:''}
         <div style="font-size:.76rem;color:#64748b">${t.count===1?`${t.avail} מתוך 1 זמין`:`${t.avail} מתוך ${t.count} מוצרים זמינים`}</div>
         ${t.missing>0?`<div style="font-size:.76rem;color:#b91c1c">${t.missing===1?'חסר מוצר 1 בסניף':`חסרים ${t.missing} מוצרים בסניף`}</div>`:''}
         ${(totals.length>1 && sh>0 && sh<t.avail)?`<div style="font-size:.76rem;color:#64748b">${sh===1?'על המוצר המשותף':`על ${sh} המשותפים`}: ${fmt(t.common)}</div>`:''}
@@ -833,8 +847,7 @@ function runSearch(keepLimit){
   const q = document.getElementById('qInput').value.trim();
   const commonEl = document.getElementById('commonOnly');
   const stores = activeStores();
-  commonEl.disabled = stores.length <= 1;
-  if(commonEl.parentElement) commonEl.parentElement.style.opacity = stores.length <= 1 ? '0.5' : '';
+  syncCommon(commonEl, stores.length);
   const common = commonEl.checked && stores.length > 1;
   const sort = document.getElementById('sortSelect').value;
   document.getElementById('clearBtn').classList.toggle('show', q.length>0);
@@ -876,7 +889,7 @@ function runSearch(keepLimit){
     allCount++;
     const ci = CATS.byGtin.get(it.gtin);
     if(ci !== undefined) catCounts[ci]++;
-    if(SELECTED_CAT !== null && ci !== SELECTED_CAT) continue;
+    if(SELECTED_CAT !== null && (SELECTED_CAT === -1 ? ci !== undefined : ci !== SELECTED_CAT)) continue;
     const min = Math.min(...selPrices);
     const max = Math.max(...selPrices);
     matched.push({it, min, spread: max - min, storeCount: selPrices.length});
@@ -1118,6 +1131,8 @@ function setView(v){
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 
+function cutMark(s){ s = String(s||''); const open = (s.match(/\(/g)||[]).length > (s.match(/\)/g)||[]).length; return open || /בע"$/.test(s) ? s+'…' : s; }
+
 async function init(){
   try{
     const res = await fetch('data/stores.json',{cache:'no-cache'});
@@ -1150,10 +1165,12 @@ document.getElementById('clearBtn').addEventListener('click', ()=>{
   document.getElementById('qInput').focus();
 });
 document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+  SELECTED_CAT = null;
   document.getElementById('qInput').value = ch.dataset.q;
   runSearch();
 }));
 const modal = document.getElementById('basketModal');
+if(document.addEventListener) document.addEventListener('keydown',e=>{ if(e.key==='Escape') modal.classList.remove('open'); });
 document.getElementById('basketBar').addEventListener('click',()=>{renderBasketSheet();modal.classList.add('open');});
 document.getElementById('closeBasketBtn').addEventListener('click',()=>modal.classList.remove('open'));
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});

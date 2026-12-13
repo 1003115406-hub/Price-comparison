@@ -95,8 +95,35 @@ def norm_info(info):
     return out
 
 
+TYPOS = {"חחלב": "חלב", "רינדר": "קינדר", "פוליורס": "פוליויקס"}
+
+
+def fix_name(s):
+    for bad, good in TYPOS.items():
+        s = str(s or "").replace(bad, good)
+    return s
+
+
+def fix_liters(infos):
+    """Some files label grams or ml as liters ("500 liter" of cheese). Takes the unit from another branch or the name;
+    without evidence the size is dropped rather than shown wrong."""
+    fams = {i["f"] for i in infos.values() if i.get("f") in ("g", "ml") and not (i.get("u") == "ליטר" and i.get("q", 0) >= 30)}
+    out = {}
+    for k, i in infos.items():
+        if i.get("u") == "ליטר" and i.get("q", 0) >= 30:
+            fam = "ml" if 'מ"ל' in i.get("n", "") else (next(iter(fams)) if len(fams) == 1 else None)
+            i = {x: v for x, v in i.items() if x not in ("u", "f", "z", "p", "m")}
+            if fam:
+                i.update(u="גרם" if fam == "g" else 'מ"ל', f=fam, z=i["q"])
+            else:
+                i.pop("q", None)
+        out[k] = i
+    return out
+
+
 def canon_ing(x):
-    k = _PCT.sub("", str(x)).strip()
+    k = _PCT.sub("", str(x)).strip().replace("דו-חמצני", "דו חמצני")
+    k = "ממתיק" if k == "ממתיקים" else k
     return ING_SYN.get(k.lower()) or k
 
 
