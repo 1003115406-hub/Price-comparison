@@ -28,47 +28,11 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r python/requirements.txt
 
-      - name: Test price-file importer
+      - name: Test price-file importer and matching
         run: python -m unittest discover -s tests -p 'test_*.py'
 
-      - name: Fetch City Market Ein Ganim 65 (branch 029)
-        id: fetch
-        continue-on-error: ${{ github.event_name != 'schedule' }}
-        run: python python/citymarket_fetch.py --store 029
-
-      - name: Fetch Shufersal Express Shapira, KKL 35 (branch 334)
-        id: fetch_shufersal
-        continue-on-error: ${{ github.event_name != 'schedule' }}
-        run: python python/shufersal_fetch.py --store 334
-
-      - name: Fetch Yesh BaShchuna Rothschild 79 (branch 15)
-        id: fetch_yesh
-        continue-on-error: ${{ github.event_name != 'schedule' }}
-        run: python python/shufersal_fetch.py --store 15
-
-      - name: Fetch Rami Levy Petah Tikva (branch 034)
-        continue-on-error: true
-        run: python python/ramilevy_fetch.py --store 034
-
-      - name: Fetch Rami Levy online (branch 039)
-        continue-on-error: true
-        run: python python/ramilevy_fetch.py --store 039
-
-      - name: Fetch Freshmarket / Machsanei Lahav Netanya (branch 022)
-        continue-on-error: true
-        run: python python/ramilevy_fetch.py --store 022 --user freshmarket --chain-dir freshmarket
-
-      - name: Fetch Shufersal Sheli Smilansky Netanya (branch 22)
-        continue-on-error: ${{ github.event_name != 'schedule' }}
-        run: python python/shufersal_fetch.py --store 22
-
-      - name: Fetch Yesh Hesed Be'erot Yitzhak (branch 300)
-        continue-on-error: ${{ github.event_name != 'schedule' }}
-        run: python python/shufersal_fetch.py --store 300
-
-      - name: Fetch Mahsanei HaShuk Binyamin Netanya (branch 263)
-        continue-on-error: true
-        run: python python/matrixcatalog_fetch.py --store 263
+      - name: Smart daily fetch (with retries and per-branch isolation)
+        run: python python/smart_fetch.py --retries 3
 
       - name: Build database from the configured target branches
         run: python python/build_db.py
@@ -101,7 +65,9 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq php-cli php-sqlite3
-          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "\n"; echo substr($out, 0, 1200) . "\n"; if (strlen($out) < 2) exit(1);'
+          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "
+"; echo substr($out, 0, 1200) . "
+"; if (strlen($out) < 2) exit(1);'
 
       - name: Export static data for GitHub Pages
         run: |
@@ -142,7 +108,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Pages data is already up to date"
           else
-            git commit -m "data: refresh selected Petah Tikva store prices"
+            git commit -m "data: refresh daily store prices"
             git pull --rebase
             git push
           fi
@@ -152,9 +118,3 @@ jobs:
           name: selected-stores-prices-db
           path: data/prices.db
           retention-days: 14
-
-      - name: Flag a failed City Market download
-        if: steps.fetch.outcome == 'failure' || steps.fetch_shufersal.outcome == 'failure' || steps.fetch_yesh.outcome == 'failure'
-        run: |
-          echo "Download failed (City Market or Shufersal): the site was built from the older committed file"
-          exit 1
