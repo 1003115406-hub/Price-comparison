@@ -99,7 +99,15 @@ def main():
 
     time.sleep(1)
     data = request(BASE + "/file/d/" + urllib.parse.quote(name))
-    xml_bytes = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+    xml_bytes = data
+    if xml_bytes[:4] == b"PK\x03\x04":  # some portal downloads (e.g. 039) are ZIP archives named .gz
+        import io
+        import zipfile
+        with zipfile.ZipFile(io.BytesIO(xml_bytes)) as z:
+            members = [n for n in z.namelist() if not n.endswith("/")]
+            xml_bytes = z.read(members[0])
+    if xml_bytes[:2] == b"\x1f\x8b":
+        xml_bytes = gzip.decompress(xml_bytes)
     root = ET.fromstring(xml_bytes)  # bytes: honors the encoding declared in the XML header
     inner = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
     items = root.find("Items")
