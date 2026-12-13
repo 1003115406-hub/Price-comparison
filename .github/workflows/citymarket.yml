@@ -28,6 +28,9 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r python/requirements.txt
 
+      - name: Test price-file importer
+        run: python -m unittest discover -s tests -p 'test_*.py'
+
       - name: Fetch City Market Ein Ganim 65 (branch 029)
         id: fetch
         continue-on-error: ${{ github.event_name != 'schedule' }}
@@ -104,6 +107,9 @@ jobs:
           assert Path("docs/data/ingredients.json").exists(), "ingredients.json missing"
           print(f"Pages export: {len(stores)} stores, {total} prices")
           PY
+
+      - name: Test browser search, comparison and branch-local products
+        run: node tests/page_harness.js docs/index.html docs /tmp/page-harness.json
 
       - name: Update promotions (public, non-club promos only)
         continue-on-error: true

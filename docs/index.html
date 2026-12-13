@@ -347,7 +347,8 @@ function prodN(n){ return n===1 ? 'מוצר 1' : `${n.toLocaleString('he-IL')} �
 const NAME_TYPOS = [['חומץ בסלמי ממודנה','חומץ בלסמי ממודנה'],['מרלבורו גולד 10יחידיות','מרלבורו גולד 10 יחידות'],['קרם יידים','קרם ידיים'],['טיק טק וורוד','טיק טק ורוד'],['סאן בנטטו','סאן בנדטו'],['סוכריות ריבות חלב','סוכריות ריבת חלב'],['מבשרת שיניים','מברשת שיניים'],['איחסון','אחסון'],['בייצים','ביצים'],['פרוטיאין','פרוטאין']];
 function fixName(s){ if(!s) return s; for(const [b,g] of NAME_TYPOS) if(s.includes(b)) s=s.split(b).join(g); return s; }
 function fmt(a){ return (a/100).toFixed(2) + ' ₪'; }
-function showGtin(g){ g = String(g).replace(/^0+/,''); return g.length<=8 ? g.padStart(8,'0') : (g.length<=13 ? g.padStart(13,'0') : g); }
+function isLocalProduct(g){ return String(g).startsWith('LOCAL:'); }
+function showGtin(g){ if(isLocalProduct(g)) return 'ללא ברקוד · מזהה מקומי לסניף'; g = String(g).replace(/^0+/,''); return g.length<=8 ? g.padStart(8,'0') : (g.length<=13 ? g.padStart(13,'0') : g); }
 // size arrives pre-normalized from the build: f = unit family (g/ml/u/m), z = size in base units
 function sizeOf(x){ return (x && x.f && x.z>0) ? {fam:x.f, v:x.z} : null; }
 // Warning text when the two prices are probably not for the same pack size; '' when fine
@@ -1020,7 +1021,7 @@ function runSearch(keepLimit){
   for(const it of ALL_ITEMS){
     if(words.length){
       if(words.length===1 && /^\d{3,}$/.test(words[0])){
-        if(!it.gtin.includes(words[0]) && !showGtin(it.gtin).includes(words[0])) continue;
+        if(isLocalProduct(it.gtin) || (!it.gtin.includes(words[0]) && !showGtin(it.gtin).includes(words[0]))) continue;
       } else if(!words.every(w=>it.nameLower.includes(w))){
         continue;
       }
@@ -1174,7 +1175,7 @@ function renderCmpList(){
   const [A,B]=cmpPair();
   document.querySelectorAll('#cmpSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===CMP.tab));
   let l = CMP.shared.filter(x=> CMP.tab==='a'?x.d<0 : CMP.tab==='b'?x.d>0 : x.d===0);
-  if(CMP.q){ const w=CMP.q.split(/\s+/).filter(Boolean); l=l.filter(x=>w.every(t=>x.it.nameLower.includes(t)||x.it.gtin.includes(t))); }
+  if(CMP.q){ const w=CMP.q.split(/\s+/).filter(Boolean); l=l.filter(x=>w.every(t=>x.it.nameLower.includes(t)||(!isLocalProduct(x.it.gtin)&&x.it.gtin.includes(t)))); }
   if(CMP.sort==='diff') l.sort((x,y)=>((x.sus?1:0)-(y.sus?1:0))||Math.abs(y.d)-Math.abs(x.d)||x.it.name.localeCompare(y.it.name,'he'));
   else if(CMP.sort==='pct') l.sort((x,y)=>((x.sus?1:0)-(y.sus?1:0))||cmpPct(y)-cmpPct(x)||x.it.name.localeCompare(y.it.name,'he'));
   else l.sort((x,y)=>x.it.name.localeCompare(y.it.name,'he'));

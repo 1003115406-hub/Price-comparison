@@ -15,10 +15,18 @@ const ctx={console,setTimeout,Promise,
 ctx.window=ctx; vm.createContext(ctx);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
-  vm.runInContext(script+`\n;globalThis.__x={get ALL(){return ALL_ITEMS},get STORES(){return STORES},get CMP(){return CMP},get ING(){return ING},runSearch,renderCompare,renderCmpList,drawIngList,ensureIng,toggleBasketItem,renderBasketSheet,syncBasketUI,setView,cmpPair};`,ctx);
+  vm.runInContext(script+`\n;globalThis.__x={get ALL(){return ALL_ITEMS},get STORES(){return STORES},get CMP(){return CMP},get ING(){return ING},runSearch,renderCompare,renderCmpList,drawIngList,ensureIng,toggleBasketItem,renderBasketSheet,syncBasketUI,setView,cmpPair,isLocalProduct,showGtin};`,ctx);
   const X=ctx.__x;
   for(let i=0;i<400;i++){ await sleep(50); const ok=vm.runInContext("(typeof LOADED==='undefined'? ALL_ITEMS.length>0 : (STORES.length>0 && LOADED.size===STORES.length))",ctx); if(ok) break; } await sleep(200);
   await X.ensureIng();
+  const local = X.ALL.find(x=>X.isLocalProduct(x.gtin));
+  if(!local) throw new Error('Branch-local products were not imported');
+  el('qInput').value = local.name; el('commonOnly').checked = false; X.runSearch();
+  const localHtml = el('resultsArea').innerHTML;
+  if(!localHtml.includes(`data-gtin="${local.gtin}"`) || !localHtml.includes('ללא ברקוד')) throw new Error('Local product is not searchable or lacks its no-barcode label');
+  el('commonOnly').checked = true; X.runSearch();
+  if(el('resultsArea').innerHTML.includes(`data-gtin="${local.gtin}"`)) throw new Error('A branch-local product leaked into common-only results');
+  el('qInput').value = ''; el('commonOnly').checked = false;
   const out={}; const put=(k,v)=>out[k]=crypto.createHash('md5').update(String(v)).digest('hex')+':'+String(v).length;
   out.badge=el('countBadge').textContent;
   const raw={};

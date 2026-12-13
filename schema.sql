@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS stores (
   UNIQUE (chain, store_id)
 );
 CREATE TABLE IF NOT EXISTS products (
-  gtin TEXT PRIMARY KEY,          -- GTIN-14 קנוני
+  gtin TEXT PRIMARY KEY,          -- GTIN-14 קנוני או LOCAL:<chain>:<store>:<internal-code> למוצר ללא ברקוד
   name TEXT NOT NULL,
   manufacturer TEXT
 );

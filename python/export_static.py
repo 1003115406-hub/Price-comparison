@@ -229,6 +229,8 @@ def write_split(stores, grouped):
                     info = {**info, "n": normalize.fix_name(info["n"])}
                 longer = [i.get("n", "") for i in e[4].values() if e[1] and i.get("n", "").startswith(e[1])]
                 name = normalize.fix_name(max(longer + [e[1]], key=len))
+                if not name:
+                    name = "ברקוד " + str(g).lstrip("0")
                 lst.append([catalog.key(g), name, normalize.clean_mfg(e[2]), e[3][pk], info])
         lst.sort(key=lambda r: (r[1], r[0]))
         fn = f"{sid}.json"

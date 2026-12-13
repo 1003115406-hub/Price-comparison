@@ -29,6 +29,26 @@ def read_xml(path):
         raw = gzip.decompress(raw)
     return ET.fromstring(raw.decode("utf-8-sig"))
 
+def product_key(code, name, chain, store_id):
+    """Return a canonical GTIN-14 or a stable ID scoped to one branch.
+
+    Some portals use short internal ItemCode values for weighed, bakery and
+    in-store products. A leading ~EAN in ItemName is a recoverable barcode;
+    otherwise keep the item searchable but never pretend its SKU is a GTIN.
+    """
+    code = str(code or "").strip()
+    name = str(name or "").strip()
+    if code.isdigit() and 8 <= len(code) <= 14:
+        return code.zfill(14)
+    embedded = re.fullmatch(r"~\s*(\d{8,14})", name)
+    if embedded:
+        return embedded.group(1).zfill(14)
+    if code and len(code) <= 64 and name and not re.fullmatch(r"~\s*\d{8,14}", name):
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", code)
+        return f"LOCAL:{chain}:{store_id}:{safe}"
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
@@ -50,13 +70,23 @@ def main():
     for it in root.find("Items"):
         g = lambda k: (it.findtext(k) or "").strip()
         code, price = g("ItemCode"), g("ItemPrice")
-        if not (code.isdigit() and 8 <= len(code) <= 14) or not price:
+        name = g("ItemName") or g("ItemNm")
+        if not price:
             skipped += 1; continue
-        gtin = code.zfill(14)
+        try:
+            price_value = Decimal(price)
+        except Exception:
+            skipped += 1; continue
+        gtin = product_key(code, name, a.chain, a.store_id)
+        if not gtin or (gtin.startswith("LOCAL:") and price_value <= 0):
+            skipped += 1; continue
         if gtin in prods:
             skipped += 1; continue
-        prods[gtin] = (gtin, (g("ItemName") or g("ItemNm"))[:255], (g("ManufactureName") or g("ManufacturerName"))[:255])
-        agorot = int((Decimal(price) * 100).to_integral_value())
+        # A name consisting only of ~EAN is a barcode placeholder, not a product name.
+        if re.fullmatch(r"~\s*\d{8,14}", name):
+            name = ""
+        prods[gtin] = (gtin, name[:255], (g("ManufactureName") or g("ManufacturerName"))[:255])
+        agorot = int((price_value * 100).to_integral_value())
         up = g("UnitOfMeasurePrice")
         prices.append((gtin, agorot, g("PriceUpdateTime") or g("PriceUpdateDate") or None,
                        (g("ItemName") or g("ItemNm"))[:255], g("Quantity"), g("UnitQty"),
