@@ -311,6 +311,10 @@ function showGtin(g){ g = String(g).replace(/^0+/,''); return g.length<=8 ? g.pa
 function sizeOf(x){ return (x && x.f && x.z>0) ? {fam:x.f, v:x.z} : null; }
 // Warning text when the two prices are probably not for the same pack size; '' when fine
 const MIXED = new Set(['08714789733289','07290014760912','07610008641506','07290016319187']);
+function unitNote(it, ids){
+  const f = new Set(ids.filter(id=>it.prices[id]!=null).map(id=>sizeOf(it.info[id])?.fam).filter(Boolean));
+  return f.size>1 ? 'יחידות מידה שונות בין הסניפים – ודאו שהכמות זהה' : '';
+}
 function suspect(it, ids){
   if(MIXED.has(it.gtin)) return 'שמות שונים בין הסניפים – ודאו שזה אותו מוצר';
   const ps = ids.map(id=>it.prices[id]).filter(p=>p!=null);
@@ -576,16 +580,17 @@ function renderBasketSheet(){
   if(cb) cb.style.display = items.length ? '' : 'none';
   if(!items.length){ tEl.innerHTML='<div class="empty-box">הסל ריק.</div>'; lEl.innerHTML=''; return; }
   if(!ready()){ tEl.innerHTML='<div class="empty-box">טוען מחירי סניפים...</div>'; lEl.innerHTML=''; return; }
-  const totals = computeStoreTotals(b).sort((a,b)=>a.common-b.common);
-  const bestId = cheapest(totals)?.id;
+  const totals = computeStoreTotals(b).sort((a,b)=>a.common-b.common || a.missing-b.missing || a.total-b.total);
+  const low = totals[0].common, tied = totals[0].shared>0 ? totals.filter(t=>t.common===low) : [];
+  const bestIds = new Set(tied.length && tied.length<totals.length ? tied.map(t=>t.id) : [cheapest(totals)?.id]);
   const sh = totals[0].shared;
   const meta = totals.length<2 ? ''
     : sh>0 ? `ההשוואה בין הסניפים נעשית על ${sh===1?'מוצר 1 שנמצא בכולם':`${sh} מוצרים שנמצאים בכולם`}. הסכום הגדול הוא כל מה שזמין בסניף.`
     : totals.filter(t=>!t.missing).length>1 ? 'ההשוואה היא בין הסניפים שבהם כל הסל זמין.' : 'אין בסל מוצרים שנמצאים בכל הסניפים שנבחרו, ולכן אין השוואת מחיר. מוצג סכום המוצרים הזמינים בכל סניף.';
   tEl.innerHTML = (meta?`<p class="results-meta">${meta}</p>`:'') + totals.map(t=>`
-    <div class="basket-store-row ${t.id===bestId?'best':''}">
+    <div class="basket-store-row ${bestIds.has(t.id)?'best':''}">
       <div>
-        <strong>${esc(t.label)}</strong>${t.id===bestId?` <span class="win-badge">${sh>0?'זול יותר על המשותפים':'הזול מבין הסניפים עם כל הסל'}</span>`:''}
+        <strong>${esc(t.label)}</strong>${bestIds.has(t.id)?` <span class="win-badge">${sh>0?'זול יותר על המשותפים':'הזול מבין הסניפים עם כל הסל'}</span>`:''}
         <div style="font-size:.76rem;color:#64748b">${t.count===1?`${t.avail} מתוך 1 זמין`:`${t.avail} מתוך ${t.count} מוצרים זמינים`}</div>
         ${t.missing>0?`<div style="font-size:.76rem;color:#b91c1c">${t.missing===1?'חסר מוצר 1 בסניף':`חסרים ${t.missing} מוצרים בסניף`}</div>`:''}
         ${(totals.length>1 && sh>0 && sh<t.avail)?`<div style="font-size:.76rem;color:#64748b">${sh===1?'על המוצר המשותף':`על ${sh} המשותפים`}: ${fmt(t.common)}</div>`:''}
@@ -598,7 +603,7 @@ function renderBasketSheet(){
     const src = ITEMS.get(it.gtin), open = src && ALT.open===it.gtin;
     return `
     <div class="basket-item">
-      <div><div style="font-size:.9rem;font-weight:600">${esc(it.name)}</div>
+      <div><div style="font-size:.9rem;font-weight:600">${esc((ITEMS.get(it.gtin)||{}).name || it.name || showGtin(it.gtin))}</div>
       <div style="font-size:.74rem;color:#64748b">${activeStores().map(s=>{ const p=(nowP.get(it.gtin)||{})[String(s.id)]; return esc(s.label)+': '+(p!=null?fmt(p):'לא נמצא'); }).join(' · ')}</div>
       ${src?`<button type="button" class="alt-link" onclick="toggleAlt('${esc(it.gtin)}')">${open?'סגור חלופות ▴':'חלופות דומות ▾'}</button>`:''}</div>
       <div class="qty-ctrl">
@@ -654,6 +659,11 @@ function simEnsure(){
 }
 // pack size read from the product name when the price file has none ("1.5 ל", "500 גרם", "6*1.5 ליטר", "12 יח'")
 function sizeFromName(name){
+  const r = sizeRaw(name); if(!r || (r.fam!=='ml' && r.fam!=='g') || r.v>2000 || /\d\s*[*x×]\s*\d/.test(name)) return r;
+  const k = /רב(י)?עיי?[הת]/.test(name) ? 4 : (/שישיי?[הת]/.test(name) ? 6 : 1);
+  return {fam:r.fam, v:r.v*k};
+}
+function sizeRaw(name){
   const s = String(name||'').toLowerCase().replace(/["'`´׳״’‘]/g,'').replace(/,/g,'.');
   let m = s.match(/(?:(\d+(?:\.\d+)?)\s*[*x×]\s*)?(\d+(?:\.\d+)?)\s*(קילוגרם|קילו|קג|מיליליטר|מל|ליטר|גרם|גר|ג|ל)(?![א-ת])/);
   if(m){   // "6*1.5 ליטר" and "330*6 מ"ל": the product of the two numbers, in the unit that follows
@@ -935,11 +945,12 @@ function runSearch(keepLimit){
   area.innerHTML = `<p class="results-meta">${foundTxt}</p>${winTxt}` + shown.map(({it, min, storeCount})=>{
     const hasCompare = storeCount > 1;
     const atMin = stores.filter(s=>it.prices[String(s.id)]===min).length;
-    const warnTxt = hasCompare ? suspect(it, stores.map(s=>String(s.id))) : '';
+    const sids = stores.map(s=>String(s.id));
+    const warnTxt = hasCompare ? (suspect(it, sids) || unitNote(it, sids)) : '';
     const rows = stores.map(s=>{
       const p = it.prices[String(s.id)] ?? null;
-      const isWin = p!==null && p===min && hasCompare && atMin===1;
-      const isTie = p!==null && p===min && hasCompare && atMin>1;
+      const isWin = p!==null && p===min && hasCompare && atMin<storeCount;
+      const isTie = p!==null && p===min && hasCompare && atMin===storeCount;
       const diff = (p!==null && hasCompare && p>min) ? (p-min) : 0;
       return `
         <div class="price-row ${p===null?'na':(isWin?'win':'')}">
@@ -1017,6 +1028,7 @@ function renderCompare(){
     };
     const ea=document.getElementById('cmpA'), eb=document.getElementById('cmpB');
     if(ea) ea.addEventListener('change',pick('a')); if(eb) eb.addEventListener('change',pick('b'));
+    document.getElementById('cmpQ').value=CMP.q; document.getElementById('cmpSort').value=CMP.sort;
     CMP.built=true;
   }
   renderCmpList();
@@ -1027,7 +1039,7 @@ function renderCmpList(){
   document.querySelectorAll('#cmpSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===CMP.tab));
   let l = CMP.shared.filter(x=> CMP.tab==='a'?x.d<0 : CMP.tab==='b'?x.d>0 : x.d===0);
   if(CMP.q){ const w=CMP.q.split(/\s+/).filter(Boolean); l=l.filter(x=>w.every(t=>x.it.nameLower.includes(t)||x.it.gtin.includes(t))); }
-  if(CMP.sort==='diff') l.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)||x.it.name.localeCompare(y.it.name,'he'));
+  if(CMP.sort==='diff') l.sort((x,y)=>((x.sus?1:0)-(y.sus?1:0))||Math.abs(y.d)-Math.abs(x.d)||x.it.name.localeCompare(y.it.name,'he'));
   else if(CMP.sort==='pct') l.sort((x,y)=>((x.sus?1:0)-(y.sus?1:0))||cmpPct(y)-cmpPct(x)||x.it.name.localeCompare(y.it.name,'he'));
   else l.sort((x,y)=>x.it.name.localeCompare(y.it.name,'he'));
   const shown=l.slice(0,CMP.limit);
@@ -1035,7 +1047,7 @@ function renderCmpList(){
   if(!shown.length){ box.innerHTML='<div class="empty-box">אין מוצרים ברשימה.</div>'; return; }
   box.innerHTML = `<p class="results-meta">${prodN(l.length)}${l.length>shown.length?` (מציג ${shown.length})`:''}</p>` + shown.map(x=>{
     const row=(s,p,win)=>`<div class="price-row ${win?'win':''}"><span class="store-label">${esc(s.label)}${win?'<span class="win-badge">הכי זול</span>':''}${sizeLine(x.it,String(s.id))}</span><span class="price-val"><span class="price-main">${fmt(p)}</span>${(!win&&x.d!==0)?`<span class="price-diff">+${fmt(Math.abs(x.d))} (+${Math.round(Math.abs(x.d)/Math.min(x.pa,x.pb)*100)}%)</span>`:''}</span></div>`;
-    return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div><div class="card-title">${esc(x.it.name)}</div><div class="card-meta">${x.it.mfg?esc(x.it.mfg)+' · ':''}${esc(showGtin(x.it.gtin))}</div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,x.d<0)}${row(B,x.pb,x.d>0)}</div>${x.sus?`<div class="warn">⚠ ${x.sus}</div>`:''}</article>`;
+    return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div><div class="card-title">${esc(x.it.name)}</div><div class="card-meta">${x.it.mfg?esc(x.it.mfg)+' · ':''}${esc(showGtin(x.it.gtin))}</div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,x.d<0)}${row(B,x.pb,x.d>0)}</div>${(x.sus||unitNote(x.it,[String(A.id),String(B.id)]))?`<div class="warn">⚠ ${x.sus||unitNote(x.it,[String(A.id),String(B.id)])}</div>`:''}</article>`;
   }).join('') + (l.length>shown.length?`<button type="button" class="more-btn" onclick="cmpMore()">הצג עוד (${Math.min(50, l.length-shown.length)} מתוך ${(l.length-shown.length).toLocaleString('he-IL')} הנותרים)</button>`:'');
   syncBasketUI();
 }
@@ -1122,7 +1134,7 @@ function drawIngList(){
 
 function setView(v){
   const cmp = v==='compare', ing = v==='ing';
-  for(const id of ['searchRow','quickChips','storePicker','searchControls','catBar','resultsArea']) document.getElementById(id).style.display = (cmp||ing)?'none':'';
+  for(const id of ['searchRow','quickChips','storePicker','searchControls','catBar','resultsArea']) document.getElementById(id).style.display = (ing || (cmp && id!=='storePicker'))?'none':'';
   document.getElementById('compareView').style.display = cmp?'':'none';
   document.getElementById('ingView').style.display = ing?'':'none';
   document.querySelectorAll('.tab').forEach(t=>{ const on=t.dataset.view===v; t.classList.toggle('active',on); t.setAttribute('aria-selected',on?'true':'false'); });
