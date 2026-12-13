@@ -1,0 +1,852 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Root>
+  <ChainID>7290058160839</ChainID>
+  <ChainName>נתיב החסד- סופר חסד בע"מ</ChainName>
+  <LastUpdateDate>2026-12-13</LastUpdateDate>
+  <LastUpdateTime>05:16:49.702</LastUpdateTime>
+  <SubChains>
+    <SubChain>
+      <SubChainID>002</SubChainID>
+      <SubChainName>בר-כל</SubChainName>
+      <Stores>
+        <Store>
+          <StoreID>001</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>רחובות  פרץ ברכל #</StoreName>
+          <Address>פרץ 107</Address>
+          <City>8400</City>
+          <ZIPCode>7620420</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>016</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אלעד - הריף ברכל טוב</StoreName>
+          <Address>הרי"ף 1</Address>
+          <City>1309</City>
+          <ZIPCode>4082801</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>036</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>מודיעין עלית ק.ספר רשבי ברכל #</StoreName>
+          <Address>רשב"י 35</Address>
+          <City>3797</City>
+          <ZIPCode>7183335</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>040</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נ. המשפט קריית ספר ברכל</StoreName>
+          <Address>נתיבות המשפט 40</Address>
+          <City>0</City>
+          <ZIPCode>7182820</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>044</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>ירושלים פנים מאירות ברכל #</StoreName>
+          <Address>פנים מאירות 8</Address>
+          <City>3000</City>
+          <ZIPCode>9442353</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>059</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>רוזובסקי 5/אשדוד ברכל</StoreName>
+          <Address>רוזובסקי 5</Address>
+          <City>70</City>
+          <ZIPCode>7738824</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>210</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אופקים/הרצל 42, ברכל</StoreName>
+          <Address>הרצל</Address>
+          <City>31</City>
+          <ZIPCode>8753007</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>212</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אשדוד ינאי 7, ברכל טוב</StoreName>
+          <Address>ינאי 7</Address>
+          <City>70</City>
+          <ZIPCode>7765467</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>213</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>רחובות מדר 27, ברכל</StoreName>
+          <Address>מדר 27</Address>
+          <City>70</City>
+          <ZIPCode>7655270</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>215</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>בן יאיר 35/אלעד, ברכל</StoreName>
+          <Address>פנחס בו יאיר 35</Address>
+          <City>1309</City>
+          <ZIPCode>4081932</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>218</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>גילה, בן אליעזר 47/ירושלים, ברכל</StoreName>
+          <Address>אריה בן אליעזר 47</Address>
+          <City>3000</City>
+          <ZIPCode>9382627</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>219</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>שמעון הצדיק 7/אלעד, ברכל</StoreName>
+          <Address>שמעון הצדיק 7</Address>
+          <City>1309</City>
+          <ZIPCode>4083906</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>221</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>שלמה המלך 4-6/ב"ב, ברכל</StoreName>
+          <Address>שלמה המלך 8</Address>
+          <City>6100</City>
+          <ZIPCode>5155201</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>224</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אבני נזר 18/קרית ספר , ברכל</StoreName>
+          <Address>אבני נזר 18</Address>
+          <City>0</City>
+          <ZIPCode>7181018</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>225</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>חפץ חיים 10/קרית ספר, ברכל</StoreName>
+          <Address>חפץ חיים 10</Address>
+          <City>0</City>
+          <ZIPCode>7182010</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>226</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אבוחצירא 20/ב"ב פרדס כץ, ברכל</StoreName>
+          <Address>אבוחצירא 20</Address>
+          <City>6100</City>
+          <ZIPCode>5128511</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>228</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נחלת יעקב 10/רכסים, ברכל</StoreName>
+          <Address>נחלת יעקב 10</Address>
+          <City>922</City>
+          <ZIPCode>2040000</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>229</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נ. המשפט 5/קרית ספר, ברכל</StoreName>
+          <Address>נתיבות המשפט 5</Address>
+          <City>0</City>
+          <ZIPCode>7182903</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>230</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>עמידר/רמת גן,לנדרס 1,  ברכל</StoreName>
+          <Address>לנדרס 1</Address>
+          <City>8600</City>
+          <ZIPCode>5226001</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>231</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>מסילת יוסף 21/קרית ספר (הקטן), ברכל</StoreName>
+          <Address>מסילת יוסף 21</Address>
+          <City>0</City>
+          <ZIPCode>0000168</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>232</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נתבות המשפט 64/קרית ספר, ברכל</StoreName>
+          <Address>נתבות המשפט 40</Address>
+          <City>0</City>
+          <ZIPCode>7182101</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>233</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>מ. יוסף הגדול  34/קרית ספר, ברכל</StoreName>
+          <Address>מסילת יוסף 34</Address>
+          <City>0</City>
+          <ZIPCode>7181728</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>235</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>ש. הצדיק 41/אלעד,ברכל</StoreName>
+          <Address>שמעון הצדיק 41</Address>
+          <City>1309</City>
+          <ZIPCode>4083942</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>237</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אושיות רחובות/ליטני 37,ברכל</StoreName>
+          <Address>מבצע לטיני 37</Address>
+          <City>8400</City>
+          <ZIPCode>7657107</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>238</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>מתתיהו 10/ב"ב, ברכל</StoreName>
+          <Address>מתתיהו 10</Address>
+          <City>6100</City>
+          <ZIPCode>5160512</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>240</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>סורוצקין/מנחם משיב1, ברכל</StoreName>
+          <Address>מנחם משיב 39</Address>
+          <City>3000</City>
+          <ZIPCode>9446518</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>241</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>י. הנשיא 23/ברכפלד ק.ספר  ברכל</StoreName>
+          <Address>יהודה הנשיא 23</Address>
+          <City>0</City>
+          <ZIPCode>7183712</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>242</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נווה יעקב /שאולי הכהן, ברכל</StoreName>
+          <Address>משה שאולי הכהן 10</Address>
+          <City>3000</City>
+          <ZIPCode>9749101</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>243</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אור הגנוז, ברכל</StoreName>
+          <Address>מושב אור הגנוז</Address>
+          <City>1294</City>
+          <ZIPCode>1390900</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>244</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>צהל 13, מאור החיים/צפת, ברכל</StoreName>
+          <Address>צהל 13</Address>
+          <City>8000</City>
+          <ZIPCode>1344038</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>245</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נתבות /ז'בוטינסקי 10, ברכל</StoreName>
+          <Address>זבוטינסקי 10</Address>
+          <City>246</City>
+          <ZIPCode>3258231</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>247</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>רמת אהרון /מאיר הכהן 2, ב"ב, ברכל</StoreName>
+          <Address>מאיר הכהן 2</Address>
+          <City>6100</City>
+          <ZIPCode>5154450</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>248</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אבטליון 23/אלעד, ברכל</StoreName>
+          <Address>אבטליון 23</Address>
+          <City>1309</City>
+          <ZIPCode>4080621</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>251</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>בית שאן /הנגב 2, ברכל</StoreName>
+          <Address>הנגב 2</Address>
+          <City>9200</City>
+          <ZIPCode>1178001</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>253</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>יהודה הנשיא 34/ברכפלד ק.ספר  ברכל</StoreName>
+          <Address>יהודה הנשיא 34</Address>
+          <City>0</City>
+          <ZIPCode>7183105</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>258</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>השומר 56/ב"ב, ברכל</StoreName>
+          <Address>השומר 53</Address>
+          <City>6100</City>
+          <ZIPCode>5154421</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>260</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>סוקולוב 6/ב"ב, ברכלית #</StoreName>
+          <Address>סוקולוב 6</Address>
+          <City>6100</City>
+          <ZIPCode>5135002</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>261</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>רימונים 1/רכסים, ברכל</StoreName>
+          <Address>רימונים 1</Address>
+          <City>922</City>
+          <ZIPCode>2019600</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>266</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>צפת /מרכז, מרדכי חדד ברכל</StoreName>
+          <Address>מרדכי חדד 1</Address>
+          <City>8000</City>
+          <ZIPCode>1340601</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>267</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>חתם סופר 19 ב"ב, ברכלית#</StoreName>
+          <Address>חתם סופר 19</Address>
+          <City>6100</City>
+          <ZIPCode>5131125</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>271</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נתבות ברכל שדרות ירושלים  #</StoreName>
+          <Address>שדרות ירושלים 170</Address>
+          <City>246</City>
+          <ZIPCode>8774863</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>273</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נתבות - מזוז ברכל</StoreName>
+          <Address>מזוז 1</Address>
+          <City>246</City>
+          <ZIPCode>8781201</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>274</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>עמק האלה 43/אשקלון ברכל</StoreName>
+          <Address>עמק האלה 43</Address>
+          <City>7100</City>
+          <ZIPCode>7888935</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>275</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>רמב"ם 16 מודיעין עילית  ברכל ק.ספר#</StoreName>
+          <Address>רמבם 16</Address>
+          <City>3797</City>
+          <ZIPCode>7180224</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>276</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>רמת שלמה ירושלים  ברכל</StoreName>
+          <Address>חזון איש 49</Address>
+          <City>3000</City>
+          <ZIPCode>0000000</ZIPCode>
+        </Store>
+      </Stores>
+    </SubChain>
+    <SubChain>
+      <SubChainID>006</SubChainID>
+      <SubChainName>נתיב</SubChainName>
+      <Stores>
+        <Store>
+          <StoreID>004</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>עימנואל נתיב החסד</StoreName>
+          <Address>חתם סופר 1</Address>
+          <City>0</City>
+          <ZIPCode>4484500</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>006</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>קוטלר נתיב החסד</StoreName>
+          <Address>קוטלר 18</Address>
+          <City>6100</City>
+          <ZIPCode>5135015</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>009</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נויפלד נתיב החסד</StoreName>
+          <Address>נויפלד 15</Address>
+          <City>6100</City>
+          <ZIPCode>5124223</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>015</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>ירמיהו נתיב החסד</StoreName>
+          <Address>ירמיהו 15</Address>
+          <City>6100</City>
+          <ZIPCode>5124223</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>017</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>קרית מלאכי, נתיב החסד #</StoreName>
+          <Address>בן גוריון 88</Address>
+          <City>1034</City>
+          <ZIPCode>8303671</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>019</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>גניחובסקי נתיב החסד</StoreName>
+          <Address>גניחובסקי 23</Address>
+          <City>6100</City>
+          <ZIPCode>5124973</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>020</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>בת ים נתיב החסד</StoreName>
+          <Address>ניסנבאום 25</Address>
+          <City>6200</City>
+          <ZIPCode>5124973</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>024</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>חיפה מיכאל 9 נתיב החסד</StoreName>
+          <Address>מיכאל 9</Address>
+          <City>4000</City>
+          <ZIPCode>3365411</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>025</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אשדוד הלל נתיב החסד</StoreName>
+          <Address>הלל 8</Address>
+          <City>70</City>
+          <ZIPCode>7721204</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>026</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אשדוד - הורקנוס 22 נתיב החסד</StoreName>
+          <Address>הרקונס 22</Address>
+          <City>70</City>
+          <ZIPCode>7765222</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>027</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אשדוד הורקנוס 8 נתיב החסד</StoreName>
+          <Address>הורקנוס 8</Address>
+          <City>70</City>
+          <ZIPCode>7765208</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>028</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>יגאל אלון נתיב החסד</StoreName>
+          <Address>יגאל אלון 12</Address>
+          <City>6100</City>
+          <ZIPCode>5123112</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>029</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>רשבם נתיב החסד</StoreName>
+          <Address>רשב"ם 15</Address>
+          <City>6100</City>
+          <ZIPCode>5160132</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>030</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>מלצר נתיב החסד</StoreName>
+          <Address>מלצר 24</Address>
+          <City>6100</City>
+          <ZIPCode>5152921</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>031</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>הרב קוק נתיב החסד</StoreName>
+          <Address>קוק 11</Address>
+          <City>6100</City>
+          <ZIPCode>5140505</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>032</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>פרדו נתיב החסד</StoreName>
+          <Address>פרדו 2</Address>
+          <City>6100</City>
+          <ZIPCode>5154602</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>033</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אשדוד - רשבי נתיב החסד#</StoreName>
+          <Address>רשבי 15</Address>
+          <City>70</City>
+          <ZIPCode>7765035</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>034</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>חבקוק נתיב החסד</StoreName>
+          <Address>חבקוק 25</Address>
+          <City>6100</City>
+          <ZIPCode>5136622</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>037</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>תורת חיים נתיב החסד</StoreName>
+          <Address>תורת חיים 1</Address>
+          <City>6100</City>
+          <ZIPCode>5161327</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>038</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>קלישר נתיב החסד</StoreName>
+          <Address>קלישר 17</Address>
+          <City>6100</City>
+          <ZIPCode>5139001</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>039</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נתניה - השוק נתיב החסד</StoreName>
+          <Address>שוהם 29</Address>
+          <City>7400</City>
+          <ZIPCode>5229531</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>042</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>לילנבוים נתניה נתיב החסד</StoreName>
+          <Address>לילנבלום 13</Address>
+          <City>7400</City>
+          <ZIPCode>4241218</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>043</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נתניה הארי נתיב החסד</StoreName>
+          <Address>האר"י 18</Address>
+          <City>7400</City>
+          <ZIPCode>4252617</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>046</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>בית שמש נתיב החסד</StoreName>
+          <Address>מרים הנביאה 16</Address>
+          <City>2610</City>
+          <ZIPCode>9442353</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>050</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>אחיסמך  נתיב החסד</StoreName>
+          <Address>שבטי ישראל 18</Address>
+          <City>7000</City>
+          <ZIPCode>7310500</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>052</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>עפולה  נתיב החסד</StoreName>
+          <Address>אבן גבירול 49</Address>
+          <City>7700</City>
+          <ZIPCode>1862573</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>053</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>הר יונה נתיב החסד</StoreName>
+          <Address>האדמור מבעלזא 5 5</Address>
+          <City>0</City>
+          <ZIPCode>1709416</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>054</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>עפולה פנקס 1 נתיב  החסד #</StoreName>
+          <Address>פנקס 1</Address>
+          <City>7700</City>
+          <ZIPCode>0185530</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>055</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>זכרון יעקב נתיב החסד</StoreName>
+          <Address>הלל יפה 14</Address>
+          <City>9300</City>
+          <ZIPCode>3092143</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>056</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>נתניה שמואל הנציב  נתיב</StoreName>
+          <Address>שמואל הנציב 28</Address>
+          <City>7400</City>
+          <ZIPCode>4228134</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>058</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>ארלוזורוב 50 צפת נתיב החסד</StoreName>
+          <Address>ארלוזורוב 50</Address>
+          <City>8000</City>
+          <ZIPCode>1322468</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>060</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>מרים הנביאה 1/נתיב החסד</StoreName>
+          <Address>מרים הנביאה 1</Address>
+          <City>2610</City>
+          <ZIPCode>9931446</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>216</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>טרומפלדור 54/חיפה, נתיב החסד</StoreName>
+          <Address>טרומפלדור 54</Address>
+          <City>4000</City>
+          <ZIPCode>3258231</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>246</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>בית שמש נחל שורק 11 נתיב החסד</StoreName>
+          <Address>נחל שורק 11</Address>
+          <City>2610</City>
+          <ZIPCode>9909114</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>250</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>מיכאל 16/חיפה, נתיב החסד</StoreName>
+          <Address>מיכאל 16</Address>
+          <City>4000</City>
+          <ZIPCode>3365502</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>262</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>חדרה הגיבורים 52/, נתיב החסד</StoreName>
+          <Address>הגיבורים 62</Address>
+          <City>6500</City>
+          <ZIPCode>3822412</ZIPCode>
+        </Store>
+      </Stores>
+    </SubChain>
+    <SubChain>
+      <SubChainID>009</SubChainID>
+      <SubChainName>שירה מרקט</SubChainName>
+      <Stores>
+        <Store>
+          <StoreID>041</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>רבבה שירה מרקט</StoreName>
+          <Address>רבבה</Address>
+          <City>0</City>
+          <ZIPCode>0000000</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>234</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>חשמונאים /הרמא 17, שירה מרקט</StoreName>
+          <Address>הרמ"א 17</Address>
+          <City>0</City>
+          <ZIPCode>7312700</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>300</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>שירה מרקט גבעת שמואל</StoreName>
+          <Address>הסיבים 49</Address>
+          <City>7900</City>
+          <ZIPCode>5400206</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>301</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>שירה מרקט פתח תקווה</StoreName>
+          <Address>ישעיהו המשורר 11</Address>
+          <City>7900</City>
+          <ZIPCode>4931937</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>303</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>משכנות האומה שירה מרקט</StoreName>
+          <Address>אבא אבן 14</Address>
+          <City>3000</City>
+          <ZIPCode>9025804</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>304</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>קרית מלאכי  כרמי הנדיב שירה</StoreName>
+          <Address>שדרות רוטשילד 13</Address>
+          <City>0</City>
+          <ZIPCode>8310702</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>305</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>ג'ון קנדי שירה מרקט</StoreName>
+          <Address>ג'ון קנדי 36</Address>
+          <City>2640</City>
+          <ZIPCode>4852054</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>306</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>ראש העין קורי שירה מרקט</StoreName>
+          <Address>גרטי וקרל קורי 13</Address>
+          <City>2640</City>
+          <ZIPCode>4841095</ZIPCode>
+        </Store>
+        <Store>
+          <StoreID>307</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>1</StoreType>
+          <StoreName>כפר אורנים שירה מרקט</StoreName>
+          <Address>היער 1</Address>
+          <City>882</City>
+          <ZIPCode>7313400</ZIPCode>
+        </Store>
+      </Stores>
+    </SubChain>
+    <SubChain>
+      <SubChainID>010</SubChainID>
+      <SubChainName>אקספרס מהדרין</SubChainName>
+      <Stores>
+        <Store>
+          <StoreID>152</StoreID>
+          <BikoretNo>0</BikoretNo>
+          <StoreType>2</StoreType>
+          <StoreName>אקספרס מהדרין  ש. המלך און ליין D #</StoreName>
+          <Address>שלמה המלך 8</Address>
+          <City>6100</City>
+          <ZIPCode>5155201</ZIPCode>
+        </Store>
+      </Stores>
+    </SubChain>
+  </SubChains>
+</Root>
