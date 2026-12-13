@@ -22,7 +22,7 @@ let failed = 0;
 const check = (ok, msg) => { if(!ok){ failed++; console.log('FAIL:', msg); } else if(PRINT) console.log('ok  :', msg); };
 
 (async () => {
-  vm.runInContext(script + `\n;globalThis.__x={ITEMS,STORES,get SEL(){return SELECTED_STORES},similarTo,sizeFromName,simWords,unitPrice,bestPrice,toggleBasketItem,toggleAlt,setAltMode,altMore,renderBasketSheet,swapBasketItem,addAltToBasket,changeQty,loadBasket,ALT,els:null};`, ctx);
+  vm.runInContext(script + `\n;globalThis.__x={simGuard,ITEMS,STORES,get SEL(){return SELECTED_STORES},similarTo,sizeFromName,simWords,unitPrice,bestPrice,toggleBasketItem,toggleAlt,setAltMode,altMore,renderBasketSheet,swapBasketItem,addAltToBasket,changeQty,loadBasket,ALT,els:null};`, ctx);
   const X = ctx.__x;
   for(let i=0;i<400;i++){ await sleep(50); if(vm.runInContext("STORES.length>0 && LOADED.size===STORES.length", ctx)) break; }
   await sleep(200);
@@ -47,7 +47,8 @@ const check = (ok, msg) => { if(!ok){ failed++; console.log('FAIL:', msg); } els
 
   // ---- alternatives for sample products ----
   const find = re => [...X.ITEMS.values()].filter(i => re.test(i.name) && X.bestPrice(i, sids));
-  const samples = [/^קוקה קולה 1\.5/, /^חלב תנובה 3%/, /חומוס צבר/, /^שמן זית/, /^פסטה/, /^טונה/, /^קוטג/];
+  const COLA = /^קוקה[- ]קולה(?!.*(?:זירו|דל קלוריות|דייט|דיאט)).*1\.5/;   // regular cola, 1.5 L
+  const samples = [COLA, /^חלב תנובה 3%/, /חומוס צבר/, /^שמן זית/, /^פסטה/, /^טונה/, /^קוטג/];
   for(const re of samples){
     const base = find(re)[0];
     if(!base){ if(PRINT) console.log('(no item for', re, ')'); continue; }
@@ -63,9 +64,39 @@ const check = (ok, msg) => { if(!ok){ failed++; console.log('FAIL:', msg); } els
     check(res.every((r, i) => i===0 || res[i-1].score >= r.score - 1e-9), `sorted by score (${base.name})`);
     check(ms < 400, `fast enough: ${ms}ms (${base.name})`);
   }
+
+  // ---- hard separators: sugar-free, diapers, infant formula ----
+  const alts = re => { const b = find(re)[0]; if(!b){ check(false, 'no sample item for ' + re); return null; } return {b, res: X.similarTo(b, sids)}; };
+  {
+    const r = alts(COLA);
+    if(r) check(r.res.length > 0 && r.res.every(a => !X.simGuard(a.it).sugarFree), 'regular cola gets no zero/diet alternatives');
+    const z = alts(/^קוקה קולה זירו משקה קולה מוגז דל קלוריות 6/);
+    if(z) check(z.res.length > 0 && z.res.every(a => X.simGuard(a.it).sugarFree), 'zero cola gets only sugar-free alternatives: ' + z.res.slice(0,3).map(a=>a.it.name).join(' | '));
+  }
+  {
+    const r = alts(/^חיתולים פרידום דריי 8-12 קילו שלב 4 /);
+    const stage = n => (n.match(/שלב\s*(\d\+?)/) || n.match(/מידה\s*(\d\+?)/) || [])[1];
+    if(r) check(r.res.every(a => /חיתול/.test(a.it.name) && stage(a.it.name) === '4'), 'diaper stage 4 gets only stage 4 diapers: ' + r.res.map(a=>a.it.name).join(' | '));
+    const sw = alts(/חיתולי שחייה/);
+    if(sw) check(sw.res.every(a => /שחייה/.test(a.it.name)), 'swim diapers only get swim diapers');
+  }
+  {
+    const r = alts(/^מטרנה צמחית מגיל לידה/);
+    if(r){
+      check(r.res.length > 0, 'plant formula from birth still has alternatives');
+      check(r.res.every(a => /צמחי/.test(a.it.name) && !/שנה ואילך/.test(a.it.name)), 'plant formula from birth: only plant, same stage: ' + r.res.map(a=>a.it.name).join(' | '));
+    }
+    const d = alts(/^תרכובת מזון לתינוק מטרנה חלבי שלב 1/);
+    if(d) check(d.res.length > 0 && d.res.every(a => !/צמחי|שלב\s*[23]|פליטונה/.test(a.it.name)), 'dairy formula stage 1: no plant, no other stage: ' + d.res.map(a=>a.it.name).join(' | '));
+    const f = alts(/פליטונה שישיה/);
+    if(f) check(f.res.every(a => !X.simGuard(a.it).baby), 'a non-formula item is never offered formula');
+    check(!X.simGuard([...X.ITEMS.values()].find(i => /^מטרנה דייסת וניל/.test(i.name))).baby, 'baby cereal is not classified as formula');
+  }
   // ---- basket flow: open alternatives, switch mode, swap ----
   {
-    const cola = find(/^קוקה קולה 1\.5/)[0];
+    const cola = find(COLA)[0];
+    check(!!cola, 'cola sample exists in the data (basket flow needs it)');
+    if(!cola){ console.log(failed + ' FAILED'); process.exit(1); }
     X.toggleBasketItem(cola.gtin);
     X.changeQty(cola.gtin, 1);                       // qty 2
     X.renderBasketSheet();

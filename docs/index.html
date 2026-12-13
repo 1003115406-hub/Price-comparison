@@ -735,6 +735,58 @@ function simSizeScore(a, b){
   const r = Math.max(a.v,b.v) / Math.min(a.v,b.v);
   return r<=1.02 ? 1 : r<=1.5 ? 0.75 : r<=2.5 ? 0.5 : r<=5 ? 0.2 : 0.05;
 }
+// ---- hard separators: things that look alike by name but are not interchangeable ----
+// Baby formula and diapers must match on stage and type (a wrong stage can be unsafe for a baby); sugar-free and regular
+// versions of the same product are kept apart (cola vs. zero cola).
+const SIM_DIAPER = /חיתול|טיטול/;
+const SIM_FORMULA = /תרכובת\s*מזון|תמ"ל|סימילאק|סימילק|נוטרילון|אנפמיל|אפטמיל|נוטרמיגן|מטרנה\s*(?:גולד|צמחית|קומפורט|אקסטרה)|תחליף\s*חלב.*שלב/;
+const SIM_NOT_FORMULA = /(?<![א-ת])(?:דייס|מחית|חטיף|ביסקוויט|פירות)/;   // (not a bare substring: "צמחית" contains "מחית")
+const SIM_SUGARFREE = /זירו|zero|דיאט|diet|דל\s*קלוריות|ללא\s*(?:תוספת\s*)?סוכר|בלי\s*סוכר|פפסי\s*מקס|קולה\s*דייט|דייט\s*קולה/i;
+function simText(it){
+  if(it._st) return it._st;
+  let t = String(it.name||'');
+  for(const id in it.info){ const n = it.info[id].n; if(n && !t.includes(n)) t += ' ' + n; }
+  return it._st = t.replace(/[\u05f4\u201c\u201d]/g,'"').replace(/[\u05f3\u2019\u2018]/g,"'");
+}
+function diaperStage(t){
+  if(/ניו\s*בורן|newborn/i.test(t)) return '0';
+  const m = t.match(/שלב\s*(\d)\s*(\+?)/) || t.match(/מידה\s*(\d)\s*(\+?)/);
+  return m ? m[1] + m[2] : null;
+}
+function formulaStage(t){
+  const m = t.match(/(?:שלב|מס'?|פלוס)\s*(\d)/);
+  if(m) return m[1];
+  if(/0\s*עד\s*שנה/.test(t)) return '1-2';
+  if(/מגיל\s*לידה|מלידה/.test(t)) return '1';
+  if(/מגיל\s*שנה|שנה\s*ואילך/.test(t)) return '3';
+  return null;
+}
+// null when the item is not a baby product; otherwise {kind, stage, type}. stage === null means "unknown", which never matches
+function babyInfo(it){
+  const t = simText(it);
+  if(SIM_DIAPER.test(t)){
+    const type = /שחייה|ים\b/.test(t) ? 'swim' : /פול\s*אפ|מכנסוני|תחתוני/.test(t) ? 'pants' : /לילה/.test(t) ? 'night' : 'regular';
+    return {kind:'diaper', stage:diaperStage(t), type};
+  }
+  if(SIM_FORMULA.test(t) && !SIM_NOT_FORMULA.test(t)){
+    const type = /צמחי|סויה|אורז/.test(t) ? 'plant'
+      : /קומפורט|comfort|\bA\.?R\b|פליטות|פדיאשור|פדיה|אמינו|הידרוליז|ללא\s*לקטוז|אלרג|נוטרמיגן/i.test(t) ? 'special' : 'dairy';
+    return {kind:'formula', stage:formulaStage(t), type};
+  }
+  return null;
+}
+function simGuard(it){
+  if(it._sg) return it._sg;
+  const t = simText(it);
+  return it._sg = {baby:babyInfo(it), sugarFree:SIM_SUGARFREE.test(t) && !/מי\s*פה|ליסטרין/.test(t)};
+}
+function simCompatible(a, b){
+  if(a.baby || b.baby){
+    if(!a.baby || !b.baby || a.baby.kind!==b.baby.kind) return false;
+    if(a.baby.stage===null || a.baby.stage!==b.baby.stage || a.baby.type!==b.baby.type) return false;
+  }
+  return a.sugarFree === b.sugarFree;
+}
 // alternatives to `src` among items that have a price in the given branches, best match first
 function similarTo(src, sids){
   simEnsure();
@@ -743,12 +795,14 @@ function similarTo(src, sids){
   let wsrc = 0; for(const t of st) wsrc += idf(t);
   const ssz = anySize(src, sids), sup = unitPrice(src, sids);
   const srcCat = CATS.byGtin.get(src.gtin);
+  const sg = simGuard(src);
   const seen = new Set([src.gtin]), out = [];
   for(const t of st){
     const list = SIM.post.get(t); if(!list || list.length>SIM_MAX_POST) continue;
     for(const c of list){
       if(seen.has(c.gtin)) continue; seen.add(c.gtin);
       const best = bestPrice(c, sids); if(!best) continue;
+      if(!simCompatible(sg, simGuard(c))) continue;
       let shared = 0, wc = 0;
       for(const u of simTok(c)){ const w = idf(u); wc += w; if(src._ts.has(u)) shared += w; }
       const dice = 2*shared / (wsrc + wc || 1);
@@ -814,8 +868,11 @@ function altPanel(src){
   const head = `<div class="alt-head">חלופות ל${esc(src.name)}</div>
     <div class="alt-meta" style="margin:-4px 0 8px">בסל: ${sb?esc(storeLabelOf(sb.sid))+' '+fmt(sb.price):''}${sup?' · '+fmt(sup.v)+' '+upLabel(sup.fam):' · גודל האריזה לא ידוע, אין השוואה ליחידת מידה'}</div>
     <div class="alt-modes"><button type="button" class="${ALT.mode==='sim'?'on':''}" onclick="setAltMode('sim')">הכי דומים</button><button type="button" class="${ALT.mode==='cheap'?'on':''}" onclick="setAltMode('cheap')">זולים יותר ליחידת מידה</button></div>`;
+  const sgi = simGuard(src).baby;
+  const note = sgi && sgi.kind==='formula' ? '<div class="alt-meta" style="margin:0 0 8px">מוצגים רק תחליפי חלב מאותו שלב ומאותו סוג. לפני החלפת תחליף חלב מומלץ להתייעץ עם טיפת חלב או רופא ילדים.</div>' : '';
   if(!shown.length){
-    return `<div class="alt-panel">${head}<div class="empty-box" style="padding:14px 10px">${ALT.mode==='cheap'
+    const babyUnknown = sgi && sgi.stage===null;
+    return `<div class="alt-panel">${head}${note}<div class="empty-box" style="padding:14px 10px">${babyUnknown ? 'לא ידוע שלב המוצר, ולכן לא מוצעות חלופות.' : ALT.mode==='cheap'
       ? (sup ? 'לא נמצאו חלופות קרובות וזולות יותר ליחידת מידה.' : 'אין גודל מוכר למוצר שבסל, ולכן אי אפשר לחפש חלופה זולה ליחידת מידה.')
       : 'לא נמצאו חלופות דומות בסניפים שנבחרו.'}</div></div>`;
   }
@@ -837,7 +894,7 @@ function altPanel(src){
         ${inB?'<button type="button" class="add-btn in-basket" disabled>✓ בסל</button>':`<button type="button" class="add-btn" onclick="addAltToBasket('${esc(it.gtin)}')">+ לסל</button>`}
       </div></div></div>`;
   }).join('');
-  return `<div class="alt-panel">${head}${rows}${list.length>shown.length?'<button type="button" class="more-btn" style="margin:8px 0 0" onclick="altMore()">הצג עוד</button>':''}</div>`;
+  return `<div class="alt-panel">${head}${note}${rows}${list.length>shown.length?'<button type="button" class="more-btn" style="margin:8px 0 0" onclick="altMore()">הצג עוד</button>':''}</div>`;
 }
 let SEARCH_LIMIT = 120;
 function searchMore(){ SEARCH_LIMIT += 120; runSearch(true); }
