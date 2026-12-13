@@ -13,7 +13,7 @@ import normalize
 import categories
 
 # display names of the chains in the branch picker (the chain/store_id values come from data/sources.json only)
-CHAIN_LABELS = {"carrefour": "קרפור", "city-market": "סיטי מרקט", "shufersal": "שופרסל"}
+CHAIN_LABELS = {"carrefour": "קרפור", "city-market": "סיטי מרקט", "shufersal": "שופרסל", "rami-levy": "רמי לוי"}
 
 
 def main() -> None:
