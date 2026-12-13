@@ -19,6 +19,12 @@ SCHEMA = ROOT / "schema.sql"
 
 def read_xml(path):
     raw = pathlib.Path(path).read_bytes()
+    if raw[:4] == b"PK\x03\x04":  # some portal downloads are ZIP archives even when named .gz
+        import io, zipfile
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            names = [n for n in z.namelist() if not n.endswith("/")]
+            assert len(names) == 1, f"expected one file in zip, found {names}"
+            raw = z.read(names[0])
     if raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
     return ET.fromstring(raw.decode("utf-8-sig"))
