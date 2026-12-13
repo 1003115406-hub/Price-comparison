@@ -28,6 +28,27 @@ PRICES_DIR = ROOT / "docs" / "data" / "prices"
 OUT_PATH = ROOT / "docs" / "data" / "categories.json"
 OVERRIDES_PATH = ROOT / "data" / "category_overrides.json"
 
+# Soft-drink rules are shared by "soft_drinks" and its sugar-free twin "soft_drinks_zero".
+SOFT_DRINK_INCLUDE = [
+            r"(?:קוקה|פפסי|דיאט|זירו)\s*קולה|\bקולה\b|קוקה\s*קולה|פפסי\s*מקס",
+            r"ספרייט|פאנטה|שוופס|קינלי|מירנדה|סבן\s*אפ|7\s*up",
+            r"פריגת|תפוזינה|ספרינג(?!\s*רול)|ג'אמפ|קריסטל|טרופית",
+            r"נביעות|מי\s*עדן|עין\s*גדי|סן\s*פלגרינו|פרייה|אקווה\s*פנה",
+            r"אייס\s*טי|נסטי|פיוז\s*טי|(?:^|\s)תה\s*קר(?=\s|$|[.,\-()\"])",
+            r"רד\s*בול|מונסטר|אקס\s*אל|\bXL\b|משקה\s*אנרגיה|בלו\s*(?:דיי|לייט|ברי|מאנגו|אנרגיה)",
+            r"משקה\s*קל|משקה\s*מוגז|מים\s*מינרליים|מים\s*בטעמים|סודה\s*(?:קלאב|למון|לימון|ליין|טוניק|ג'ינג'ר)",
+            r"לימונדה|לימונענע|ענבים\s*מוגז|תפוזים\s*סחוט|מיץ\s*(?:תפוזים|תפוחים|ענבים|אשכוליות|לימון|רימונים|מנגו|אפרסק)",
+        ]
+SOFT_DRINK_EXCLUDE = [
+            r"סודה\s*לשתייה|אבקת\s*סודה|ביסלי|בייגלה|צ'יפס|סוכרי|ג'לי|גומי|מסטיק|הובה\s*בובה|ארטיק|קרטיב|שלוק|גלידה",
+            r"יין|קברנה|מרלו|שרדונה|ריזלינג|בירה|וודקה|ויסקי|ג'ין|רום|ערק|טקילה|ליקר|שמפניה|קאווה|בלו\s*נאן|בלו\s*נון",
+            r"חלב|סויה|שקדים|שיבולת\s*שועל|יוגורט|אקטימל|סירופ|תרכיז|קפסול|תיון|ויסוצקי|קפה|תה\s*(?:ירוק|שחור|צמחים|קמומיל)",
+            r"סיגרי|טבק|פילטר|גבינ|שמפו|סבון|קרם|בושם|דאודורנט|מרכך|נוזל\s*כלים|אבקת\s*כביסה",
+            r"בקבוק\s*(?:חם|תינוק|שתייה|ספורט|תרמי)|שקיות|שקית|משחת\s*|מברשת\s*|קולגייט|מסיר\s*כתמים|דלתה\s*קרבונה|אקונומיקה|חומר\s*ניקוי",
+        ]
+# Zero / diet / no-sugar markers (a plain match on the product name; "מי פה זירו" is mouthwash and is excluded above).
+SUGAR_FREE = r"זירו|zero|דיאט|diet|דל\s*קלוריות|ללא\s*(?:תוספת\s*)?סוכר|בלי\s*סוכר|פפסי\s*מקס|קולה\s*דייט|דייט\s*קולה"
+
 # Order matters: first matching category wins (overrides always take precedence).
 CATEGORIES = [
     {
@@ -39,25 +60,17 @@ CATEGORIES = [
         "exclude": [r"כלים|כביסה|רצפ|מרכך|במבה|גזר\s*בייבי|תירס|תרד|מלפפון|עלי\s*בייבי|שוקולד"],
     },
     {
+        "id": "soft_drinks_zero",
+        "label": "משקאות ללא סוכר",
+        "include": SOFT_DRINK_INCLUDE,
+        "require": [SUGAR_FREE],
+        "exclude": SOFT_DRINK_EXCLUDE,
+    },
+    {
         "id": "soft_drinks",
         "label": "משקאות קלים",
-        "include": [
-            r"(?:קוקה|פפסי|דיאט|זירו)\s*קולה|\bקולה\b|קוקה\s*קולה|פפסי\s*מקס",
-            r"ספרייט|פאנטה|שוופס|קינלי|מירנדה|סבן\s*אפ|7\s*up",
-            r"פריגת|תפוזינה|ספרינג(?!\s*רול)|ג'אמפ|קריסטל|טרופית",
-            r"נביעות|מי\s*עדן|עין\s*גדי|סן\s*פלגרינו|פרייה|אקווה\s*פנה",
-            r"אייס\s*טי|נסטי|פיוז\s*טי|(?:^|\s)תה\s*קר(?=\s|$|[.,\-()\"])",
-            r"רד\s*בול|מונסטר|אקס\s*אל|\bXL\b|משקה\s*אנרגיה|בלו\s*(?:דיי|לייט|ברי|מאנגו|אנרגיה)",
-            r"משקה\s*קל|משקה\s*מוגז|מים\s*מינרליים|מים\s*בטעמים|סודה\s*(?:קלאב|למון|לימון|ליין|טוניק|ג'ינג'ר)",
-            r"לימונדה|לימונענע|ענבים\s*מוגז|תפוזים\s*סחוט|מיץ\s*(?:תפוזים|תפוחים|ענבים|אשכוליות|לימון|רימונים|מנגו|אפרסק)",
-        ],
-        "exclude": [
-            r"סודה\s*לשתייה|אבקת\s*סודה|ביסלי|בייגלה|צ'יפס|סוכרי|ג'לי|גומי|מסטיק|הובה\s*בובה|ארטיק|קרטיב|שלוק|גלידה",
-            r"יין|קברנה|מרלו|שרדונה|ריזלינג|בירה|וודקה|ויסקי|ג'ין|רום|ערק|טקילה|ליקר|שמפניה|קאווה|בלו\s*נאן|בלו\s*נון",
-            r"חלב|סויה|שקדים|שיבולת\s*שועל|יוגורט|אקטימל|סירופ|תרכיז|קפסול|תיון|ויסוצקי|קפה|תה\s*(?:ירוק|שחור|צמחים|קמומיל)",
-            r"סיגרי|טבק|פילטר|גבינ|שמפו|סבון|קרם|בושם|דאודורנט|מרכך|נוזל\s*כלים|אבקת\s*כביסה",
-            r"בקבוק\s*(?:חם|תינוק|שתייה|ספורט|תרמי)|שקיות|שקית|משחת\s*|מברשת\s*|קולגייט|מסיר\s*כתמים|דלתה\s*קרבונה|אקונומיקה|חומר\s*ניקוי",
-        ],
+        "include": SOFT_DRINK_INCLUDE,
+        "exclude": SOFT_DRINK_EXCLUDE,
     },
     {
         "id": "breads",
@@ -277,7 +290,8 @@ def compile_rules():
     for cat in CATEGORIES:
         inc = [re.compile(p, re.IGNORECASE) for p in cat["include"]]
         exc = [re.compile(p, re.IGNORECASE) for p in cat["exclude"]]
-        compiled.append((cat["id"], cat["label"], inc, exc))
+        req = [re.compile(p, re.IGNORECASE) for p in cat.get("require", [])]
+        compiled.append((cat["id"], cat["label"], inc, exc, req))
     return compiled
 
 
@@ -285,8 +299,10 @@ def classify_item(gtin: str, name: str, mfg: str, rules, overrides: dict[str, st
     if gtin in overrides:
         return overrides[gtin]
     text = f"{name} {mfg}".strip()
-    for cid, _label, inc, exc in rules:
+    for cid, _label, inc, exc, req in rules:
         if any(r.search(text) for r in exc):
+            continue
+        if req and not all(r.search(text) for r in req):
             continue
         if any(r.search(text) for r in inc):
             return cid
