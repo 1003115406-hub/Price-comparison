@@ -127,6 +127,9 @@ jobs:
       - name: Test browser search, comparison and branch-local products
         run: node tests/page_harness.js docs/index.html docs /tmp/page-harness.json
 
+      - name: Test branch picker (freshness, online kind, distance)
+        run: node tests/store_ui_check.js docs/index.html docs
+
       - name: Update promotions (public, non-club promos only)
         continue-on-error: true
         run: python python/promos.py
