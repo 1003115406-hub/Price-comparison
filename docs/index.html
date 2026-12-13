@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
-<title>השוואת מחירים · פתח תקווה</title>
+<title>השוואת מחירים · סופרמרקטים בכל הארץ</title>
 <style>
 
 :root{
@@ -80,6 +80,7 @@ body{
 .store-panel.open{display:block}
 .store-panel input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;font-family:inherit;background:#fffdf7;margin-bottom:8px}
 .store-panel .price-row{margin-bottom:6px}
+.city-filter{width:100%;margin-bottom:8px}
 .add-btn[disabled]{opacity:.45;cursor:not-allowed}
 .controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}
 .toggle-pill{
@@ -215,7 +216,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
 <body>
 <header class="topbar">
   <div class="topbar-title">
-    <h1>השוואת מחירים · פתח תקווה</h1>
+    <h1>השוואת מחירים</h1>
     <span class="topbar-sub" id="countBadge">טוען נתונים...</span>
   </div>
   <div class="search-row" id="searchRow">
@@ -365,7 +366,7 @@ function renderCatBar(counts, totalMatched, hasQuery){
     + (totalMatched > counts.reduce((a,b)=>a+b,0) || SELECTED_CAT===-1 ? `<button type="button" class="cat-pill${SELECTED_CAT===-1?' active':''}" onclick="setCategory(-1)">ללא קטגוריה<span class="cat-cnt">(${totalMatched - counts.reduce((a,b)=>a+b,0)})</span></button>` : '')
     + ranked.map(x=>`<button type="button" class="cat-pill${SELECTED_CAT===x.i?' active':' suggested'}" onclick="setCategory(${x.i})">${esc(x.label)}<span class="cat-cnt">(${x.cnt})</span></button>`).join('');
 }
-const STORE_UI = {open:false, q:'', limit:30};
+const STORE_UI = {open:false, q:'', limit:30, city:''};
 const BASKET_KEY = 'price_comp_basket_v1';
 const STORES_KEY = 'price_comp_stores_v2';
 
@@ -488,9 +489,14 @@ function saveSelectedStores(){
   try{ localStorage.setItem(STORES_KEY, JSON.stringify([...SELECTED_STORES])); }catch{}
 }
 function storeMeta(s){ return [s.chain_label||'', s.chain||'', s.label||'', s.city||'', s.address||''].join(' ').toLowerCase(); }
-function storeMatches(q){
+function storeFilter(q){
   const words = String(q||'').toLowerCase().split(/\s+/).filter(Boolean);
-  const list = STORES.filter(s=>{ const m = storeMeta(s); return words.every(w=>m.includes(w)); });
+  let list = STORES.filter(s=>{ const m = storeMeta(s); return words.every(w=>m.includes(w)); });
+  if(STORE_UI.city) list = list.filter(s=>s.city===STORE_UI.city);
+  return list;
+}
+function storeMatches(q){
+  const list = storeFilter(q);
   if(GEO.pos){   // nearest physical branches first; branches without coordinates and online branches last
     return list.sort((a,b)=>{ const da = storeDist(a), db = storeDist(b);
       if(da===null && db===null) return 0; if(da===null) return 1; if(db===null) return -1; return da-db; });
@@ -560,20 +566,53 @@ function storeBadges(s){
     + `<span class="badge ${f.cls}">${esc(f.text)}</span>`;
 }
 function locateMe(){
-  if(typeof navigator==='undefined' || !navigator.geolocation){ GEO.err = 'הדפדפן לא תומך באיתור מיקום. אפשר לחפש לפי עיר.'; renderStorePicker(); return; }
+  if(typeof navigator==='undefined' || !navigator.geolocation){ GEO.err = 'הדפדפן לא תומך באיתור מיקום. אפשר לבחור עיר.'; renderStorePicker(); return; }
   navigator.geolocation.getCurrentPosition(
     p=>{ GEO.pos = {lat:p.coords.latitude, lng:p.coords.longitude}; GEO.err = ''; STORE_UI.limit = 30; renderStorePicker(); },
-    ()=>{ GEO.err = 'לא הצלחנו לאתר מיקום. אפשר לחפש לפי עיר.'; renderStorePicker(); },
+    ()=>{ GEO.err = 'לא הצלחנו לאתר מיקום. אפשר לבחור עיר.'; renderStorePicker(); },
     {timeout:8000, maximumAge:600000});
 }
 function storeLine(s){ return [s.chain_label||s.chain, s.city, s.address].filter(Boolean).join(' · '); }
+function renderCityFilter(){
+  const sel = document.getElementById('cityFilter'); if(!sel) return;
+  const cities = new Map();
+  for(const s of STORES){ const c = s.city||''; if(!c) continue; const o = cities.get(c) || {n:0, region:s.region||''}; o.n++; cities.set(c, o); }
+  if(STORE_UI.city && !cities.has(STORE_UI.city)) STORE_UI.city = '';
+  const cmp = (a,b)=>String(a).localeCompare(String(b),'he');
+  const entries = [...cities].sort((a,b)=>cmp(a[0],b[0]));
+  const opt = e=>`<option value="${esc(e[0])}">${esc(e[0])} (${e[1].n})</option>`;
+  const regions = [...new Set(entries.map(e=>e[1].region).filter(Boolean))].sort(cmp);
+  let html = `<option value="">כל הארץ (${STORES.length})</option>`;
+  if(regions.length){
+    for(const r of regions) html += `<optgroup label="${esc(r)}">` + entries.filter(e=>e[1].region===r).map(opt).join('') + '</optgroup>';
+    const rest = entries.filter(e=>!e[1].region);
+    if(rest.length) html += '<optgroup label="אחר">' + rest.map(opt).join('') + '</optgroup>';
+  } else html += entries.map(opt).join('');
+  sel.innerHTML = html; sel.value = STORE_UI.city || '';
+}
+// picks up to MAX_ACTIVE physical branches from the list being shown: one per chain first (nearest first when a position is known), then the rest
+function pickableStores(){
+  const list = (GEO.pos ? storeMatches(STORE_UI.q) : storeFilter(STORE_UI.q)).filter(s=>!isOnline(s));
+  const fresh = list.filter(s=>!freshness(s).stale);
+  return fresh.length ? fresh : list;
+}
+function autoPickStores(){
+  const pool = pickableStores(), picked = [], chains = new Set();
+  for(const s of pool){ if(picked.length>=MAX_ACTIVE) break; if(!chains.has(s.chain)){ chains.add(s.chain); picked.push(s); } }
+  for(const s of pool){ if(picked.length>=MAX_ACTIVE) break; if(!picked.includes(s)) picked.push(s); }
+  if(!picked.length) return;
+  SELECTED_STORES = new Set(picked.map(s=>String(s.id)));
+  selectionChanged();
+}
 function buildStorePicker(){
   const el = document.getElementById('storePicker');
   el.innerHTML = `<div class="store-chips" id="storeChips"></div>
     <div class="store-panel" id="storePanel">
       <button type="button" class="more-btn" id="nearBtn" hidden>📍 סניפים לידי</button>
       <p class="card-meta" id="nearNote"></p>
-      <input id="storeQ" type="search" placeholder="חפש רשת או עיר..." autocomplete="off" aria-label="חיפוש סניף לפי רשת או עיר">
+      <select class="sort-select city-filter" id="cityFilter" aria-label="בחירת עיר או אזור"></select>
+      <button type="button" class="more-btn" id="autoPickBtn" hidden></button>
+      <input id="storeQ" type="search" placeholder="חפש רשת, עיר או רחוב..." autocomplete="off" aria-label="חיפוש סניף לפי רשת או עיר">
       <p class="results-meta" id="storeMeta"></p>
       <div id="storeList"></div>
     </div>`;
@@ -585,6 +624,8 @@ function buildStorePicker(){
     else if(t.dataset.more !== undefined){ STORE_UI.limit += 30; renderStorePicker(); }
   });
   document.getElementById('nearBtn').addEventListener('click', locateMe);
+  document.getElementById('cityFilter').addEventListener('change', e=>{ STORE_UI.city = e.target.value; STORE_UI.limit = 30; renderStorePicker(); });
+  document.getElementById('autoPickBtn').addEventListener('click', autoPickStores);
   document.getElementById('storeQ').addEventListener('input', e=>{ STORE_UI.q = e.target.value; STORE_UI.limit = 30; renderStorePicker(); });
 }
 function syncCommon(el, n){
@@ -608,6 +649,10 @@ function renderStorePicker(){
   if(!STORE_UI.open) return;
   document.getElementById('nearBtn').hidden = !STORES.some(hasCoords);
   document.getElementById('nearNote').textContent = GEO.err || (GEO.pos ? 'מסודר לפי מרחק מהמיקום שלך. המיקום לא נשמר ולא נשלח.' : '');
+  renderCityFilter();
+  const ap = document.getElementById('autoPickBtn');
+  ap.hidden = !((GEO.pos || STORE_UI.city || STORE_UI.q) && pickableStores().length);
+  ap.textContent = (STORE_UI.city ? `בחר סניפים ב${STORE_UI.city}` : (GEO.pos ? '📍 בחר את הסניפים הקרובים אליי' : 'בחר סניפים מהתוצאות')) + (STORE_UI.city && GEO.pos ? ' (הקרובים אליי קודם)' : '');
   const full = SELECTED_STORES.size >= MAX_ACTIVE;
   const list = storeMatches(STORE_UI.q);
   const shown = list.slice(0, STORE_UI.limit);
