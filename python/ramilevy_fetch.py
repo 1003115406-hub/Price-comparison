@@ -100,7 +100,7 @@ def main():
     time.sleep(1)
     data = request(BASE + "/file/d/" + urllib.parse.quote(name))
     xml_bytes = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
-    root = ET.fromstring(xml_bytes.decode("utf-8-sig"))
+    root = ET.fromstring(xml_bytes)  # bytes: honors the encoding declared in the XML header
     inner = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
     items = root.find("Items")
     print(f"Inner StoreID={inner} items={len(items) if items is not None else 0}")
