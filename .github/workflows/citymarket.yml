@@ -43,6 +43,14 @@ jobs:
         continue-on-error: ${{ github.event_name != 'schedule' }}
         run: python python/shufersal_fetch.py --store 15
 
+      - name: Fetch Rami Levy Petah Tikva (branch 034)
+        continue-on-error: true
+        run: python python/ramilevy_fetch.py --store 034
+
+      - name: Fetch Rami Levy online (branch 039)
+        continue-on-error: true
+        run: python python/ramilevy_fetch.py --store 039
+
       - name: Build database from the configured target branches
         run: python python/build_db.py
 
