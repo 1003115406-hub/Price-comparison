@@ -66,6 +66,10 @@ jobs:
         continue-on-error: ${{ github.event_name != 'schedule' }}
         run: python python/shufersal_fetch.py --store 300
 
+      - name: Fetch Mahsanei HaShuk Binyamin Netanya (branch 263)
+        continue-on-error: true
+        run: python python/matrixcatalog_fetch.py --store 263
+
       - name: Build database from the configured target branches
         run: python python/build_db.py
 

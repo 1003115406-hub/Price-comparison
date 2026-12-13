@@ -31,6 +31,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import citymarket_fetch as cm  # noqa: E402
+import matrixcatalog_fetch as mc  # noqa: E402
 import ramilevy_fetch as rl  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -48,6 +49,7 @@ STORES = {
     "freshmarket-022": ("freshmarket", "022"),
     "shufersal-22": ("shufersal", "22"),
     "shufersal-300": ("shufersal", "300"),
+    "mahsanei-hashuk-263": ("matrixcatalog", "263"),
 }
 MAX_ITEMS_PER_PROMO = 3000          # bigger than this is a store-wide promo, not a product promo
 MAX_RULES_PER_GTIN = 3
@@ -131,7 +133,14 @@ def fetch_citymarket(store):
     return name, cm.get(cm.BASE + href)
 
 
-FETCH = {"rami": fetch_rami, "freshmarket": fetch_freshmarket, "shufersal": fetch_shufersal, "citymarket": fetch_citymarket}
+def fetch_matrixcatalog(store):
+    name, data = mc.fetch_latest(store, chain_id="7290661400001", chain_name="מחסני השוק", file_type="PromoFull")
+    if not name or not data:
+        raise RuntimeError("no PromoFull listed")
+    return name, data
+
+
+FETCH = {"rami": fetch_rami, "freshmarket": fetch_freshmarket, "shufersal": fetch_shufersal, "citymarket": fetch_citymarket, "matrixcatalog": fetch_matrixcatalog}
 
 
 # ------------------------------------------------------------------ parsing
