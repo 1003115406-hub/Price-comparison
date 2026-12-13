@@ -117,13 +117,20 @@ def write_split(stores, grouped):
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     meta = []
+    for e in grouped.values():
+        e[4] = normalize.fix_liters(e[4])
     for s in stores:
         sid = f"{s['chain']}-{s['store_id']}"
         pk = str(s["id"])
         lst = []
         for g, e in grouped.items():
             if pk in e[3]:
-                lst.append([catalog.key(g), e[1], normalize.clean_mfg(e[2]), e[3][pk], e[4].get(pk, {})])
+                info = e[4].get(pk, {})
+                if info.get("n"):
+                    info = {**info, "n": normalize.fix_name(info["n"])}
+                longer = [i.get("n", "") for i in e[4].values() if e[1] and i.get("n", "").startswith(e[1])]
+                name = normalize.fix_name(max(longer + [e[1]], key=len))
+                lst.append([catalog.key(g), name, normalize.clean_mfg(e[2]), e[3][pk], info])
         lst.sort(key=lambda r: (r[1], r[0]))
         fn = f"{sid}.json"
         (pdir / fn).write_text('{"s":%s,"rows":[\n%s\n]}\n' % (dump(sid), ",\n".join(dump(r) for r in lst)), encoding="utf-8")

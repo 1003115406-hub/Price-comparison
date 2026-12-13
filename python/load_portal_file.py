@@ -55,11 +55,11 @@ def main():
         gtin = code.zfill(14)
         if gtin in prods:
             skipped += 1; continue
-        prods[gtin] = (gtin, g("ItemName")[:255], g("ManufactureName")[:255])
+        prods[gtin] = (gtin, (g("ItemName") or g("ItemNm"))[:255], (g("ManufactureName") or g("ManufacturerName"))[:255])
         agorot = int((Decimal(price) * 100).to_integral_value())
         up = g("UnitOfMeasurePrice")
         prices.append((gtin, agorot, g("PriceUpdateTime") or g("PriceUpdateDate") or None,
-                       g("ItemName")[:255], g("Quantity"), g("UnitQty"),
+                       (g("ItemName") or g("ItemNm"))[:255], g("Quantity"), g("UnitQty"),
                        int((Decimal(up) * 100).to_integral_value()) if up else None,
                        g("UnitOfMeasure"), int((g("bIsWeighted") or g("BisWeighted")) == "1")))
 
@@ -76,7 +76,7 @@ def main():
             "DO UPDATE SET manufacturer=CASE WHEN length(trim(COALESCE(products.manufacturer,''))) < 2 "
             "THEN excluded.manufacturer ELSE products.manufacturer END"
             if a.keep_names else
-            "DO UPDATE SET name=excluded.name, manufacturer=CASE "
+            "DO UPDATE SET name=COALESCE(NULLIF(excluded.name,''), products.name), manufacturer=CASE "
             "WHEN length(trim(excluded.manufacturer)) > length(trim(COALESCE(products.manufacturer,''))) "
             "THEN excluded.manufacturer ELSE products.manufacturer END"
         )
