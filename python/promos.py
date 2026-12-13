@@ -46,6 +46,8 @@ STORES = {
     "rami-levy-039": ("rami", "039"),
     "city-market-029": ("citymarket", "029"),
     "freshmarket-022": ("freshmarket", "022"),
+    "shufersal-22": ("shufersal", "22"),
+    "shufersal-300": ("shufersal", "300"),
 }
 MAX_ITEMS_PER_PROMO = 3000          # bigger than this is a store-wide promo, not a product promo
 MAX_RULES_PER_GTIN = 3

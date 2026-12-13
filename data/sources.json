@@ -63,5 +63,25 @@
     "city": "נתניה",
     "glob": "data/raw/freshmarket/022/[Pp]rice[Ff]ull*",
     "note": "פורטל url.publishedprices.co.il (שם משתמש freshmarket, סיסמה ריקה), קוד רשת 7290876100000 (פרש מרקט), סניף 022 (מחסני להב נתניה, קניון השרון נתניה, עיר 7400, BikoretNo=1). המזהה והכתובת אומתו בקובץ data/stores/Stores7290876100000-000-20261212-060000.xml."
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "22",
+    "name": "שופרסל שלי סמילנסקי",
+    "address": "סמילנסקי 13",
+    "city": "נתניה",
+    "glob": "data/raw/shufersal/22/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 22 (שלי נתניה- סמילנסקי, סמילנסקי 13, עיר 7400, BikoretNo=7). אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "300",
+    "name": "יש חסד בארות יצחק",
+    "address": "בארות יצחק",
+    "city": "בארות יצחק",
+    "glob": "data/raw/shufersal/300/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 300 (יש חסד בארות יצחק- פאוור, בארות יצחק, BikoretNo=7). אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
   }
 ]

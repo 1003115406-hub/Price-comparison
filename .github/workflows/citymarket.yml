@@ -58,6 +58,14 @@ jobs:
         continue-on-error: true
         run: python python/ramilevy_fetch.py --store 022 --user freshmarket --chain-dir freshmarket
 
+      - name: Fetch Shufersal Sheli Smilansky Netanya (branch 22)
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: python python/shufersal_fetch.py --store 22
+
+      - name: Fetch Yesh Hesed Be'erot Yitzhak (branch 300)
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: python python/shufersal_fetch.py --store 300
+
       - name: Build database from the configured target branches
         run: python python/build_db.py
 
@@ -75,7 +83,7 @@ jobs:
           ).fetchall()
           products = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
           prices = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
-          allowed = {("carrefour", "407"), ("city-market", "029"), ("shufersal", "334"), ("shufersal", "15"), ("rami-levy", "034"), ("rami-levy", "039"), ("freshmarket", "022")}
+          allowed = {("carrefour", "407"), ("city-market", "029"), ("shufersal", "334"), ("shufersal", "15"), ("shufersal", "22"), ("shufersal", "300"), ("rami-levy", "034"), ("rami-levy", "039"), ("freshmarket", "022")}
           actual = {(row[0], row[1]) for row in stores}
           print("STORES:", stores)
           print("PRODUCTS:", products)
@@ -100,7 +108,7 @@ jobs:
           meta = json.loads(Path("docs/data/stores.json").read_text(encoding="utf-8"))
           stores = meta["stores"]
           ids = {str(s["store_id"]) for s in stores}
-          assert ids <= {"407", "029", "334", "15", "034", "039", "022"}, f"Unexpected store IDs in Pages data: {ids}"
+          assert ids <= {"407", "029", "334", "15", "22", "300", "034", "039", "022"}, f"Unexpected store IDs in Pages data: {ids}"
           assert stores, "Pages export has no stores"
           total = 0
           for s in stores:
