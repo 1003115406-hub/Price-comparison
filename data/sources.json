@@ -92,5 +92,14 @@
     "city": "נתניה",
     "glob": "data/raw/mahsanei-hashuk/263/[Pp]rice[Ff]ull*",
     "note": "תת-רשת מחסני השוק בשבילך (קוד רשת 7290661400001), סניף 263 (263 בנימין נתניה, שדרות בנימין 60, נתניה). אומת בקובץ data/stores/Stores7290661400001-000-20261213060100-060100.XML. פורטל: matrixcatalog.co.il (ניתן להעלות ידנית ל-data/raw/mahsanei-hashuk/263/)."
+  },
+  {
+    "chain": "netiv-hachesed",
+    "store_id": "042",
+    "name": "נתיב החסד לילנבלום נתניה",
+    "address": "לילנבלום 13",
+    "city": "נתניה",
+    "glob": "data/raw/netiv-hachesed/042/[Pp]rice[Ff]ull*",
+    "note": "קוד רשת 7290058160839 (נתיב החסד- סופר חסד בע\"מ), סניף 042 (לילנבוים נתניה נתיב החסד, לילנבלום 13, נתניה, עיר 7400, BikoretNo=0). אומת בקובץ data/stores/Stores7290058160839-000-20261213-051635.xml."
   }
 ]
