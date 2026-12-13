@@ -11,6 +11,8 @@ import build_db
 import catalog
 import normalize
 import categories
+import matching
+import quality
 
 # display names of the chains in the branch picker (the chain/store_id values come from data/sources.json only)
 CHAIN_LABELS = {"carrefour": "קרפור", "city-market": "סיטי מרקט", "shufersal": "שופרסל", "rami-levy": "רמי לוי", "freshmarket": "פרש מרקט", "mahsanei-hashuk": "מחסני השוק", "netiv-hachesed": "נתיב החסד"}
@@ -69,6 +71,8 @@ def main() -> None:
         ORDER BY p.name
         """
     ):
+        if (r["price_agorot"] or 0) <= 0:   # a zero/negative price is a placeholder row, never a real shelf price
+            continue
         gtin = r["gtin"]
         entry = grouped.get(gtin)
         cname = re.sub(r"^[\\/]+", "", (r["name"] or "").strip()).replace("מבשרת שיניים", "מברשת שיניים")
@@ -89,9 +93,15 @@ def main() -> None:
         if info:
             entry[4].setdefault(str(r["store_pk"]), {}).update(info)
 
+    # cross-store fixes that must run on every refresh (see python/matching.py)
+    previous = quality.load_previous()
+    qreport = {}
+    matching.infer_missing_units(grouped, qreport)
+    matching.merge_weighted_produce(grouped, qreport)
     reconcile_units(grouped)
     reconcile_packs_and_units(grouped)
     write_split(stores, grouped)
+    quality.write_report(stores, grouped, qreport, previous)
     n, q = catalog.publish(catalog.load())
     print(f"Ingredients published: {n} with text, {q} looked up")
     cres = categories.build(write=True)

@@ -129,6 +129,9 @@ _SIZE_WEIGHT_RE = re.compile(
     r"(?:(\d+(?:\.\d+)?)\s*[*x×]\s*)?(\d+(?:\.\d+)?)\s*"
     r"(קילוגרם|קילו|קג|מיליליטר|מל|ליטר|גרם|גר|ג|ל)(?![א-ת])"
 )
+_NUTRITION_AFTER_RE = re.compile(
+    r"^\s*(?:חלבון|פרוטאין|סוכר|סוכרים|פחמימות|שומן|סיבים|נתרן|מלח|קלוריות|קקל|ויטמין)(?![א-ת])"
+)
 _SIZE_UNIT_RE = re.compile(r"(\d+)\s*(?:יחידות|יח|ביצים|ביצי\b)(?![א-ת])")
 _PACK_AFTER_RE = re.compile(r"[*x×]\s*(\d+)\s*(?:יח|יחידות)?(?![א-ת0-9])")
 
@@ -139,8 +142,9 @@ def size_from_name(name):
     for ch in ('"', "'", "`", "´", "׳", "״", "’", "‘"):
         s = s.replace(ch, "")
     s = s.replace(",", ".")
-    m = _SIZE_WEIGHT_RE.search(s)
-    if m:
+    for m in _SIZE_WEIGHT_RE.finditer(s):
+        if _NUTRITION_AFTER_RE.match(s[m.end():]):
+            continue
         k = float(m.group(1)) if m.group(1) else 1.0
         v_raw = float(m.group(2))
         u = m.group(3)
