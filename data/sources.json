@@ -83,5 +83,14 @@
     "glob": "data/raw/shufersal/300/PriceFull*",
     "note": "פורטל שופרסל prices.shufersal.co.il, סניף 300 (יש חסד בארות יצחק- פאוור, בארות יצחק, BikoretNo=7). אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
     "keep_names": true
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "263",
+    "name": "מחסני השוק בנימין נתניה",
+    "address": "שדרות בנימין 60",
+    "city": "נתניה",
+    "glob": "data/raw/mahsanei-hashuk/263/[Pp]rice[Ff]ull*",
+    "note": "תת-רשת מחסני השוק בשבילך (קוד רשת 7290661400001), סניף 263 (263 בנימין נתניה, שדרות בנימין 60, נתניה). אומת בקובץ data/stores/Stores7290661400001-000-20261213060100-060100.XML. פורטל: matrixcatalog.co.il (ניתן להעלות ידנית ל-data/raw/mahsanei-hashuk/263/)."
   }
 ]
