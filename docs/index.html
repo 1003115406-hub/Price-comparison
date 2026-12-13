@@ -115,6 +115,8 @@ body{
 .price-row.win .price-main{color:var(--win-ink)}
 .price-diff{display:block;font-size:.72rem;color:var(--diff-ink);font-weight:600}
 .warn{margin-top:8px;font-size:.76rem;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:5px 9px;line-height:1.4}
+.promo-row{margin:-2px 0 8px;padding:5px 10px;font-size:.78rem;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;line-height:1.4}
+.promo-note{font-size:.76rem;color:var(--muted);margin:0 0 10px;line-height:1.45}
 .tie-badge{font-size:.7rem;font-weight:700;background:#64748b;color:#fff;padding:2px 7px;border-radius:999px}
 .empty-box{background:#fff;border:1px dashed #cbd5e1;border-radius:var(--radius);padding:24px 16px;text-align:center;color:var(--muted)}
 .basket-bar{
@@ -254,6 +256,19 @@ const ITEMS = new Map();    // gtin -> item, merged from the branch files loaded
 const LOADED = new Set();   // ids of branches whose price file is merged into ITEMS
 const LOADING = new Map();  // id -> Promise of a load in flight
 let LOAD_ERR = false;
+const PROMOS = {};   // branch id -> {gtin14: [rule]} from data/promos/<id>.json (public promotions only; optional)
+const PROMO_NOTE = '<p class="promo-note">ההשוואה היא לפי מחיר מדף. מבצעים לכולם (בלי מועדון וקופונים) מוצגים מתחת למחיר ואינם נכללים בהשוואה. לקרפור אין נתוני מבצעים.</p>';
+function promoLine(it, sid){
+  const rules = (PROMOS[sid]||{})[String(it.gtin).padStart(14,'0')];
+  if(!rules || !rules.length) return '';
+  const today = new Date().toLocaleDateString('sv-SE');   // local YYYY-MM-DD
+  const live = rules.filter(r=>!r.e || r.e >= today).slice(0,2);
+  return live.map(r=>{
+    const unit = r.u ? ` · ${fmt(r.u)} ליחידה${r.q>1?` בקניית ${r.q}`:''}` : '';
+    const end = (r.e && r.e < '2030') ? ` · עד ${r.e.slice(8,10)}.${r.e.slice(5,7)}` : '';
+    return `<div class="promo-row">🏷 ${esc(r.d)}${unit}${end}</div>`;
+  }).join('');
+}
 const MAX_ACTIVE = 6;   // most branches that can be active at once
 const CATS = {list:[], byGtin:new Map(), loaded:false, p:null};
 let SELECTED_CAT = null;   // index into CATS.list or null
@@ -347,6 +362,7 @@ async function loadStore(id){
   if(LOADING.has(id)) return LOADING.get(id);
   const s = STORES.find(x=>String(x.id)===id);
   const job = (async()=>{
+    const promoJob = fetch('data/promos/'+id+'.json', {cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);   // optional, never blocks prices
     const res = await fetch('data/'+s.file, {cache:'no-cache'});
     if(!res.ok) throw new Error('HTTP '+res.status);
     const d = await res.json();
@@ -358,6 +374,8 @@ async function loadStore(id){
       it._d = 1;
     }
     LOADED.add(id);
+    const pd = await promoJob;
+    if(pd && pd.p) PROMOS[id] = pd.p;
     rebuildItems();
   })();
   LOADING.set(id, job);
@@ -1025,7 +1043,7 @@ function runSearch(keepLimit){
     return;
   }
   const foundTxt = matched.length===1 ? 'נמצא מוצר 1' : `נמצאו ${matched.length.toLocaleString('he-IL')} מוצרים${matched.length>shown.length?` (מציג ${shown.length.toLocaleString('he-IL')})`:''}`;
-  area.innerHTML = `<p class="results-meta">${foundTxt}</p>${winTxt}` + shown.map(({it, min, storeCount})=>{
+  area.innerHTML = `<p class="results-meta">${foundTxt}</p>${winTxt}${PROMO_NOTE}` + shown.map(({it, min, storeCount})=>{
     const hasCompare = storeCount > 1;
     const atMin = stores.filter(s=>it.prices[String(s.id)]===min).length;
     const sids = stores.map(s=>String(s.id));
@@ -1042,7 +1060,7 @@ function runSearch(keepLimit){
             <span class="price-main">${p===null?'לא נמצא בסניף':fmt(p)}</span>
             ${diff>0?`<span class="price-diff">+${fmt(diff)} (+${Math.round(diff/min*100)}%)</span>`:''}
           </span>
-        </div>`;
+        </div>${promoLine(it,String(s.id))}`;
     }).join('');
     return `
       <article class="card" data-gtin="${esc(it.gtin)}">
