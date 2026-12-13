@@ -181,6 +181,11 @@ body{
   .cmp-tools input,.cmp-tools select{min-width:0;width:100%}
   .sheet{padding:14px 10px 20px}
 }
+.badge{display:inline-block;font-size:.7rem;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid transparent;white-space:nowrap}
+.badge.online{background:#e0f2fe;color:#075985;border-color:#bae6fd}
+.badge.fresh{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.badge.aging{background:#fef9c3;color:#854d0e;border-color:#fde68a}
+.badge.stale{background:#fee2e2;color:#991b1b;border-color:#fecaca}
 </style>
 </head>
 <body>
@@ -462,6 +467,10 @@ function storeMeta(s){ return [s.chain_label||'', s.chain||'', s.label||'', s.ci
 function storeMatches(q){
   const words = String(q||'').toLowerCase().split(/\s+/).filter(Boolean);
   const list = STORES.filter(s=>{ const m = storeMeta(s); return words.every(w=>m.includes(w)); });
+  if(GEO.pos){   // nearest physical branches first; branches without coordinates and online branches last
+    return list.sort((a,b)=>{ const da = storeDist(a), db = storeDist(b);
+      if(da===null && db===null) return 0; if(da===null) return 1; if(db===null) return -1; return da-db; });
+  }
   // selected branches first, then the catalogue order
   return list.sort((a,b)=>(SELECTED_STORES.has(String(b.id))?1:0)-(SELECTED_STORES.has(String(a.id))?1:0));
 }
@@ -476,11 +485,51 @@ function toggleStore(id){
   }
   selectionChanged();
 }
+// ---- branch freshness, online/physical kind and (optional) location ----
+// file_date is the date of the chain's price file (dd.mm.yyyy, from the file name); age is counted in whole days on the visitor's device.
+function fileAgeDays(s){
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(s.file_date||''));
+  if(!m) return null;
+  const now = new Date();
+  return Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(+m[3], +m[2]-1, +m[1])) / 86400000);
+}
+function freshness(s){
+  const d = fileAgeDays(s);
+  if(d===null) return {cls:'aging', text:'תאריך עדכון לא ידוע', stale:false};
+  if(d<=0) return {cls:'fresh', text:'עודכן היום', stale:false};
+  if(d===1) return {cls:'fresh', text:'עודכן אתמול', stale:false};
+  if(d<=3) return {cls:'aging', text:`עודכן לפני ${d} ימים`, stale:false};
+  return {cls:'stale', text:`נתונים ישנים · לפני ${d} ימים`, stale:true};
+}
+function isOnline(s){ return s.kind==='online'; }
+const GEO = {pos:null, err:''};   // visitor position lives in memory only; it is never stored or sent anywhere
+function hasCoords(s){ return typeof s.lat==='number' && typeof s.lng==='number'; }
+function distKm(a, b){
+  const R = 6371, rad = x=>x*Math.PI/180, dLat = rad(b.lat-a.lat), dLng = rad(b.lng-a.lng);
+  const q = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(q));
+}
+function storeDist(s){ return (GEO.pos && hasCoords(s) && !isOnline(s)) ? distKm(GEO.pos, s) : null; }
+function fmtDist(d){ return (d<10 ? d.toFixed(1) : String(Math.round(d))) + ' ק"מ (מרחק אווירי)'; }
+function storeBadges(s){
+  const f = freshness(s);
+  return (isOnline(s) ? '<span class="badge online" title="סניף אינטרנט: אין כתובת פיזית. מחירים ואזורי משלוח עשויים להיות שונים מהסניף הפיזי, ודמי משלוח אינם כלולים. בדקו כיסוי באתר הרשת.">אונליין</span>' : '')
+    + `<span class="badge ${f.cls}">${esc(f.text)}</span>`;
+}
+function locateMe(){
+  if(typeof navigator==='undefined' || !navigator.geolocation){ GEO.err = 'הדפדפן לא תומך באיתור מיקום. אפשר לחפש לפי עיר.'; renderStorePicker(); return; }
+  navigator.geolocation.getCurrentPosition(
+    p=>{ GEO.pos = {lat:p.coords.latitude, lng:p.coords.longitude}; GEO.err = ''; STORE_UI.limit = 30; renderStorePicker(); },
+    ()=>{ GEO.err = 'לא הצלחנו לאתר מיקום. אפשר לחפש לפי עיר.'; renderStorePicker(); },
+    {timeout:8000, maximumAge:600000});
+}
 function storeLine(s){ return [s.chain_label||s.chain, s.city, s.address].filter(Boolean).join(' · '); }
 function buildStorePicker(){
   const el = document.getElementById('storePicker');
   el.innerHTML = `<div class="store-chips" id="storeChips"></div>
     <div class="store-panel" id="storePanel">
+      <button type="button" class="more-btn" id="nearBtn" hidden>📍 סניפים לידי</button>
+      <p class="card-meta" id="nearNote"></p>
       <input id="storeQ" type="search" placeholder="חפש רשת או עיר..." autocomplete="off" aria-label="חיפוש סניף לפי רשת או עיר">
       <p class="results-meta" id="storeMeta"></p>
       <div id="storeList"></div>
@@ -492,6 +541,7 @@ function buildStorePicker(){
     else if(t.dataset.open !== undefined){ STORE_UI.open = !STORE_UI.open; renderStorePicker(); }
     else if(t.dataset.more !== undefined){ STORE_UI.limit += 30; renderStorePicker(); }
   });
+  document.getElementById('nearBtn').addEventListener('click', locateMe);
   document.getElementById('storeQ').addEventListener('input', e=>{ STORE_UI.q = e.target.value; STORE_UI.limit = 30; renderStorePicker(); });
 }
 function syncCommon(el, n){
@@ -507,12 +557,14 @@ function renderStorePicker(){
   const cap = STORES.length ? Math.min(MAX_ACTIVE, STORES.length) : MAX_ACTIVE;
   const oneOnly = SELECTED_STORES.size <= 1;
   const chips = STORES.filter(s=>SELECTED_STORES.has(String(s.id))).map(s=>
-    `<button type="button" class="store-pill on" data-tg="${esc(String(s.id))}" ${oneOnly?'disabled title="נדרש לפחות סניף אחד פעיל"':`aria-label="הסר ${esc(s.label)}"`}>✓ ${esc(s.label)}${s.file_date?' · מחירים מ-'+esc(s.file_date):''}${oneOnly?'':' ×'}</button>`).join('');
+    `<button type="button" class="store-pill on" data-tg="${esc(String(s.id))}" ${oneOnly?'disabled title="נדרש לפחות סניף אחד פעיל"':`aria-label="הסר ${esc(s.label)}"`}>✓ ${freshness(s).stale?'⚠ ':''}${esc(s.label)}${isOnline(s)?' · אונליין':''}${s.file_date?' · מחירים מ-'+esc(s.file_date):''}${oneOnly?'':' ×'}</button>`).join('');
   document.getElementById('storeChips').innerHTML = chips +
     `<button type="button" class="store-pill" data-open="1" aria-expanded="${STORE_UI.open?'true':'false'}">${STORE_UI.open?'סגור בחירת סניפים':'+ בחירת סניפים'} (${SELECTED_STORES.size}/${cap})</button>`;
   const panel = document.getElementById('storePanel');
   panel.classList.toggle('open', STORE_UI.open);
   if(!STORE_UI.open) return;
+  document.getElementById('nearBtn').hidden = !STORES.some(hasCoords);
+  document.getElementById('nearNote').textContent = GEO.err || (GEO.pos ? 'מסודר לפי מרחק מהמיקום שלך. המיקום לא נשמר ולא נשלח.' : '');
   const full = SELECTED_STORES.size >= MAX_ACTIVE;
   const list = storeMatches(STORE_UI.q);
   const shown = list.slice(0, STORE_UI.limit);
@@ -521,7 +573,7 @@ function renderStorePicker(){
   document.getElementById('storeList').innerHTML = shown.length ? shown.map(s=>{
     const id = String(s.id), on = SELECTED_STORES.has(id);
     const dis = (!on && full) || (on && SELECTED_STORES.size<=1);
-    return `<div class="price-row ${on?'win':''}"><span class="store-label">${esc(s.label)}<span class="card-meta" style="flex-basis:100%">${esc(storeLine(s))}</span></span><button type="button" class="add-btn ${on?'in-basket':''}" data-tg="${esc(id)}" ${dis?'disabled':''}>${on?'✓ פעיל · הסר':'+ הוסף'}</button></div>`;
+    return `<div class="price-row ${on?'win':''}"><span class="store-label">${esc(s.label)}<span class="card-meta" style="flex-basis:100%">${esc(storeLine(s))}${storeDist(s)!==null?' · '+fmtDist(storeDist(s)):''}</span><span style="flex-basis:100%">${storeBadges(s)}</span></span><button type="button" class="add-btn ${on?'in-basket':''}" data-tg="${esc(id)}" ${dis?'disabled':''}>${on?'✓ פעיל · הסר':'+ הוסף'}</button></div>`;
   }).join('') + (list.length>shown.length?'<button type="button" class="more-btn" data-more="1">הצג עוד</button>':'')
     : '<div class="empty-box">לא נמצאו סניפים.</div>';
 }

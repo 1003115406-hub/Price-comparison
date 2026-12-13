@@ -29,7 +29,8 @@ def main() -> None:
             SELECT s.id, s.chain, s.store_id,
                    COALESCE(NULLIF(s.name, ''), s.chain) AS label,
                    COALESCE(s.city, '') AS city, COALESCE(s.address, '') AS address,
-                   COUNT(pr.gtin) AS item_count
+                   COUNT(pr.gtin) AS item_count,
+                   MAX(pr.fetched_at) AS fetched_at
             FROM stores s
             LEFT JOIN prices pr ON pr.store_pk = s.id
             GROUP BY s.id
@@ -46,6 +47,16 @@ def main() -> None:
                 m = re.search(r"-(\d{4})(\d\d)(\d\d)", pathlib.Path(build_db.latest(src)).name)
                 if m:
                     s["file_date"] = f"{m[3]}.{m[2]}.{m[1]}"
+
+    # kind: online branches have no physical address and are not "near" anyone.
+    # lat/lng come from data/store_geo.json (a one-time geocoding cache, keyed "<chain>-<store_id>"); stores without an entry simply have no coordinates.
+    geo_path = build_db.ROOT / "data" / "store_geo.json"
+    geo = json.loads(geo_path.read_text(encoding="utf-8")) if geo_path.exists() else {}
+    for s in stores:
+        s["kind"] = "online" if s.get("city") == "אינטרנט" else "physical"
+        g = geo.get(f"{s['chain']}-{s['store_id']}")
+        if s["kind"] == "physical" and g and isinstance(g.get("lat"), (int, float)) and isinstance(g.get("lng"), (int, float)):
+            s["lat"], s["lng"], s["geo_quality"] = g["lat"], g["lng"], g.get("quality", "street")
 
     grouped: dict[str, list] = {}
     for r in con.execute(
