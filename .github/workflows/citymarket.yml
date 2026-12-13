@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '10 4 * * *'
+    - cron: '10 7 * * *'
   push:
     paths:
       - 'data/raw/**'
@@ -65,9 +66,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq php-cli php-sqlite3
-          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "
-"; echo substr($out, 0, 1200) . "
-"; if (strlen($out) < 2) exit(1);'
+          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "\n"; echo substr($out, 0, 1200) . "\n"; if (strlen($out) < 2) exit(1);'
 
       - name: Export static data for GitHub Pages
         run: |
