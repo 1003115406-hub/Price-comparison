@@ -1,6 +1,6 @@
-"""Downloads the latest full PriceFull (or PromoFull) file of ONE MatrixCatalog / Nibit branch.
+"""Downloads the latest full PriceFull (or PromoFull) file of ONE LaibCatalog / MatrixCatalog branch.
 
-Portal: http://matrixcatalog.co.il/NBCompetitionRegulations.aspx
+Portals: https://laibcatalog.co.il/ (formerly matrixcatalog.co.il).
 Default chain: Mahsanei HaShuk (7290661400001).
 Usage: python python/matrixcatalog_fetch.py --store 263
 Saves to data/raw/<chain_dir>/<store>/<original file name>.
@@ -19,8 +19,10 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-BASE = "http://matrixcatalog.co.il"
-PORTAL_URL = f"{BASE}/NBCompetitionRegulations.aspx"
+PORTAL_BASES = [
+    "https://laibcatalog.co.il",
+    "http://matrixcatalog.co.il",
+]
 UA = "Mozilla/5.0 (personal price-comparison project)"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -30,18 +32,19 @@ def build_opener():
     return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
 
 
-def fetch_page(opener, url, data=None, referer=None):
+def fetch_page(opener, url, data=None, referer=None, origin=None):
     headers = {"User-Agent": UA}
     if referer:
         headers["Referer"] = referer
-        headers["Origin"] = BASE
+    if origin:
+        headers["Origin"] = origin
     encoded = None
     if data is not None:
         encoded = urllib.parse.urlencode(data).encode("utf-8")
         headers["Content-Type"] = "application/x-www-form-urlencoded"
     req = urllib.request.Request(url, data=encoded, headers=headers)
     with opener.open(req, timeout=60) as resp:
-        return resp.read()
+        return resp.read(), resp.geturl()
 
 
 def _attr(tag_html, name):
@@ -125,11 +128,13 @@ def stamp(name):
     return digits[-1] if digits else ""
 
 
-def find_file_links(page, file_type, chain_id, store):
+def find_file_links(page, base_url, file_type, chain_id, store):
     short_store = store.lstrip("0") or "0"
     ftype_re = re.compile(re.escape(file_type), re.I)
     store_re = re.compile(rf"-0*{re.escape(short_store)}(?:-|\.)")
     candidates = []
+    seen = set()
+
     for raw_href in re.findall(r"""href\s*=\s*["']([^"']+)["']""", page, re.I):
         href = html.unescape(raw_href).replace("\\", "/")
         filename = href.split("?")[0].rstrip("/").split("/")[-1]
@@ -139,15 +144,34 @@ def find_file_links(page, file_type, chain_id, store):
             continue
         if not store_re.search(filename):
             continue
-        abs_url = urllib.parse.urljoin(PORTAL_URL, href)
-        candidates.append((filename, abs_url))
+        abs_url = urllib.parse.urljoin(base_url, href)
+        if abs_url not in seen:
+            seen.add(abs_url)
+            candidates.append((filename, abs_url))
+
+    # Also match plain filenames in JSON/text listings (e.g. laibcatalog /webapi/<chain_id>/)
+    raw_pat = rf"({re.escape(file_type)}[^\"'<>\s/\\]*{re.escape(chain_id)}[^\"'<>\s/\\]*\.(?:xml\.gz|gz|xml))"
+    for filename in re.findall(raw_pat, page, re.I):
+        if not store_re.search(filename):
+            continue
+        abs_url = f"https://laibcatalog.co.il/webapi/{chain_id}/{filename}"
+        if abs_url not in seen:
+            seen.add(abs_url)
+            candidates.append((filename, abs_url))
+
     return candidates
 
 
-def fetch_latest(store, chain_id="7290661400001", chain_name="מחסני השוק", file_type="PriceFull"):
-    opener = build_opener()
-    page = fetch_page(opener, PORTAL_URL).decode("utf-8", "replace")
+def _try_webforms(opener, portal_url, base_origin, store, chain_id, chain_name, file_type):
+    raw, final_url = fetch_page(opener, portal_url)
+    page = raw.decode("utf-8", "replace")
+    cands = find_file_links(page, final_url, file_type, chain_id, store)
+    if cands:
+        return cands, final_url
+
     fields, selects, submits = extract_form(page)
+    if not fields and not selects:
+        return [], final_url
 
     chain_sel = find_select(selects, "chain", "chain")
     if chain_sel:
@@ -158,7 +182,8 @@ def fetch_latest(store, chain_id="7290661400001", chain_name="מחסני השו�
                 postback = dict(fields)
                 postback["__EVENTTARGET"] = chain_sel["name"]
                 postback["__EVENTARGUMENT"] = ""
-                page = fetch_page(opener, PORTAL_URL, data=postback, referer=PORTAL_URL).decode("utf-8", "replace")
+                raw, final_url = fetch_page(opener, final_url, data=postback, referer=final_url, origin=base_origin)
+                page = raw.decode("utf-8", "replace")
                 fields, selects, submits = extract_form(page)
                 chain_sel = find_select(selects, "chain", "chain")
                 if chain_sel:
@@ -191,16 +216,38 @@ def fetch_latest(store, chain_id="7290661400001", chain_name="מחסני השו�
     if search_btn:
         post_data[search_btn[0]] = search_btn[1] or "חפש"
 
-    results_page = fetch_page(opener, PORTAL_URL, data=post_data, referer=PORTAL_URL).decode("utf-8", "replace")
-    candidates = find_file_links(results_page, file_type, chain_id, store)
-    if not candidates:
-        return None, None
+    res_raw, res_url = fetch_page(opener, final_url, data=post_data, referer=final_url, origin=base_origin)
+    results_page = res_raw.decode("utf-8", "replace")
+    return find_file_links(results_page, res_url, file_type, chain_id, store), res_url
 
-    name, url = max(candidates, key=lambda c: stamp(c[0]))
-    print(f"Latest file: {name} | candidates: {len(candidates)}")
-    time.sleep(1)
-    data = fetch_page(opener, url, referer=PORTAL_URL)
-    return name, data
+
+def fetch_latest(store, chain_id="7290661400001", chain_name="מחסני השוק", file_type="PriceFull"):
+    opener = build_opener()
+    last_err = None
+    endpoints = [
+        (f"https://laibcatalog.co.il/webapi/{chain_id}/", "https://laibcatalog.co.il"),
+        ("https://laibcatalog.co.il/NBCompetitionRegulations.aspx", "https://laibcatalog.co.il"),
+        ("https://laibcatalog.co.il/", "https://laibcatalog.co.il"),
+        ("http://matrixcatalog.co.il/NBCompetitionRegulations.aspx", "http://matrixcatalog.co.il"),
+    ]
+    for portal_url, base_origin in endpoints:
+        try:
+            candidates, referer_url = _try_webforms(
+                opener, portal_url, base_origin, store, chain_id, chain_name, file_type
+            )
+            if candidates:
+                name, url = max(candidates, key=lambda c: stamp(c[0]))
+                print(f"Latest file ({portal_url}): {name} | candidates: {len(candidates)}")
+                time.sleep(1)
+                data, _ = fetch_page(opener, url, referer=referer_url)
+                return name, data
+            print(f"No matching {file_type} links at {portal_url}")
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            print(f"Endpoint {portal_url} failed: {exc}")
+            last_err = exc
+    if last_err is not None:
+        raise last_err
+    return None, None
 
 
 def verify_store_id(data, expected_store):
