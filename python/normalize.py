@@ -35,6 +35,15 @@ ING_SYN = {
     "emulsifier": "מתחלב", "emulsifiers": "מתחלב", "מתחלבים": "מתחלב", "מייצבים": "מייצב",
     "מווסתי חומציות": "מווסת חומציות", "חומרי תפיחה": "חומר תפיחה", "ויטמין d": "ויטמין D", "ויטמין b12": "ויטמין B12",
     "sodium chloride": "מלח", "nacl": "מלח", "aqua": "מים", "סוכרים": "סוכר", "sugars": "סוכר",
+    "sodium benzoate": "סודיום בנזואט", "citric acid": "חומצת לימון", "potassium sorbate": "פוטסיום סורבט",
+    "lactic acid": "חומצה לקטית", "ascorbic acid": "חומצה אסקורבית", "parfum": "בושם", "fragrance": "בושם",
+    "glycerin": "גליצרין", "glycerol": "גליצרין", "panthenol": "פנטנול", "tocopherol": "ויטמין E",
+    "xanthan gum": "קסנטן גאם", "guar gum": "גואר גאם", "soy lecithin": "לציטין סויה",
+    "sunflower lecithin": "לציטין חמניות", "sodium hydroxide": "נתרן הידרוקסידי",
+    "cocamidopropyl betaine": "קוקאמידופרופיל בטאין", "sodium laureth sulfate": "סודיום לאורת סולפט",
+    "phenoxyethanol": "פנוקסיאתנול", "benzyl alcohol": "בנזיל אלכוהול", "limonene": "לימונן",
+    "linalool": "לינלול", "citronellol": "ציטרונלול", "coumarin": "קומרין",
+    "propylene glycol": "פרופילן גליקול", "carbomer": "קרבומר",
 }
 
 _EDGE = re.compile(r"^[\s,.\-–]+|[\s,.\-–]+$")
@@ -95,13 +104,67 @@ def norm_info(info):
     return out
 
 
-TYPOS = {"חחלב": "חלב", "רינדר": "קינדר", "פוליורס": "פוליויקס"}
+TYPOS = {
+    "חחלב": "חלב", "רינדר": "קינדר", "פוליורס": "פוליויקס",
+    "איחסון": "אחסון", "בייצים": "ביצים", "פרוטיאין": "פרוטאין",
+    "מבשרת שיניים": "מברשת שיניים", "חומץ בסלמי": "חומץ בלסמי",
+    "קרם יידים": "קרם ידיים", "טיק טק וורוד": "טיק טק ורוד",
+    "סאן בנטטו": "סאן בנדטו", "סוכריות ריבות חלב": "סוכריות ריבת חלב",
+}
+
+_HE_NUM = re.compile(r"([א-ת])(\d)")
+_NUM_UNIT_HE = re.compile(r"(\d)(גרם|ק\"ג|מ\"ל|ליטר|יח'|יחידות|מל\b|גר\b)")
 
 
 def fix_name(s):
+    s = str(s or "")
     for bad, good in TYPOS.items():
-        s = str(s or "").replace(bad, good)
-    return s
+        s = s.replace(bad, good)
+    s = _HE_NUM.sub(r"\1 \2", s)
+    s = _NUM_UNIT_HE.sub(r"\1 \2", s)
+    return " ".join(s.split())
+
+
+_SIZE_WEIGHT_RE = re.compile(
+    r"(?:(\d+(?:\.\d+)?)\s*[*x×]\s*)?(\d+(?:\.\d+)?)\s*"
+    r"(קילוגרם|קילו|קג|מיליליטר|מל|ליטר|גרם|גר|ג|ל)(?![א-ת])"
+)
+_SIZE_UNIT_RE = re.compile(r"(\d+)\s*(?:יחידות|יח|ביצים|ביצי\b)(?![א-ת])")
+_PACK_AFTER_RE = re.compile(r"[*x×]\s*(\d+)\s*(?:יח|יחידות)?(?![א-ת0-9])")
+
+
+def size_from_name(name):
+    """Extract (fam, single_z, pack_count, total_z) from a product name, or None."""
+    s = str(name or "").lower()
+    for ch in ('"', "'", "`", "´", "׳", "״", "’", "‘"):
+        s = s.replace(ch, "")
+    s = s.replace(",", ".")
+    m = _SIZE_WEIGHT_RE.search(s)
+    if m:
+        k = float(m.group(1)) if m.group(1) else 1.0
+        v_raw = float(m.group(2))
+        u = m.group(3)
+        if v_raw > 0:
+            if u in ("קילוגרם", "קילו", "קג"):
+                fam, factor = "g", 1000.0
+            elif u in ("מיליליטר", "מל"):
+                fam, factor = "ml", 1.0
+            elif u in ("ליטר", "ל"):
+                fam, factor = "ml", 1000.0
+            else:
+                fam, factor = "g", 1.0
+            single = v_raw * factor
+            if not m.group(1):
+                pm = _PACK_AFTER_RE.search(s[m.end():m.end() + 12])
+                if pm:
+                    k = float(pm.group(1))
+            pack = int(k) if k == int(k) and k >= 1 else 1
+            return fam, single, pack, single * k
+    mu = _SIZE_UNIT_RE.search(s)
+    if mu and int(mu.group(1)) > 0:
+        cnt = float(int(mu.group(1)))
+        return "u", cnt, 1, cnt
+    return None
 
 
 def fix_liters(infos):

@@ -79,6 +79,7 @@ def main() -> None:
             entry[4].setdefault(str(r["store_pk"]), {}).update(info)
 
     reconcile_units(grouped)
+    reconcile_packs_and_units(grouped)
     write_split(stores, grouped)
     n, q = catalog.publish(catalog.load())
     print(f"Ingredients published: {n} with text, {q} looked up")
@@ -104,6 +105,104 @@ def reconcile_units(grouped):
                     inf["u"] = 'מ"ל'
                 elif inf.get("u") == 'ק"ג':
                     inf["u"] = "ליטר"
+
+def _set_size(info, fam, z):
+    if fam == "g":
+        if z >= 1000 and z % 1000 == 0:
+            info["q"], info["u"] = int(z // 1000), 'ק"ג'
+        else:
+            info["q"], info["u"] = int(z) if z == int(z) else z, "גרם"
+    elif fam == "ml":
+        if z >= 1000 and z % 1000 == 0:
+            info["q"], info["u"] = int(z // 1000), "ליטר"
+        else:
+            info["q"], info["u"] = int(z) if z == int(z) else z, 'מ"ל'
+    elif fam == "u":
+        info["q"], info["u"] = int(z) if z == int(z) else z, "יח'"
+    elif fam == "m":
+        info["q"], info["u"] = int(z) if z == int(z) else z, "מטר"
+    info["f"] = fam
+    info["z"] = int(z) if z == int(z) else z
+
+
+def reconcile_packs_and_units(grouped):
+    """Smart build-time normalization for pack/unit mismatches and wrong unit prices across changing price files."""
+    for e in grouped.values():
+        cname, prices, infos = e[1], e[3], e[4]
+        if not prices:
+            continue
+        p_vals = [v for v in prices.values() if v and v > 0]
+        if not p_vals:
+            continue
+        p_ratio = max(p_vals) / min(p_vals)
+
+        # 1. Fix u=='u' & z==1 placeholders (e.g. 12 eggs marked as q=1)
+        u_others = [inf["z"] for inf in infos.values() if inf.get("f") == "u" and inf.get("z", 0) >= 2]
+        for pk, inf in infos.items():
+            if inf.get("f") == "u" and inf.get("z") == 1 and not inf.get("w"):
+                nm_sz = normalize.size_from_name(inf.get("n") or cname)
+                target_u = None
+                if nm_sz and nm_sz[0] == "u" and nm_sz[1] >= 2:
+                    target_u = nm_sz[1]
+                elif u_others and len(set(u_others)) == 1 and p_ratio < 2.0:
+                    target_u = u_others[0]
+                if target_u:
+                    _set_size(inf, "u", target_u)
+
+        # 2. Multipack name (e.g. 24*156g or 330ml*24) priced as single unit
+        nm_sz = normalize.size_from_name(cname)
+        if nm_sz and nm_sz[0] in ("g", "ml") and nm_sz[2] >= 4:
+            fam, single, pack, total = nm_sz
+            has_single_branch = any(
+                inf.get("f") == fam and inf.get("z") and 0.9 * single <= inf["z"] <= 1.1 * single
+                for inf in infos.values()
+            )
+            single_priced = (min(p_vals) / pack < 150) or (has_single_branch and p_ratio < 3.0)
+            if single_priced:
+                for pk in prices:
+                    inf = infos.setdefault(pk, {})
+                    if not inf.get("f") or (inf.get("f") == fam and inf.get("z", 0) >= 0.9 * total):
+                        _set_size(inf, fam, single)
+
+        # 3. Explicit weight/volume in canonical name vs outlier branch z (e.g. 264g vs 430g)
+        if nm_sz and nm_sz[0] in ("g", "ml") and nm_sz[2] == 1:
+            fam, single = nm_sz[0], nm_sz[1]
+            agree_other = [inf.get("z") for inf in infos.values() if inf.get("f") == fam and inf.get("z")]
+            for pk, inf in infos.items():
+                if inf.get("f") == fam and inf.get("z") and single > 0:
+                    z = inf["z"]
+                    if abs(z - single) / single > 0.15:
+                        # Do not override if it is an exact multipack multiple (2x..24x) or if other branches agree on z
+                        is_mult = z > single and abs(z / single - round(z / single)) < 0.02 and 2 <= round(z / single) <= 24
+                        if not is_mult and sum(1 for oz in agree_other if abs(oz - z) / z <= 0.05) <= 1 or len(set(agree_other)) == 1:
+                            if not is_mult:
+                                _set_size(inf, fam, single)
+
+        # 4. Recompute/verify unit price p & label m
+        for pk, price in prices.items():
+            inf = infos.get(pk)
+            if not inf or inf.get("w") or not price or price <= 0:
+                continue
+            f, z = inf.get("f"), inf.get("z")
+            if f in ("g", "ml", "u", "m") and z and z > 0:
+                if f in ("g", "ml"):
+                    default_m = "ל-100 גרם" if f == "g" else 'ל-100 מ"ל'
+                    if inf.get("m") in ('לק"ג', "לליטר"):
+                        exp_p = round(price / z * 1000)
+                        m_lbl = inf["m"]
+                    else:
+                        exp_p = round(price / z * 100)
+                        m_lbl = default_m
+                elif f == "u":
+                    exp_p = round(price / z)
+                    m_lbl = "ליחידה"
+                else:
+                    exp_p = round(price / z)
+                    m_lbl = "למטר"
+                cur_p = inf.get("p")
+                if not cur_p or cur_p <= 0 or (exp_p > 0 and abs(cur_p - exp_p) / exp_p > 0.15):
+                    inf["p"] = exp_p
+                    inf["m"] = m_lbl
 
 def write_split(stores, grouped):
     """docs/data/: stores.json + prices/<chain>-<store_id>.json per branch (ingredients.json is published by catalog.publish).

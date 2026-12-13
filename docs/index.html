@@ -303,7 +303,7 @@ function loadBasket(){ try{return JSON.parse(localStorage.getItem(BASKET_KEY)||'
 function saveBasket(b){ localStorage.setItem(BASKET_KEY, JSON.stringify(b)); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function prodN(n){ return n===1 ? 'מוצר 1' : `${n.toLocaleString('he-IL')} מוצרים`; }
-const NAME_TYPOS = [['חומץ בסלמי ממודנה','חומץ בלסמי ממודנה'],['מרלבורו גולד 10יחידיות','מרלבורו גולד 10 יחידות'],['קרם יידים','קרם ידיים'],['טיק טק וורוד','טיק טק ורוד'],['סאן בנטטו','סאן בנדטו'],['סוכריות ריבות חלב','סוכריות ריבת חלב'],['מבשרת שיניים','מברשת שיניים']];
+const NAME_TYPOS = [['חומץ בסלמי ממודנה','חומץ בלסמי ממודנה'],['מרלבורו גולד 10יחידיות','מרלבורו גולד 10 יחידות'],['קרם יידים','קרם ידיים'],['טיק טק וורוד','טיק טק ורוד'],['סאן בנטטו','סאן בנדטו'],['סוכריות ריבות חלב','סוכריות ריבת חלב'],['מבשרת שיניים','מברשת שיניים'],['איחסון','אחסון'],['בייצים','ביצים'],['פרוטיאין','פרוטאין']];
 function fixName(s){ if(!s) return s; for(const [b,g] of NAME_TYPOS) if(s.includes(b)) s=s.split(b).join(g); return s; }
 function fmt(a){ return (a/100).toFixed(2) + ' ₪'; }
 function showGtin(g){ g = String(g).replace(/^0+/,''); return g.length<=8 ? g.padStart(8,'0') : (g.length<=13 ? g.padStart(13,'0') : g); }
@@ -559,17 +559,39 @@ function syncBasketUI(){
   if(!keys.length){ bar.classList.remove('show'); return; }
   bar.classList.add('show');
   const units = keys.reduce((s,k)=>s+(b[k].qty||1),0);
+  const titleTxt = `🛒 ${prodN(keys.length)}${units!==keys.length?` (${units} יח')`:''} בסל`;
   if(!ready()){
-    document.getElementById('basketBarTitle').textContent = `🛒 ${prodN(units)} בסל`;
+    document.getElementById('basketBarTitle').textContent = titleTxt;
     document.getElementById('basketBarSub').textContent = 'טוען מחירי סניפים...';
     return;
   }
   const totals = computeStoreTotals(b);
   const best = cheapest(totals);
-  document.getElementById('basketBarTitle').textContent = `🛒 ${prodN(units)} בסל`;
-  document.getElementById('basketBarSub').textContent = best
-    ? `הזול ביותר: ${best.label} (${fmt(best.common)} על ${best.shared===1?'מוצר 1 משותף':`${best.shared} מוצרים משותפים`})`
-    : (totals.length>1 && !totals[0].shared ? 'אין בסל מוצרים שזמינים בכל הסניפים שנבחרו · לחץ לפירוט' : 'לחץ להשוואת סל הקניות');
+  document.getElementById('basketBarTitle').textContent = titleTxt;
+  let subTxt = 'לחץ להשוואת סל הקניות';
+  if(best){
+    subTxt = `הזול ביותר: ${best.label} (${fmt(best.common)} על ${best.shared===1?'מוצר 1 משותף':`${best.shared} מוצרים משותפים`})`;
+  }else if(totals.length>=2){
+    const sh = totals[0].shared;
+    if(sh>0){
+      const sorted = [...totals].sort((a,b)=>a.common-b.common);
+      const low = sorted[0].common;
+      const tied = sorted.filter(t=>t.common===low);
+      const shTxt = sh===1?'מוצר 1 משותף':`${sh} מוצרים משותפים`;
+      subTxt = tied.length===totals.length
+        ? `אותו מחיר בכל הסניפים: ${fmt(low)} על ${shTxt}`
+        : `תיקו במחיר הנמוך (${tied.length} סניפים): ${fmt(low)} על ${shTxt}`;
+    }else{
+      const full = totals.filter(t=>!t.missing).sort((a,b)=>a.total-b.total);
+      if(full.length>1){
+        const tiedFull = full.filter(t=>t.total===full[0].total);
+        subTxt = tiedFull.length>1 ? `תיקו במחיר הנמוך (${tiedFull.length} סניפים): ${fmt(full[0].total)}` : 'לחץ להשוואת סל הקניות';
+      }else{
+        subTxt = 'אין בסל מוצרים שזמינים בכל הסניפים שנבחרו · לחץ לפירוט';
+      }
+    }
+  }
+  document.getElementById('basketBarSub').textContent = subTxt;
 }
 function renderBasketSheet(){
   const b = loadBasket();
@@ -582,15 +604,17 @@ function renderBasketSheet(){
   if(!ready()){ tEl.innerHTML='<div class="empty-box">טוען מחירי סניפים...</div>'; lEl.innerHTML=''; return; }
   const totals = computeStoreTotals(b).sort((a,b)=>a.common-b.common || a.missing-b.missing || a.total-b.total);
   const low = totals[0].common, tied = totals[0].shared>0 ? totals.filter(t=>t.common===low) : [];
+  const isTie = tied.length > 1 && tied.length < totals.length;
   const bestIds = new Set(tied.length && tied.length<totals.length ? tied.map(t=>t.id) : [cheapest(totals)?.id]);
   const sh = totals[0].shared;
+  const badgeTxt = isTie ? 'תיקו במחיר הנמוך' : (sh>0 ? 'זול יותר על המשותפים' : 'הזול מבין הסניפים עם כל הסל');
   const meta = totals.length<2 ? ''
     : sh>0 ? `ההשוואה בין הסניפים נעשית על ${sh===1?'מוצר 1 שנמצא בכולם':`${sh} מוצרים שנמצאים בכולם`}. הסכום הגדול הוא כל מה שזמין בסניף.`
     : totals.filter(t=>!t.missing).length>1 ? 'ההשוואה היא בין הסניפים שבהם כל הסל זמין.' : 'אין בסל מוצרים שנמצאים בכל הסניפים שנבחרו, ולכן אין השוואת מחיר. מוצג סכום המוצרים הזמינים בכל סניף.';
   tEl.innerHTML = (meta?`<p class="results-meta">${meta}</p>`:'') + totals.map(t=>`
     <div class="basket-store-row ${bestIds.has(t.id)?'best':''}">
       <div>
-        <strong>${esc(t.label)}</strong>${bestIds.has(t.id)?` <span class="win-badge">${sh>0?'זול יותר על המשותפים':'הזול מבין הסניפים עם כל הסל'}</span>`:''}
+        <strong>${esc(t.label)}</strong>${bestIds.has(t.id)?` <span class="win-badge">${badgeTxt}</span>`:''}
         <div style="font-size:.76rem;color:#64748b">${t.count===1?`${t.avail} מתוך 1 זמין`:`${t.avail} מתוך ${t.count} מוצרים זמינים`}</div>
         ${t.missing>0?`<div style="font-size:.76rem;color:#b91c1c">${t.missing===1?'חסר מוצר 1 בסניף':`חסרים ${t.missing} מוצרים בסניף`}</div>`:''}
         ${(totals.length>1 && sh>0 && sh<t.avail)?`<div style="font-size:.76rem;color:#64748b">${sh===1?'על המוצר המשותף':`על ${sh} המשותפים`}: ${fmt(t.common)}</div>`:''}
@@ -684,9 +708,11 @@ function nameSize(o){ if(o._sz === undefined) o._sz = sizeFromName(o.n || o.name
 function itemSize(it, sid){
   const x = sid ? it.info[sid] : null;
   const a = (x && x.f && x.z>0 && x.z<=SZ_MAX[x.f]) ? {fam:x.f, v:x.z} : null;
-  const nm = (x && x.n ? nameSize(x) : null) || nameSize(it);
-  if(a && nm) return a.fam===nm.fam ? a : nm;
-  if(a || nm) return a || nm;
+  const xnm = x && x.n ? nameSize(x) : null;
+  const itnm = nameSize(it);
+  if(a && (xnm || itnm)){ const nm = xnm || itnm; return a.fam===nm.fam ? a : nm; }
+  if(a) return a;
+  if(xnm) return xnm;
   if(sid && it.info){
     const others = [];
     for(const k in it.info){
@@ -706,7 +732,7 @@ function itemSize(it, sid){
       }
     }
   }
-  return null;
+  return itnm || null;
 }
 function anySize(it, sids){
   for(const id of sids){ const z = itemSize(it, id); if(z) return z; }
@@ -860,7 +886,7 @@ function altPanel(src){
   const sids = activeStores().map(s=>String(s.id));
   const sb = bestPrice(src, sids), sup = unitPrice(src, sids);
   const basket = loadBasket();
-  const all = altList(src);
+  const all = altList(src).filter(r=>!basket[r.it.gtin]);
   const list = ALT.mode==='cheap'
     ? all.filter(r=>r.pct!=null && r.pct<-0.005 && r.score>=SIM_CHEAP && r.ratio!=null && r.ratio<=SIM_CHEAP_RATIO).sort((a,b)=>a.pct-b.pct || b.score-a.score)
     : all;
@@ -1044,7 +1070,7 @@ function renderCompare(){
   if(!STORES.length){ el.innerHTML=loadingBox(); return; }
   if(!ready()){ el.innerHTML=loadingBox(); return; }
   const AS = activeStores();
-  if(AS.length<2){ el.innerHTML='<div class="empty-box">להשוואה צריך לבחור לפחות שני סניפים (בלשונית חיפוש מוצרים).</div>'; return; }
+  if(AS.length<2){ el.innerHTML='<div class="empty-box">להשוואה צריך לבחור לפחות שני סניפים למעלה.</div>'; return; }
   const [A,B]=cmpPair(), ia=String(A.id), ib=String(B.id);
   if(!CMP.shared){
     CMP.shared=[];
