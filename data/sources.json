@@ -36,5 +36,14 @@
     "glob": "data/raw/shufersal/15/PriceFull*",
     "note": "פורטל שופרסל prices.shufersal.co.il, סניף 15 (יש פ\"ת - רוטשילד). הכתובת רוטשילד 79 אומתה בקובץ Stores של שופרסל (12.12.2026).",
     "keep_names": true
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "034",
+    "name": "רמי לוי פתח תקווה",
+    "address": "הסיבים 37",
+    "city": "פתח תקווה",
+    "glob": "data/raw/ramilevy/034/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 034 (פתח תקווה, הסיבים 37, עיר 7900). המזהה והכתובת נלקחו מרשומת Stores שהמשתמש הדביק ב-13.12.2026. סניף 033 הוא כפר סבא ואינו בשימוש. אין הורדה אוטומטית: המשתמש מעלה PriceFull ל-data/raw/ramilevy/034/. יש לוודא שה-StoreID הפנימי בקובץ הוא 034."
   }
 ]
