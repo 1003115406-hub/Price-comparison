@@ -48,6 +48,7 @@ STORES = {
 }
 MAX_ITEMS_PER_PROMO = 3000          # bigger than this is a store-wide promo, not a product promo
 MAX_RULES_PER_GTIN = 3
+AUDIENCE_ONLY = re.compile(r"תו זהב|מועדון|חברי|גמלא|סטודנט|עובדי|חייל|קשיש|תושב", re.I)  # benefits for a specific audience, not for everyone
 BASKET_CONDITION = re.compile(r"(קני(?:ה|יה)|קניה)\s*מעל|מעל\s*\d+\s*(?:ש\"?ח|₪)|בקנית\s*מעל|מינימום\s*קניה", re.I)
 
 
@@ -181,7 +182,7 @@ def parse(root, today):
         active = (ar.findtext("AdditionalIsActive") if ar is not None else None)
         if coupon.strip() == "1" or (active is not None and active.strip() == "0"):
             continue
-        if tx(p, "PromotionDays") or not club_ok(p) or BASKET_CONDITION.search(desc):
+        if tx(p, "PromotionDays") or not club_ok(p) or BASKET_CONDITION.search(desc) or AUDIENCE_ONLY.search(desc):
             continue
         groups = p.findall("./Groups/Group")
         entries = []   # (itemcode, minq, price, rate)
