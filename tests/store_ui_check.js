@@ -81,5 +81,39 @@ const ddmmyyyy = daysAgo => { const d = new Date(); d.setDate(d.getDate() - days
   // no branch has coordinates: the button stays hidden
   run(`STORES = ${JSON.stringify(S.map(s => { const c = {...s}; delete c.lat; delete c.lng; return c; }))}; GEO.err=''; renderStorePicker();`);
   assert.strictEqual(el('nearBtn').hidden, true, 'near-me button must hide without coordinates');
+  // Stage 2: stale branch must not win "הכי זול" or enter comparison summary without user approval
+  const staleS = [
+    {id:'f-1', chain:'f', chain_label:'F', label:'טרי א', city:'נתניה', address:'a', kind:'physical', file_date:ddmmyyyy(0), item_count:1},
+    {id:'f-2', chain:'f', chain_label:'F', label:'טרי ב', city:'נתניה', address:'b', kind:'physical', file_date:ddmmyyyy(1), item_count:1},
+    {id:'s-1', chain:'s', chain_label:'S', label:'מיושן זול', city:'נתניה', address:'c', kind:'physical', file_date:ddmmyyyy(6), item_count:1},
+  ];
+  const mockItem = {gtin:'7290000000001', name:'חלב 3% טסט', nameLower:'חלב 3% טסט', mfg:'תנובה', prices:{'f-1':800, 'f-2':900, 's-1':500}, info:{}};
+  run(`STORES = ${JSON.stringify(staleS)}; SELECTED_STORES = new Set(['f-1','f-2','s-1']); LOADED.clear(); ['f-1','f-2','s-1'].forEach(x=>LOADED.add(x)); ALL_ITEMS.length = 0; ALL_ITEMS.push(${JSON.stringify(mockItem)}); ITEMS.clear(); ITEMS.set('7290000000001', ALL_ITEMS[0]); INCLUDE_STALE = false;`);
+  el('qInput').value = 'חלב'; el('sortSelect').value = 'rel'; el('commonOnly').checked = false;
+  run('runSearch()');
+  const resHtml = el('resultsArea').innerHTML;
+  assert(resHtml.includes('stale-warn'), 'stale warning banner missing in search');
+  assert(!resHtml.includes('מיושן זול<span class="win-badge">הכי זול</span>'), 'stale branch must not win cheapest in search');
+  assert(resHtml.includes('טרי א<span class="win-badge">הכי זול</span>'), 'fresh branch should win cheapest in search');
+
+  // basket: cheapest ignores stale branch and shows one warning at top of basketTotals
+  run(`saveBasket({'7290000000001':{gtin:'7290000000001', name:'חלב 3% טסט', qty:1}}); syncBasketUI(); renderBasketSheet();`);
+  assert(el('basketBarSub').textContent.includes('טרי א'), 'basket bar should recommend fresh branch, got: ' + el('basketBarSub').textContent);
+  const sheetHtml = el('basketTotals').innerHTML;
+  assert.strictEqual((sheetHtml.match(/stale-warn/g) || []).length, 1, 'basketTotals must have exactly 1 stale warning');
+  assert(!/מיושן זול<\/strong> <span class="win-badge">/.test(sheetHtml), 'stale branch must not get win-badge in basket');
+
+  // compare: stale branch excluded from summary until approved
+  run('CMP.ai=0; CMP.bi=2; CMP.shared=null; CMP.built=false; renderCompare();');
+  const cmpHtml = el('compareView').innerHTML;
+  assert(cmpHtml.includes('stale-warn'), 'compare view missing stale warning');
+  assert(!cmpHtml.includes('cmp-sum'), 'compare summary must be hidden when comparing stale branch without approval');
+  assert(!el('cmpList').innerHTML.includes('הכי זול'), 'compare list must not show cheapest badge for stale pair');
+
+  // user approves stale branches
+  run("setIncludeStale(true); CMP.tab='b'; renderCompare();");
+  assert(el('compareView').innerHTML.includes('cmp-sum'), 'compare summary should show after user approval');
+  assert(el('cmpList').innerHTML.includes('מיושן זול<span class="win-badge">הכי זול</span>'), 'stale branch should win after explicit approval');
+  run('setIncludeStale(false);');
   console.log('store_ui_check: all checks passed');
 })().catch(e => { console.error('FAIL:', e.message); process.exit(1); });
