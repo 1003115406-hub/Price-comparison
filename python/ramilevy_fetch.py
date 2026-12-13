@@ -63,13 +63,15 @@ def fail(code, msg):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--store", required=True, help="Branch number in the portal, e.g. 034")
+    parser.add_argument("--user", default=USER, help="Portal username (default: RamiLevi)")
+    parser.add_argument("--chain-dir", default="ramilevy", help="Subdirectory under data/raw/ (default: ramilevy)")
     args = parser.parse_args()
     store = args.store.lstrip("0")
 
     try:
         page = request(BASE + "/login").decode("utf-8", "replace")
         token = csrf(page)
-        request(BASE + "/login/user", {"username": USER, "password": PASSWORD, "Submit": "Sign in", "csrftoken": token})
+        request(BASE + "/login/user", {"username": args.user, "password": PASSWORD if args.user == USER else "", "Submit": "Sign in", "csrftoken": token})
         page = request(BASE + "/file").decode("utf-8", "replace")
         token = csrf(page)
         form = {
@@ -115,7 +117,7 @@ def main():
     if inner.lstrip("0") != store:
         fail(1, f"STOP: inner StoreID {inner} != requested {args.store}; nothing saved.")
 
-    out = ROOT / "data" / "raw" / "ramilevy" / args.store
+    out = ROOT / "data" / "raw" / args.chain_dir / args.store
     out.mkdir(parents=True, exist_ok=True)
     (out / name).write_bytes(data)
     print("Saved:", out / name)

@@ -45,6 +45,7 @@ STORES = {
     "rami-levy-034": ("rami", "034"),
     "rami-levy-039": ("rami", "039"),
     "city-market-029": ("citymarket", "029"),
+    "freshmarket-022": ("freshmarket", "022"),
 }
 MAX_ITEMS_PER_PROMO = 3000          # bigger than this is a store-wide promo, not a product promo
 MAX_RULES_PER_GTIN = 3
@@ -66,30 +67,38 @@ def to_root(data):
 
 
 # ------------------------------------------------------------------ downloads
-_rami_names = None
+_cerberus_names = {}
 
 
-def rami_listing():
-    global _rami_names
-    if _rami_names is None:
+def cerberus_listing(user):
+    if user not in _cerberus_names:
+        pwd = rl.PASSWORD if user == rl.USER else ""
         page = rl.request(rl.BASE + "/login").decode("utf-8", "replace")
-        rl.request(rl.BASE + "/login/user", {"username": rl.USER, "password": rl.PASSWORD, "Submit": "Sign in", "csrftoken": rl.csrf(page)})
+        rl.request(rl.BASE + "/login/user", {"username": user, "password": pwd, "Submit": "Sign in", "csrftoken": rl.csrf(page)})
         page = rl.request(rl.BASE + "/file").decode("utf-8", "replace")
         form = {"sEcho": "1", "iColumns": "5", "sColumns": ",,,,", "iDisplayStart": "0", "iDisplayLength": "100000",
                 "mDataProp_0": "fname", "mDataProp_1": "typeLabel", "mDataProp_2": "size", "mDataProp_3": "ftime",
                 "mDataProp_4": "", "sSearch": "", "bRegex": "false", "iSortingCols": "0", "cd": "/", "csrftoken": rl.csrf(page)}
         raw = rl.request(rl.BASE + "/file/json/dir", form, {"X-Requested-With": "XMLHttpRequest"}).decode("utf-8", "replace")
-        _rami_names = [(e.get("fname") or e.get("name")) for e in json.loads(raw).get("aaData", []) if isinstance(e, dict)]
-    return _rami_names
+        _cerberus_names[user] = [(e.get("fname") or e.get("name")) for e in json.loads(raw).get("aaData", []) if isinstance(e, dict)]
+    return _cerberus_names[user]
 
 
-def fetch_rami(store):
+def fetch_cerberus(user, store):
     short = store.lstrip("0")
-    names = [n for n in rami_listing() if n.lower().startswith("promofull") and re.search(r"-0*%s-\d" % short, n)]
+    names = [n for n in cerberus_listing(user) if n.lower().startswith("promofull") and re.search(r"-0*%s-\d" % short, n)]
     if not names:
         raise RuntimeError("no PromoFull listed")
     name = max(names, key=lambda n: rl.stamp(n, short))
     return name, rl.request(rl.BASE + "/file/d/" + urllib.parse.quote(name))
+
+
+def fetch_rami(store):
+    return fetch_cerberus(rl.USER, store)
+
+
+def fetch_freshmarket(store):
+    return fetch_cerberus("freshmarket", store)
 
 
 def fetch_shufersal(store):
@@ -120,7 +129,7 @@ def fetch_citymarket(store):
     return name, cm.get(cm.BASE + href)
 
 
-FETCH = {"rami": fetch_rami, "shufersal": fetch_shufersal, "citymarket": fetch_citymarket}
+FETCH = {"rami": fetch_rami, "freshmarket": fetch_freshmarket, "shufersal": fetch_shufersal, "citymarket": fetch_citymarket}
 
 
 # ------------------------------------------------------------------ parsing
