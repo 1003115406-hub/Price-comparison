@@ -1,1 +1,52 @@
-{}
+{
+  "carrefour-407": {
+    "lat": 32.085284,
+    "lng": 34.886924,
+    "quality": "street"
+  },
+  "city-market-029": {
+    "lat": 32.084438,
+    "lng": 34.896946,
+    "quality": "rooftop"
+  },
+  "shufersal-334": {
+    "lat": 32.079588,
+    "lng": 34.884842,
+    "quality": "street"
+  },
+  "shufersal-15": {
+    "lat": 32.081796,
+    "lng": 34.883509,
+    "quality": "street"
+  },
+  "rami-levy-034": {
+    "lat": 32.087991,
+    "lng": 34.856604,
+    "quality": "street"
+  },
+  "freshmarket-022": {
+    "lat": 32.326143,
+    "lng": 34.861853,
+    "quality": "rooftop"
+  },
+  "shufersal-22": {
+    "lat": 32.327191,
+    "lng": 34.85489,
+    "quality": "rooftop"
+  },
+  "shufersal-300": {
+    "lat": 32.039366,
+    "lng": 34.910911,
+    "quality": "city"
+  },
+  "netiv-hachesed-042": {
+    "lat": 32.325234,
+    "lng": 34.85927,
+    "quality": "rooftop"
+  },
+  "mahsanei-hashuk-263": {
+    "lat": 32.320002,
+    "lng": 34.855214,
+    "quality": "rooftop"
+  }
+}
