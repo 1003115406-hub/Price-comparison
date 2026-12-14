@@ -24,6 +24,8 @@ JOBS = [
     ("ramilevy-039", "רמי לוי אונליין (039)", [sys.executable, "python/ramilevy_fetch.py", "--store", "039"], False),
     ("freshmarket-022", "מחסני להב נתניה (022)", [sys.executable, "python/ramilevy_fetch.py", "--store", "022", "--user", "freshmarket", "--chain-dir", "freshmarket"], False),
     ("mahsanei-hashuk-263", "מחסני השוק בנימין נתניה (263)", [sys.executable, "python/matrixcatalog_fetch.py", "--store", "263"], False),
+    ("carrefour-407", "קרפור מרקט חפיף חולון (407)", [sys.executable, "python/carrefour_fetch.py", "--store", "407"], False),
+    ("netiv-hachesed-042", "נתיב החסד נתניה (042)", [sys.executable, "python/netivhachesed_fetch.py", "--store", "042"], False),
 ]
 
 
