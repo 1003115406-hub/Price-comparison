@@ -1,0 +1,81 @@
+name: test-laibcatalog-263
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-branch-263:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch PriceFull and PromoFull for branch 263 only
+        run: |
+          mkdir -p /tmp/laibcatalog-263
+          python - <<'PY'
+          import importlib.util
+          import json
+          import pathlib
+          import sys
+          import traceback
+
+          module_path = pathlib.Path("python/matrixcatalog_fetch.py")
+          spec = importlib.util.spec_from_file_location("matrixcatalog_fetch", module_path)
+          mc = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = mc
+          spec.loader.exec_module(mc)
+
+          out = pathlib.Path("/tmp/laibcatalog-263")
+          report = {"store": "263", "chain_id": "7290661400001", "files": []}
+          for file_type in ("PriceFull", "PromoFull"):
+              print(f"\n=== {file_type} / store 263 ===", flush=True)
+              try:
+                  name, data = mc.fetch_latest(
+                      "263",
+                      chain_id="7290661400001",
+                      chain_name="מחסני השוק",
+                      file_type=file_type,
+                  )
+                  if not name or not data:
+                      raise RuntimeError(f"No {file_type} file returned for store 263")
+                  ok, inner = mc.verify_store_id(data, "263")
+                  if not ok:
+                      raise RuntimeError(f"StoreID mismatch: expected 263, got {inner!r}")
+                  target = out / name
+                  target.write_bytes(data)
+                  report["files"].append({
+                      "type": file_type,
+                      "filename": name,
+                      "bytes": len(data),
+                      "store_id": inner,
+                      "verified": True,
+                  })
+                  print(f"VERIFIED {file_type}: {name} ({len(data)} bytes), StoreID={inner}", flush=True)
+              except Exception as exc:
+                  report["files"].append({
+                      "type": file_type,
+                      "verified": False,
+                      "error": repr(exc),
+                  })
+                  traceback.print_exc()
+                  (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+                  raise
+          (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+          print("\nBoth files downloaded and StoreID verified for branch 263 only.")
+          PY
+      - name: Upload isolated test files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: laibcatalog-263-test
+          path: /tmp/laibcatalog-263/
+          if-no-files-found: warn
+          retention-days: 3
