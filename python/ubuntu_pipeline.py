@@ -1,0 +1,149 @@
+"""Smart Ubuntu worker pipeline for Price-comparison.
+
+Runs the full heavy workload on the Ubuntu server:
+1. Fetch latest raw XML/GZ price files from Israeli retail portals (smart_fetch.py)
+2. Check build fingerprint + presence of data/prices.db & docs/data/stores.json
+3. Run Python unit tests (tests/test_*.py)
+4. Build & compact data/prices.db (build_db.py + VACUUM + PRAGMA integrity_check)
+5. Export static JSONs, ingredients, categories & quality report (export_static.py)
+6. Update public promotions (promos.py, non-fatal)
+7. Validate exported JSONs & run Node UI/logic checks (if node is installed)
+8. Save docs/data/build_fingerprint.txt only after all checks pass
+
+GitHub then only stores code, data/prices.db, docs/data/*.json, and serves GitHub Pages.
+"""
+import argparse
+import json
+import pathlib
+import shutil
+import sqlite3
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PY = sys.executable
+DB_PATH = ROOT / "data" / "prices.db"
+SOURCES_PATH = ROOT / "data" / "sources.json"
+STORES_JSON = ROOT / "docs" / "data" / "stores.json"
+FINGERPRINT_TXT = ROOT / "docs" / "data" / "build_fingerprint.txt"
+
+
+def run_step(name: str, cmd: list[str], check: bool = True) -> int:
+    print(f"\n==> [{name}] {' '.join(cmd)}", flush=True)
+    res = subprocess.run(cmd, cwd=str(ROOT))
+    if check and res.returncode != 0:
+        raise RuntimeError(f"Step '{name}' failed with exit code {res.returncode}")
+    return res.returncode
+
+
+def verify_db() -> None:
+    assert DB_PATH.exists(), f"{DB_PATH} was not created"
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
+        assert integrity == "ok", f"SQLite integrity_check failed: {integrity}"
+        conn.execute("VACUUM")
+        stores = conn.execute("SELECT chain, store_id FROM stores").fetchall()
+        products = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+        prices = conn.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+    finally:
+        conn.close()
+
+    allowed = {
+        (s["chain"], str(s["store_id"]))
+        for s in json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
+    }
+    actual = {(r[0], str(r[1])) for r in stores}
+    assert actual, "No stores loaded into data/prices.db"
+    assert actual <= allowed, f"Unexpected stores in DB: {actual - allowed}"
+    assert products > 0 and prices > 0, "No usable products/prices loaded"
+
+    size_mb = DB_PATH.stat().st_size / (1024 * 1024)
+    print(f"DB verified: {len(actual)} stores, {products:,} products, {prices:,} prices ({size_mb:.2f} MB)")
+    if size_mb > 95:
+        raise RuntimeError(f"data/prices.db is {size_mb:.1f} MB, dangerously close to GitHub's 100 MB limit")
+    if size_mb > 70:
+        print(f"WARNING: data/prices.db is {size_mb:.1f} MB (GitHub limit is 100 MB)", file=sys.stderr)
+
+
+def verify_pages_data() -> None:
+    meta = json.loads(STORES_JSON.read_text(encoding="utf-8"))
+    stores = meta.get("stores", [])
+    assert stores, "Pages export has no stores"
+    allowed_ids = {str(s["store_id"]) for s in json.loads(SOURCES_PATH.read_text(encoding="utf-8"))}
+    ids = {str(s["store_id"]) for s in stores}
+    assert ids <= allowed_ids, f"Unexpected store IDs in Pages data: {ids - allowed_ids}"
+
+    total = 0
+    for s in stores:
+        p = ROOT / "docs" / "data" / s["file"]
+        assert p.exists(), f"Missing exported price file: {p}"
+        rows = json.loads(p.read_text(encoding="utf-8"))["rows"]
+        assert rows, f"Empty exported price file: {s['file']}"
+        assert len(rows) == s["item_count"], f"{s['file']}: {len(rows)} rows != item_count {s['item_count']}"
+        total += len(rows)
+
+    for req in ("ingredients.json", "categories.json"):
+        assert (ROOT / "docs" / "data" / req).exists(), f"Missing docs/data/{req}"
+    print(f"Pages data verified: {len(stores)} stores, {total:,} prices")
+
+
+def run_node_tests() -> None:
+    node = shutil.which("node")
+    if not node:
+        print("\n==> [node-tests] SKIPPED (node not installed on this machine)")
+        return
+    checks = [
+        [node, "tests/page_harness.js", "docs/index.html", "docs", "/tmp/page-harness.json"],
+        [node, "tests/store_ui_check.js", "docs/index.html", "docs"],
+        [node, "tests/store_picker_check.js", "docs/index.html", "docs"],
+        [node, "tests/categories_check.js", "docs/index.html", "docs"],
+        [node, "tests/promos_check.js", "docs/index.html", "docs"],
+    ]
+    for cmd in checks:
+        run_step(pathlib.Path(cmd[1]).name, cmd)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Smart Ubuntu pipeline: fetch -> DB -> validate -> export -> test")
+    ap.add_argument("--skip-fetch", action="store_true", help="Skip smart_fetch.py and build from existing data/raw")
+    ap.add_argument("--skip-promos", action="store_true", help="Skip promos.py")
+    ap.add_argument("--force", action="store_true", help="Force full DB rebuild & export even if fingerprint matches")
+    ap.add_argument("--retries", type=int, default=3, help="Retries for smart_fetch.py")
+    args = ap.parse_args()
+
+    if not args.skip_fetch:
+        run_step("smart_fetch", [PY, "python/smart_fetch.py", "--retries", str(args.retries)])
+
+    sys.path.insert(0, str(ROOT / "python"))
+    import build_fingerprint  # noqa: E402
+
+    current_fp = build_fingerprint.compute()
+    stored_fp = FINGERPRINT_TXT.read_text(encoding="utf-8").strip() if FINGERPRINT_TXT.is_file() else ""
+    needs_build = args.force or (current_fp != stored_fp) or (not DB_PATH.is_file()) or (not STORES_JSON.is_file())
+
+    if not needs_build:
+        print(f"\nNo input changes detected (fingerprint {current_fp[:12]}...) and DB + JSONs exist. Skipping rebuild.")
+        return 0
+
+    run_step("unit-tests", [PY, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"])
+    run_step("build_db", [PY, "python/build_db.py"])
+    verify_db()
+    run_step("export_static", [PY, "python/export_static.py"])
+
+    if not args.skip_promos:
+        rc = run_step("promos", [PY, "python/promos.py"], check=False)
+        if rc != 0:
+            print("WARNING: promos.py exited non-zero; continuing with price publish", file=sys.stderr)
+
+    verify_pages_data()
+    run_node_tests()
+
+    FINGERPRINT_TXT.parent.mkdir(parents=True, exist_ok=True)
+    FINGERPRINT_TXT.write_text(current_fp + "\n", encoding="utf-8")
+    print(f"\nPipeline succeeded! Recorded fingerprint {current_fp[:12]}...")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

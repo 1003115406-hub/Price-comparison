@@ -1,5 +1,9 @@
 name: refresh-store-prices
 
+# Primary fetching, SQLite DB build, validation, and static JSON export run on the Ubuntu server
+# via `python3 python/ubuntu_pipeline.py` and are pushed directly to `main` (including data/prices.db
+# and docs/data/**). This workflow is kept strictly as a manual fallback so GitHub Actions minutes
+# are not spent on scheduled or push-triggered rebuilds.
 on:
   workflow_dispatch:
     inputs:
@@ -11,12 +15,6 @@ on:
         description: 'Run price fetch from GitHub runner (normally handled by Ubuntu server)'
         type: boolean
         default: false
-  schedule:
-    - cron: '23 4 * * *'
-    - cron: '37 7 * * *'
-  push:
-    paths:
-      - 'data/raw/**'
 
 permissions:
   contents: write
@@ -38,111 +36,23 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r python/requirements.txt
 
-      - name: Test price-file importer and matching
-        run: python -m unittest discover -s tests -p 'test_*.py'
-
-      - name: Smart daily fetch (only when explicitly requested via run_fetch)
-        if: github.event_name == 'workflow_dispatch' && inputs.run_fetch
-        run: python python/smart_fetch.py --retries 3
-
-      - name: Check whether any build input changed (fingerprint)
-        id: fp
-        env:
-          FORCE_REBUILD: ${{ github.event.inputs.force_rebuild }}
-        run: python python/build_fingerprint.py
-
-      - name: Build database from the configured target branches
-        if: steps.fp.outputs.changed == 'true'
-        run: python python/build_db.py
-
-      - name: Verify that only the selected branches were loaded
-        if: steps.fp.outputs.changed == 'true'
+      - name: Run smart Ubuntu/fallback pipeline
         run: |
-          python - <<'PY'
-          import sqlite3
-          from pathlib import Path
+          ARGS="--force"
+          if [ "${{ github.event.inputs.run_fetch }}" != "true" ]; then
+            ARGS="$ARGS --skip-fetch"
+          fi
+          python python/ubuntu_pipeline.py $ARGS
 
-          db_path = Path("data/prices.db")
-          assert db_path.exists(), "Database was not created"
-          db = sqlite3.connect(db_path)
-          stores = db.execute(
-              "SELECT chain, store_id, name, address, city FROM stores ORDER BY chain, store_id"
-          ).fetchall()
-          products = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
-          prices = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
-          import json
-          allowed = {(s["chain"], str(s["store_id"])) for s in json.loads(Path("data/sources.json").read_text(encoding="utf-8"))}
-          actual = {(row[0], row[1]) for row in stores}
-          print("STORES:", stores)
-          print("PRODUCTS:", products)
-          print("PRICES:", prices)
-          assert stores, "No target price files found. Add at least one configured price file."
-          assert actual <= allowed, f"Unexpected stores loaded: {actual - allowed}"
-          assert products > 0 and prices > 0, "No usable prices loaded"
-          PY
-
-      - name: Check PHP search endpoint
-        if: steps.fp.outputs.changed == 'true'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq php-cli php-sqlite3
-          php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "\n"; echo substr($out, 0, 1200) . "\n"; if (strlen($out) < 2) exit(1);'
-
-      - name: Export static data for GitHub Pages
-        if: steps.fp.outputs.changed == 'true'
-        run: python python/export_static.py
-
-      - name: Verify Pages data
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          meta = json.loads(Path("docs/data/stores.json").read_text(encoding="utf-8"))
-          stores = meta["stores"]
-          ids = {str(s["store_id"]) for s in stores}
-          allowed_ids = {str(s["store_id"]) for s in json.loads(Path("data/sources.json").read_text(encoding="utf-8"))}
-          assert ids <= allowed_ids, f"Unexpected store IDs in Pages data: {ids - allowed_ids}"
-          assert stores, "Pages export has no stores"
-          total = 0
-          for s in stores:
-              rows = json.loads(Path("docs/data", s["file"]).read_text(encoding="utf-8"))["rows"]
-              assert rows, f"Empty price file: {s['file']}"
-              assert len(rows) == s["item_count"], f"{s['file']}: {len(rows)} rows, expected {s['item_count']}"
-              total += len(rows)
-          assert Path("docs/data/ingredients.json").exists(), "ingredients.json missing"
-          print(f"Pages export: {len(stores)} stores, {total} prices")
-          PY
-
-      - name: Test browser search, comparison and branch-local products
-        run: node tests/page_harness.js docs/index.html docs /tmp/page-harness.json
-
-      - name: Test branch picker (freshness, online kind, distance)
-        run: node tests/store_ui_check.js docs/index.html docs
-
-      - name: Update promotions (public, non-club promos only)
-        continue-on-error: true
-        run: python python/promos.py
-
-      - name: Record fingerprint of this successful build
-        if: steps.fp.outputs.changed == 'true'
-        run: echo "${{ steps.fp.outputs.fingerprint }}" > docs/data/build_fingerprint.txt
-
-      - name: Publish updated data to Pages source branch
+      - name: Publish updated DB and Pages data to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data
+          git add data/prices.db docs/data
           if git diff --cached --quiet; then
-            echo "Pages data is already up to date"
+            echo "DB and Pages data are already up to date"
           else
-            git commit -m "data: refresh daily store prices"
+            git commit -m "data: refresh daily store prices (manual workflow)"
             git pull --rebase
             git push
           fi
-
-      - uses: actions/upload-artifact@v4
-        if: steps.fp.outputs.changed == 'true'
-        with:
-          name: selected-stores-prices-db
-          path: data/prices.db
-          retention-days: 14
