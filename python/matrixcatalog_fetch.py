@@ -9,6 +9,7 @@ Exit codes: 0 ok | 1 inner <StoreID> mismatch | 2 no file found | 3 portal/netwo
 import argparse
 import gzip
 import html
+import json
 import http.cookiejar
 import pathlib
 import re
@@ -253,13 +254,55 @@ def _try_webforms(opener, portal_url, base_origin, store, chain_id, chain_name, 
     return links, res_url
 
 
+def _try_webapi(opener, chain_id, store, file_type):
+    api_url = f"https://laibcatalog.co.il/webapi/api/getfiles?edi={urllib.parse.quote(chain_id)}"
+    referer = "https://laibcatalog.co.il/mshuk/index.html"
+    raw, _ = fetch_page(opener, api_url, referer=referer, origin="https://laibcatalog.co.il")
+    items = json.loads(raw.decode("utf-8", "replace"))
+    if not isinstance(items, list):
+        return [], referer
+    short_store = store.lstrip("0") or "0"
+    ftype_low = file_type.lower()
+    store_re = re.compile(rf"-0*{re.escape(short_store)}(?:-|\.)")
+    cands = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        fname = (item.get("fileName") or "").strip()
+        if not fname:
+            continue
+        # Match exact PriceFull / PromoFull (not Price/Promo partial files)
+        if not fname.lower().startswith(ftype_low):
+            continue
+        branch_num = str(item.get("branchNumber") or "").strip().lstrip("0") or "0"
+        if branch_num != short_store and not store_re.search(fname):
+            continue
+        dl_url = f"https://laibcatalog.co.il/webapi/{urllib.parse.quote(chain_id)}/{urllib.parse.quote(fname)}"
+        cands.append((fname, dl_url))
+    return cands, referer
+
+
 def fetch_latest(store, chain_id="7290661400001", chain_name="מחסני השוק", file_type="PriceFull"):
     opener = build_opener()
     last_err = None
+
+    # Primary: JSON API used by https://laibcatalog.co.il/mshuk/index.html
+    try:
+        candidates, referer_url = _try_webapi(opener, chain_id, store, file_type)
+        if candidates:
+            name, url = max(candidates, key=lambda c: stamp(c[0]))
+            print(f"Latest file (laibcatalog webapi): {name} | candidates: {len(candidates)}")
+            data, _ = fetch_page(opener, url, referer=referer_url)
+            return name, data
+        print(f"No matching {file_type} links in laibcatalog webapi for branch {store}")
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        print(f"laibcatalog webapi failed: {exc}")
+        last_err = exc
+
+    # Fallback: legacy ASP.NET WebForms portal
     endpoints = [
         ("https://laibcatalog.co.il/NBCompetitionRegulations.aspx", "https://laibcatalog.co.il"),
         ("https://laibcatalog.co.il/", "https://laibcatalog.co.il"),
-        (f"https://laibcatalog.co.il/webapi/{chain_id}/", "https://laibcatalog.co.il"),
     ]
     for portal_url, base_origin in endpoints:
         try:
