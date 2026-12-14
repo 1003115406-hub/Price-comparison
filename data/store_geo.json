@@ -393,5 +393,105 @@
     "lat": 32.677561,
     "lng": 35.240543,
     "quality": "street"
+  },
+  "mahsanei-hashuk-246": {
+    "lat": 32.295231,
+    "lng": 34.846504,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-247": {
+    "lat": 32.283555,
+    "lng": 34.853826,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-262": {
+    "lat": 32.342432,
+    "lng": 34.859773,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-264": {
+    "lat": 32.274734,
+    "lng": 34.847959,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-289": {
+    "lat": 32.336425,
+    "lng": 34.851831,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-261": {
+    "lat": 31.963046,
+    "lng": 34.794684,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-277": {
+    "lat": 31.98373,
+    "lng": 34.78217,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-290": {
+    "lat": 32.182663,
+    "lng": 34.939447,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-083": {
+    "lat": 32.076397,
+    "lng": 34.846214,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-091": {
+    "lat": 32.090184,
+    "lng": 34.821039,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-054": {
+    "lat": 31.902762,
+    "lng": 34.808383,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-265": {
+    "lat": 31.897852,
+    "lng": 34.821512,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-052": {
+    "lat": 31.898858,
+    "lng": 35.009665,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-072": {
+    "lat": 31.798666,
+    "lng": 34.662781,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-260": {
+    "lat": 31.792725,
+    "lng": 34.655022,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-244": {
+    "lat": 31.877922,
+    "lng": 34.735494,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-245": {
+    "lat": 31.806,
+    "lng": 34.785092,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-202": {
+    "lat": 31.78016,
+    "lng": 35.188401,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-203": {
+    "lat": 31.766606,
+    "lng": 35.209138,
+    "quality": "street"
+  },
+  "mahsanei-hashuk-001": {
+    "lat": 31.237399,
+    "lng": 34.791876,
+    "quality": "street"
   }
 }

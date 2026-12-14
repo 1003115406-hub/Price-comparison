@@ -792,5 +792,185 @@
     "glob": "data/raw/shufersal/281/PriceFull*",
     "note": "פורטל שופרסל prices.shufersal.co.il, סניף 281 (דיל מגדל העמק- המדע, שד' מדע 77, עיר 874, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
     "keep_names": true
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "246",
+    "name": "מחסני השוק חפץ חיים נתניה",
+    "address": "חפץ חיים 4",
+    "city": "נתניה",
+    "glob": "data/raw/mahsanei-hashuk/246/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 246 (חפץ חיים 4, נתניה). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "247",
+    "name": "מחסני השוק לב יסמין נתניה",
+    "address": "פנחס ליבון 18",
+    "city": "נתניה",
+    "glob": "data/raw/mahsanei-hashuk/247/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 247 (פנחס ליבון 18, נתניה). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "262",
+    "name": "מחסני השוק ויצמן נתניה",
+    "address": "הרצוג 23",
+    "city": "נתניה",
+    "glob": "data/raw/mahsanei-hashuk/262/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 262 (הרצוג 23, נתניה). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "264",
+    "name": "מחסני השוק פולג נתניה",
+    "address": "אמנון ותמר 6",
+    "city": "נתניה",
+    "glob": "data/raw/mahsanei-hashuk/264/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 264 (אמנון ותמר 6, נתניה). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "289",
+    "name": "מחסני השוק ניצה נתניה",
+    "address": "שדרות ניצה 8",
+    "city": "נתניה",
+    "glob": "data/raw/mahsanei-hashuk/289/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 289 (שדרות ניצה 8, נתניה). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "261",
+    "name": "מחסני השוק ראשון לציון",
+    "address": "השדה 12",
+    "city": "ראשון לציון",
+    "glob": "data/raw/mahsanei-hashuk/261/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 261 (השדה 12, ראשון לציון). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "277",
+    "name": "מחסני השוק הראשונים ראשל\"צ",
+    "address": "הנחשול 30",
+    "city": "ראשון לציון",
+    "glob": "data/raw/mahsanei-hashuk/277/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 277 (הנחשול 30, ראשון לציון). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "290",
+    "name": "מחסני השוק כפר סבא",
+    "address": "לוי אשכול 37",
+    "city": "כפר סבא",
+    "glob": "data/raw/mahsanei-hashuk/290/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 290 (לוי אשכול 37, כפר סבא). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "083",
+    "name": "מחסני השוק גבעת שמואל",
+    "address": "דוד בן גוריון 18",
+    "city": "גבעת שמואל",
+    "glob": "data/raw/mahsanei-hashuk/083/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 083 (דוד בן גוריון 18, גבעת שמואל). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "091",
+    "name": "מחסני השוק ז'בוטינסקי רמת גן",
+    "address": "ז'בוטינסקי 128",
+    "city": "רמת גן",
+    "glob": "data/raw/mahsanei-hashuk/091/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 091 (ז'בוטינסקי 128, רמת גן). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "054",
+    "name": "מחסני השוק רחובות הנשיא",
+    "address": "הכרמל 76",
+    "city": "רחובות",
+    "glob": "data/raw/mahsanei-hashuk/054/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 054 (הכרמל 76, רחובות). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "265",
+    "name": "מחסני השוק רחובות גורודצקי",
+    "address": "גורודסקי 51",
+    "city": "רחובות",
+    "glob": "data/raw/mahsanei-hashuk/265/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 265 (גורודסקי 51, רחובות). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "052",
+    "name": "מחסני השוק מודיעין",
+    "address": "עמק דותן 24",
+    "city": "מודיעין",
+    "glob": "data/raw/mahsanei-hashuk/052/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 052 (עמק דותן 24, מודיעין). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "072",
+    "name": "מחסני השוק הפלמ\"ח אשדוד",
+    "address": "הפלמ\"ח 20",
+    "city": "אשדוד",
+    "glob": "data/raw/mahsanei-hashuk/072/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 072 (הפלמ\"ח 20, אשדוד). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "260",
+    "name": "מחסני השוק אשדוד דב גור",
+    "address": "דב גור 27",
+    "city": "אשדוד",
+    "glob": "data/raw/mahsanei-hashuk/260/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 260 (דב גור 27, אשדוד). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "244",
+    "name": "מחסני השוק יבנה",
+    "address": "האגוז 2",
+    "city": "יבנה",
+    "glob": "data/raw/mahsanei-hashuk/244/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 244 (האגוז 2, יבנה). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "245",
+    "name": "מחסני השוק גדרה",
+    "address": "מנחם בגין 40",
+    "city": "גדרה",
+    "glob": "data/raw/mahsanei-hashuk/245/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 245 (מנחם בגין 40, גדרה). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "202",
+    "name": "מחסני השוק בית הכרם ירושלים",
+    "address": "כיכר דניה 1",
+    "city": "ירושלים",
+    "glob": "data/raw/mahsanei-hashuk/202/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 202 (כיכר דניה 1, ירושלים). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "203",
+    "name": "מחסני השוק הפלמ\"ח ירושלים",
+    "address": "הפלמח 42",
+    "city": "ירושלים",
+    "glob": "data/raw/mahsanei-hashuk/203/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 203 (הפלמח 42, ירושלים). אומת בקובץ Stores7290661400001."
+  },
+  {
+    "chain": "mahsanei-hashuk",
+    "store_id": "001",
+    "name": "מחסני השוק באר שבע בית אשל",
+    "address": "בית אשל 1",
+    "city": "באר שבע",
+    "glob": "data/raw/mahsanei-hashuk/001/[Pp]rice[Ff]ull*",
+    "note": "מחסני השוק (קוד רשת 7290661400001), סניף 001 (בית אשל 1, באר שבע). אומת בקובץ Stores7290661400001."
   }
 ]
