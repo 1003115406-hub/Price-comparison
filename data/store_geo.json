@@ -198,5 +198,205 @@
     "lat": 31.278492,
     "lng": 34.799077,
     "quality": "street"
+  },
+  "shufersal-765": {
+    "lat": 31.747,
+    "lng": 34.9881,
+    "quality": "city"
+  },
+  "shufersal-611": {
+    "lat": 32.0807,
+    "lng": 34.8338,
+    "quality": "city"
+  },
+  "shufersal-610": {
+    "lat": 31.7683,
+    "lng": 35.2137,
+    "quality": "city"
+  },
+  "shufersal-609": {
+    "lat": 32.0522,
+    "lng": 34.9511,
+    "quality": "city"
+  },
+  "shufersal-608": {
+    "lat": 31.7683,
+    "lng": 35.2137,
+    "quality": "city"
+  },
+  "shufersal-607": {
+    "lat": 31.9333,
+    "lng": 35.0417,
+    "quality": "city"
+  },
+  "shufersal-606": {
+    "lat": 31.747,
+    "lng": 34.9881,
+    "quality": "city"
+  },
+  "shufersal-593": {
+    "lat": 31.7317,
+    "lng": 34.7239,
+    "quality": "city"
+  },
+  "shufersal-499": {
+    "lat": 32.6078,
+    "lng": 35.2897,
+    "quality": "city"
+  },
+  "shufersal-496": {
+    "lat": 31.7683,
+    "lng": 35.2137,
+    "quality": "city"
+  },
+  "shufersal-364": {
+    "lat": 31.7683,
+    "lng": 35.2137,
+    "quality": "city"
+  },
+  "shufersal-349": {
+    "lat": 32.9646,
+    "lng": 35.496,
+    "quality": "city"
+  },
+  "shufersal-295": {
+    "lat": 32.0807,
+    "lng": 34.8338,
+    "quality": "city"
+  },
+  "shufersal-234": {
+    "lat": 31.747,
+    "lng": 34.9881,
+    "quality": "city"
+  },
+  "shufersal-219": {
+    "lat": 32.0807,
+    "lng": 34.8338,
+    "quality": "city"
+  },
+  "shufersal-133": {
+    "lat": 31.6989,
+    "lng": 35.1156,
+    "quality": "city"
+  },
+  "shufersal-111": {
+    "lat": 32.7922,
+    "lng": 35.5312,
+    "quality": "city"
+  },
+  "shufersal-81": {
+    "lat": 31.9333,
+    "lng": 35.0417,
+    "quality": "city"
+  },
+  "shufersal-73": {
+    "lat": 31.8044,
+    "lng": 34.6553,
+    "quality": "city"
+  },
+  "shufersal-62": {
+    "lat": 32.7486,
+    "lng": 35.0989,
+    "quality": "city"
+  },
+  "shufersal-314": {
+    "lat": 32.794,
+    "lng": 34.9896,
+    "quality": "city"
+  },
+  "shufersal-307": {
+    "lat": 32.8067,
+    "lng": 35.1056,
+    "quality": "city"
+  },
+  "shufersal-306": {
+    "lat": 32.794,
+    "lng": 34.9896,
+    "quality": "city"
+  },
+  "shufersal-288": {
+    "lat": 31.8928,
+    "lng": 34.8113,
+    "quality": "city"
+  },
+  "shufersal-207": {
+    "lat": 32.0292,
+    "lng": 34.8578,
+    "quality": "city"
+  },
+  "shufersal-78": {
+    "lat": 31.7683,
+    "lng": 35.2137,
+    "quality": "city"
+  },
+  "shufersal-21": {
+    "lat": 31.7683,
+    "lng": 35.2137,
+    "quality": "city"
+  },
+  "shufersal-854": {
+    "lat": 32.7219,
+    "lng": 35.1275,
+    "quality": "city"
+  },
+  "shufersal-790": {
+    "lat": 31.9292,
+    "lng": 34.8656,
+    "quality": "city"
+  },
+  "shufersal-361": {
+    "lat": 32.6714,
+    "lng": 35.2406,
+    "quality": "city"
+  },
+  "shufersal-359": {
+    "lat": 32.794,
+    "lng": 34.9896,
+    "quality": "city"
+  },
+  "shufersal-357": {
+    "lat": 32.2756,
+    "lng": 34.9125,
+    "quality": "city"
+  },
+  "shufersal-350": {
+    "lat": 32.434,
+    "lng": 34.9197,
+    "quality": "city"
+  },
+  "shufersal-344": {
+    "lat": 33.0167,
+    "lng": 35.2708,
+    "quality": "city"
+  },
+  "shufersal-342": {
+    "lat": 32.9194,
+    "lng": 35.2961,
+    "quality": "city"
+  },
+  "shufersal-339": {
+    "lat": 32.7922,
+    "lng": 35.5312,
+    "quality": "city"
+  },
+  "shufersal-312": {
+    "lat": 32.794,
+    "lng": 34.9896,
+    "quality": "city"
+  },
+  "shufersal-290": {
+    "lat": 32.084,
+    "lng": 34.8878,
+    "quality": "city"
+  },
+  "shufersal-282": {
+    "lat": 31.7683,
+    "lng": 35.2137,
+    "quality": "city"
+  },
+  "shufersal-281": {
+    "lat": 32.6714,
+    "lng": 35.2406,
+    "quality": "city"
   }
 }
