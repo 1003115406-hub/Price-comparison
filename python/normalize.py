@@ -54,9 +54,18 @@ _MFG_EY = re.compile(r"(?:^|\s)עי(?=\s|$)")
 _MFG_BAM = re.compile(r"(?:^|\s)בעמ(?=\s|$)")
 
 
+_BIDI_RE = re.compile(r"[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
+
+
+def _clean_text(s):
+    s = _BIDI_RE.sub("", str(s or ""))
+    s = s.replace("''", '"').replace("״", '"').replace("׳", "'")
+    return " ".join(s.split())
+
+
 def clean_mfg(s):
-    s = _EDGE.sub("", str(s or "")).strip()
-    if not s or s in ("כללי", "לא ידוע"):
+    s = _EDGE.sub("", _clean_text(s)).strip()
+    if not s or s in ("כללי", "לא ידוע", "אחר"):
         return ""
     s = _MFG_EY.sub(lambda m: m.group(0).replace("עי", 'ע"י'), s)
     s = _MFG_BAM.sub(lambda m: m.group(0).replace("בעמ", 'בע"מ'), s)
@@ -71,6 +80,8 @@ def per_label(m):
 
 
 def _num(x):
+    if isinstance(x, str):
+        x = x.strip().replace(",", ".")
     try:
         v = float(x)
     except (TypeError, ValueError):
@@ -111,6 +122,7 @@ TYPOS = {
     "קרם יידים": "קרם ידיים", "טיק טק וורוד": "טיק טק ורוד",
     "סאן בנטטו": "סאן בנדטו", "סוכריות ריבות חלב": "סוכריות ריבת חלב",
     "נוטל לקטוז": "נטול לקטוז", "דל לקטזו": "דל לקטוז",
+    "סופרגודס שמיים": "סופרגוד שמיים",
 }
 
 _HE_NUM = re.compile(r"([א-ת])(\d)")
@@ -120,7 +132,7 @@ _TRUNC_MAP = {"ליט": "ליטר", "גר": "גרם", "מל": 'מ"ל', "יח": "
 
 
 def fix_name(s):
-    s = str(s or "")
+    s = re.sub(r"^[\\/]+", "", _clean_text(s))
     for bad, good in TYPOS.items():
         s = s.replace(bad, good)
     s = _HE_NUM.sub(r"\1 \2", s)

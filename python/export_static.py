@@ -75,7 +75,7 @@ def main() -> None:
             continue
         gtin = r["gtin"]
         entry = grouped.get(gtin)
-        cname = re.sub(r"^[\\/]+", "", (r["name"] or "").strip()).replace("סופרגודס שמיים", "סופרגוד שמיים")
+        cname = normalize.fix_name(r["name"] or "")
         if entry is None:
             entry = [gtin, cname, r["mfg"], {}, {}, []]
             grouped[gtin] = entry
@@ -194,11 +194,11 @@ def reconcile_packs_and_units(grouped):
                 if inf.get("f") == fam and inf.get("z") and single > 0:
                     z = inf["z"]
                     if abs(z - single) / single > 0.15:
-                        # Do not override if it is an exact multipack multiple (2x..24x) or if other branches agree on z
+                        # Do not override if it is an exact multipack multiple (2x..24x) or if 2+ branches agree on z
                         is_mult = z > single and abs(z / single - round(z / single)) < 0.02 and 2 <= round(z / single) <= 24
-                        if not is_mult and sum(1 for oz in agree_other if abs(oz - z) / z <= 0.05) <= 1 or len(set(agree_other)) == 1:
-                            if not is_mult:
-                                _set_size(inf, fam, single)
+                        peers_same = sum(1 for oz in agree_other if abs(oz - z) / z <= 0.05)
+                        if not is_mult and peers_same <= 1:
+                            _set_size(inf, fam, single)
 
         # 4. Recompute/verify unit price p & label m
         for pk, price in prices.items():
@@ -248,11 +248,12 @@ def write_split(stores, grouped):
             if not fnm or re.match(r"^~\d+$", fnm):
                 continue
             words = fnm.split()
-            dangling = 1 if (words and len(words[-1]) == 1 and not words[-1].isdigit()) or fnm.count("(") > fnm.count(")") else 0
-            candidates.append((dangling, -len(words), -len(fnm), fnm))
+            dangling = 1 if (words and len(words[-1]) == 1 and not words[-1].isdigit()) or fnm.count("(") != fnm.count(")") else 0
+            has_size = 1 if normalize.size_from_name(fnm) else 0
+            candidates.append((dangling, -has_size, -len(words), -len(fnm), fnm))
         if candidates:
             candidates.sort()
-            best_name = candidates[0][3]
+            best_name = candidates[0][4]
         else:
             best_name = normalize.fix_name(e[1]) or ("מוצר " + str(g).lstrip("0"))
 

@@ -87,10 +87,19 @@ def main():
             name = ""
         prods[gtin] = (gtin, name[:255], (g("ManufactureName") or g("ManufacturerName"))[:255])
         agorot = int((price_value * 100).to_integral_value())
-        up = g("UnitOfMeasurePrice")
+        up = g("UnitOfMeasurePrice").replace(",", ".")
+        up_agorot = None
+        if up:
+            try:
+                up_val = Decimal(up)
+                if up_val > 0:
+                    up_agorot = int((up_val * 100).to_integral_value())
+            except Exception:
+                up_agorot = None
+        qty_raw = g("Quantity").replace(",", ".")
         prices.append((gtin, agorot, g("PriceUpdateTime") or g("PriceUpdateDate") or None,
-                       (g("ItemName") or g("ItemNm"))[:255], g("Quantity"), g("UnitQty"),
-                       int((Decimal(up) * 100).to_integral_value()) if up else None,
+                       (g("ItemName") or g("ItemNm"))[:255], qty_raw, g("UnitQty"),
+                       up_agorot,
                        g("UnitOfMeasure"), int((g("bIsWeighted") or g("BisWeighted")) == "1")))
 
     pathlib.Path(a.db).parent.mkdir(parents=True, exist_ok=True)

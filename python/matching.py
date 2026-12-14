@@ -38,7 +38,7 @@ def produce_name(name):
     s = unicodedata.normalize("NFKC", str(name or ""))
     s = _NIKUD.sub("", _QUOTES.sub("", s))
     s = _PUNCT.sub(" ", s.lower())
-    toks = [_SINGULAR.get(t, t) for t in s.split() if t not in _NOISE]
+    toks = sorted({_SINGULAR.get(t, t) for t in s.split() if t not in _NOISE})
     return " ".join(toks)
 
 

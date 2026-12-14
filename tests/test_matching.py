@@ -128,5 +128,56 @@ class QualityGateTests(unittest.TestCase):
         self.assertTrue(quality.build_report(self.stores, g, {}, None)["errors"])
 
 
+
+
+class RootPipelineFixTests(unittest.TestCase):
+    def test_word_order_variants_in_weighted_produce_merge(self):
+        g = {
+            "LOCAL:a:1:1": row("LOCAL:a:1:1", "עגבניות שרי", {"1": (1290, KG)}),
+            "LOCAL:b:2:1": row("LOCAL:b:2:1", "שרי עגבניה מובחרת", {"2": (1390, KG)}),
+        }
+        self.assertEqual(matching.merge_weighted_produce(g, {}), 1)
+
+    def test_reconcile_step3_does_not_override_multi_branch_consensus(self):
+        import export_static
+        g = {
+            "07290000000123": [
+                "07290000000123",
+                "חטיף 50 גרם",
+                "אסם",
+                {"1": 490, "2": 520},
+                {
+                    "1": {"q": 60, "u": "גרם", "f": "g", "z": 60},
+                    "2": {"q": 60, "u": "גרם", "f": "g", "z": 60},
+                },
+            ]
+        }
+        export_static.reconcile_packs_and_units(g)
+        self.assertEqual(g["07290000000123"][4]["1"]["z"], 60)
+        self.assertEqual(g["07290000000123"][4]["2"]["z"], 60)
+
+    def test_reconcile_step3_fixes_single_branch_outlier(self):
+        import export_static
+        g = {
+            "07290000000124": [
+                "07290000000124",
+                "ביסקוויט 264 גרם",
+                "אסם",
+                {"1": 890, "2": 920},
+                {
+                    "1": {"q": 430, "u": "גרם", "f": "g", "z": 430},
+                    "2": {"q": 264, "u": "גרם", "f": "g", "z": 264},
+                },
+            ]
+        }
+        export_static.reconcile_packs_and_units(g)
+        self.assertEqual(g["07290000000124"][4]["1"]["z"], 264)
+
+    def test_normalize_comma_decimal_and_clean_mfg(self):
+        info = normalize.norm_info({"q": "1,5", "u": "ליטר", "p": 890, "m": "1 ליטר"})
+        self.assertEqual((info["q"], info["f"], info["z"]), (1.5, "ml", 1500.0))
+        self.assertEqual(normalize.clean_mfg("תנובה בע''מ\u200f"), 'תנובה בע"מ')
+
+
 if __name__ == "__main__":
     unittest.main()
