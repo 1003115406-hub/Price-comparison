@@ -48,5 +48,55 @@
     "lat": 32.320002,
     "lng": 34.855214,
     "quality": "rooftop"
+  },
+  "shufersal-117": {
+    "lat": 32.080088,
+    "lng": 34.78891,
+    "quality": "street"
+  },
+  "shufersal-42": {
+    "lat": 31.767694,
+    "lng": 35.201863,
+    "quality": "street"
+  },
+  "shufersal-336": {
+    "lat": 32.78447,
+    "lng": 35.00385,
+    "quality": "street"
+  },
+  "shufersal-371": {
+    "lat": 31.958936,
+    "lng": 34.799334,
+    "quality": "street"
+  },
+  "shufersal-278": {
+    "lat": 32.074261,
+    "lng": 34.86991,
+    "quality": "street"
+  },
+  "shufersal-9": {
+    "lat": 32.331479,
+    "lng": 34.858671,
+    "quality": "street"
+  },
+  "shufersal-248": {
+    "lat": 31.265353,
+    "lng": 34.764745,
+    "quality": "street"
+  },
+  "shufersal-24": {
+    "lat": 31.779451,
+    "lng": 34.650272,
+    "quality": "street"
+  },
+  "shufersal-164": {
+    "lat": 32.085761,
+    "lng": 34.81149,
+    "quality": "street"
+  },
+  "shufersal-374": {
+    "lat": 32.162442,
+    "lng": 34.845468,
+    "quality": "street"
   }
 }
