@@ -7,6 +7,10 @@ on:
         description: 'Rebuild even if no input changed'
         type: boolean
         default: false
+      run_fetch:
+        description: 'Run price fetch from GitHub runner (normally handled by Ubuntu server)'
+        type: boolean
+        default: false
   schedule:
     - cron: '23 4 * * *'
     - cron: '37 7 * * *'
@@ -37,8 +41,8 @@ jobs:
       - name: Test price-file importer and matching
         run: python -m unittest discover -s tests -p 'test_*.py'
 
-      - name: Smart daily fetch (with retries and per-branch isolation)
-        if: github.event_name != 'push'
+      - name: Smart daily fetch (only when explicitly requested via run_fetch)
+        if: github.event_name == 'workflow_dispatch' && inputs.run_fetch
         run: python python/smart_fetch.py --retries 3
 
       - name: Check whether any build input changed (fingerprint)
