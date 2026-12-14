@@ -2,6 +2,11 @@ name: test-laibcatalog-263
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/laibcatalog-branch-263-promos
+    paths:
+      - .github/workflows/test-laibcatalog-263.yml
 
 permissions:
   contents: read
