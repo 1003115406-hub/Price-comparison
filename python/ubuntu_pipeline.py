@@ -1,18 +1,19 @@
 """Smart Ubuntu worker pipeline for Price-comparison.
 
 Runs the full heavy workload on the Ubuntu server:
-1. Fetch latest raw XML/GZ price files from Israeli retail portals (smart_fetch.py)
-2. Check build fingerprint + presence of data/prices.db & docs/data/stores.json
+1. Fetch latest raw XML/GZ price files concurrently from Israeli retail portals (smart_fetch.py)
+2. Check build fingerprint + presence of data/prices.db(.gz) & docs/data/stores.json
 3. Run Python unit tests (tests/test_*.py)
 4. Build & compact data/prices.db (build_db.py + VACUUM + PRAGMA integrity_check)
 5. Export static JSONs, ingredients, categories & quality report (export_static.py)
-6. Update public promotions (promos.py, non-fatal)
+6. Update public promotions for all supported branches (promos.py, skipping already-updated today)
 7. Validate exported JSONs & run Node UI/logic checks (if node is installed)
 8. Save docs/data/build_fingerprint.txt only after all checks pass
 
-GitHub then only stores code, data/prices.db, docs/data/*.json, and serves GitHub Pages.
+GitHub then only stores code, data/prices.db.gz, docs/data/*.json, and serves GitHub Pages.
 """
 import argparse
+import datetime
 import gzip
 import json
 import pathlib
@@ -20,6 +21,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PY = sys.executable
@@ -27,7 +29,9 @@ DB_PATH = ROOT / "data" / "prices.db"
 DB_GZ_PATH = ROOT / "data" / "prices.db.gz"
 SOURCES_PATH = ROOT / "data" / "sources.json"
 STORES_JSON = ROOT / "docs" / "data" / "stores.json"
+PROMOS_DIR = ROOT / "docs" / "data" / "promos"
 FINGERPRINT_TXT = ROOT / "docs" / "data" / "build_fingerprint.txt"
+DISABLED_STORES = {"mahsanei-hashuk-263"}
 
 
 def run_step(name: str, cmd: list[str], check: bool = True) -> int:
@@ -36,6 +40,26 @@ def run_step(name: str, cmd: list[str], check: bool = True) -> int:
     if check and res.returncode != 0:
         raise RuntimeError(f"Step '{name}' failed with exit code {res.returncode}")
     return res.returncode
+
+
+def promos_up_to_date() -> bool:
+    if not STORES_JSON.is_file():
+        return False
+    today = datetime.datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
+    stores = json.loads(STORES_JSON.read_text(encoding="utf-8")).get("stores", [])
+    for s in stores:
+        sid = s.get("id") or f"{s['chain']}-{s['store_id']}"
+        if sid in DISABLED_STORES:
+            continue
+        pf = PROMOS_DIR / f"{sid}.json"
+        if not pf.is_file():
+            return False
+        try:
+            if json.loads(pf.read_text(encoding="utf-8")).get("today") != today:
+                return False
+        except Exception:
+            return False
+    return True
 
 
 def verify_db() -> None:
@@ -113,10 +137,11 @@ def main() -> int:
     ap.add_argument("--skip-promos", action="store_true", help="Skip promos.py")
     ap.add_argument("--force", action="store_true", help="Force full DB rebuild & export even if fingerprint matches")
     ap.add_argument("--retries", type=int, default=3, help="Retries for smart_fetch.py")
+    ap.add_argument("--workers", type=int, default=6, help="Max concurrent portal downloads")
     args = ap.parse_args()
 
     if not args.skip_fetch:
-        run_step("smart_fetch", [PY, "python/smart_fetch.py", "--retries", str(args.retries)])
+        run_step("smart_fetch", [PY, "python/smart_fetch.py", "--retries", str(args.retries), "--workers", str(args.workers)])
 
     sys.path.insert(0, str(ROOT / "python"))
     import build_fingerprint  # noqa: E402
@@ -126,7 +151,13 @@ def main() -> int:
     needs_build = args.force or (current_fp != stored_fp) or (not DB_PATH.is_file()) or (not DB_GZ_PATH.is_file()) or (not STORES_JSON.is_file())
 
     if not needs_build:
-        print(f"\nNo input changes detected (fingerprint {current_fp[:12]}...) and DB + JSONs exist. Skipping rebuild.")
+        if not args.skip_promos and not promos_up_to_date():
+            rc = run_step("promos", [PY, "python/promos.py", "--workers", str(args.workers)], check=False)
+            if rc != 0:
+                print("WARNING: promos.py exited non-zero; continuing", file=sys.stderr)
+            verify_pages_data()
+        else:
+            print(f"\nNo input changes detected (fingerprint {current_fp[:12]}...) and DB + JSONs + promos exist. Skipping rebuild.")
         return 0
 
     run_step("unit-tests", [PY, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"])
@@ -135,7 +166,7 @@ def main() -> int:
     run_step("export_static", [PY, "python/export_static.py"])
 
     if not args.skip_promos:
-        rc = run_step("promos", [PY, "python/promos.py"], check=False)
+        rc = run_step("promos", [PY, "python/promos.py", "--workers", str(args.workers)], check=False)
         if rc != 0:
             print("WARNING: promos.py exited non-zero; continuing with price publish", file=sys.stderr)
 

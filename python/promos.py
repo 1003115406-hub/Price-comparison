@@ -1,8 +1,9 @@
 """Downloads the latest PromoFull of each automatically-downloaded branch, keeps only simple public
 (non-club, non-coupon) promotions that are active today, and writes docs/data/promos/<chain>-<store_id>.json.
 
-Usage: python python/promos.py [--dry]
+Usage: python python/promos.py [--dry] [--force] [--workers 6]
 Run AFTER python/export_static.py (it reads docs/data/prices/<id>.json for shelf prices).
+Skips stores already updated today (unless --force is passed) and runs remaining stores concurrently.
 Never fails the build: a store whose download/parse fails keeps its previous promos file.
 
 Output per store: {"generated_at", "src": <portal file name>, "today": "YYYY-MM-DD",
@@ -14,6 +15,7 @@ rule = {"d": description, "e": end date,
 Club-only promos, coupons, basket-threshold promos and weekday/hour-limited promos are skipped.
 """
 import argparse
+import concurrent.futures
 import datetime
 import gzip
 import html
@@ -22,6 +24,7 @@ import json
 import pathlib
 import re
 import sys
+import threading
 import urllib.parse
 import urllib.request
 import zipfile
@@ -30,16 +33,28 @@ from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import carrefour_fetch as cf  # noqa: E402
 import matrixcatalog_fetch as mc  # noqa: E402
+import netivhachesed_fetch as nh  # noqa: E402
 import ramilevy_fetch as rl  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data" / "promos"
 PRICES = ROOT / "docs" / "data" / "prices"
+SOURCES_PATH = ROOT / "data" / "sources.json"
 UA = {"User-Agent": "Mozilla/5.0 (personal price-comparison project)"}
 SHUFERSAL = "https://prices.shufersal.co.il"
-# site key -> (portal, portal store number)
-STORES = {
+
+CHAIN_PORTAL = {
+    "shufersal": "shufersal",
+    "rami-levy": "rami",
+    "freshmarket": "freshmarket",
+    "carrefour": "carrefour",
+    "netiv-hachesed": "netiv-hachesed",
+}
+DISABLED_STORES = {"mahsanei-hashuk-263"}
+
+FALLBACK_STORES = {
     "shufersal-334": ("shufersal", "334"),
     "shufersal-15": ("shufersal", "15"),
     "rami-levy-034": ("rami", "034"),
@@ -47,13 +62,31 @@ STORES = {
     "freshmarket-022": ("freshmarket", "022"),
     "shufersal-22": ("shufersal", "22"),
     "shufersal-300": ("shufersal", "300"),
-    "mahsanei-hashuk-263": ("matrixcatalog", "263"),
     "netiv-hachesed-042": ("netiv-hachesed", "042"),
 }
 MAX_ITEMS_PER_PROMO = 3000          # bigger than this is a store-wide promo, not a product promo
 MAX_RULES_PER_GTIN = 3
 AUDIENCE_ONLY = re.compile(r"תו זהב|מועדון|חברי|גמלא|סטודנט|עובדי|חייל|קשיש|תושב", re.I)  # benefits for a specific audience, not for everyone
 BASKET_CONDITION = re.compile(r"(קני(?:ה|יה)|קניה)\s*מעל|מעל\s*\d+\s*(?:ש\"?ח|₪)|בקנית\s*מעל|מינימום\s*קניה", re.I)
+
+
+def load_stores(include_disabled=False):
+    if not SOURCES_PATH.is_file():
+        return dict(FALLBACK_STORES)
+    sources = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
+    stores = {}
+    for s in sources:
+        chain = s["chain"]
+        sid = str(s["store_id"])
+        site_id = f"{chain}-{sid}"
+        if site_id in DISABLED_STORES:
+            if include_disabled and chain == "mahsanei-hashuk":
+                stores[site_id] = ("matrixcatalog", sid)
+            continue
+        portal = CHAIN_PORTAL.get(chain)
+        if portal:
+            stores[site_id] = (portal, sid)
+    return stores
 
 
 def today_il():
@@ -71,20 +104,23 @@ def to_root(data):
 
 # ------------------------------------------------------------------ downloads
 _cerberus_names = {}
+_cerberus_lock = threading.Lock()
+_shufersal_sem = threading.Semaphore(6)
 
 
 def cerberus_listing(user):
-    if user not in _cerberus_names:
-        pwd = rl.PASSWORD if user == rl.USER else ""
-        page = rl.request(rl.BASE + "/login").decode("utf-8", "replace")
-        rl.request(rl.BASE + "/login/user", {"username": user, "password": pwd, "Submit": "Sign in", "csrftoken": rl.csrf(page)})
-        page = rl.request(rl.BASE + "/file").decode("utf-8", "replace")
-        form = {"sEcho": "1", "iColumns": "5", "sColumns": ",,,,", "iDisplayStart": "0", "iDisplayLength": "100000",
-                "mDataProp_0": "fname", "mDataProp_1": "typeLabel", "mDataProp_2": "size", "mDataProp_3": "ftime",
-                "mDataProp_4": "", "sSearch": "", "bRegex": "false", "iSortingCols": "0", "cd": "/", "csrftoken": rl.csrf(page)}
-        raw = rl.request(rl.BASE + "/file/json/dir", form, {"X-Requested-With": "XMLHttpRequest"}).decode("utf-8", "replace")
-        _cerberus_names[user] = [(e.get("fname") or e.get("name")) for e in json.loads(raw).get("aaData", []) if isinstance(e, dict)]
-    return _cerberus_names[user]
+    with _cerberus_lock:
+        if user not in _cerberus_names:
+            pwd = rl.PASSWORD if user == rl.USER else ""
+            page = rl.request(rl.BASE + "/login").decode("utf-8", "replace")
+            rl.request(rl.BASE + "/login/user", {"username": user, "password": pwd, "Submit": "Sign in", "csrftoken": rl.csrf(page)})
+            page = rl.request(rl.BASE + "/file").decode("utf-8", "replace")
+            form = {"sEcho": "1", "iColumns": "5", "sColumns": ",,,,", "iDisplayStart": "0", "iDisplayLength": "100000",
+                    "mDataProp_0": "fname", "mDataProp_1": "typeLabel", "mDataProp_2": "size", "mDataProp_3": "ftime",
+                    "mDataProp_4": "", "sSearch": "", "bRegex": "false", "iSortingCols": "0", "cd": "/", "csrftoken": rl.csrf(page)}
+            raw = rl.request(rl.BASE + "/file/json/dir", form, {"X-Requested-With": "XMLHttpRequest"}).decode("utf-8", "replace")
+            _cerberus_names[user] = [(e.get("fname") or e.get("name")) for e in json.loads(raw).get("aaData", []) if isinstance(e, dict)]
+        return _cerberus_names[user]
 
 
 def fetch_cerberus(user, store):
@@ -105,18 +141,26 @@ def fetch_freshmarket(store):
 
 
 def fetch_shufersal(store):
-    req = urllib.request.Request(f"{SHUFERSAL}/FileObject/UpdateCategory?catID=4&storeId={store}&sort=Time&sortdir=Desc", headers=UA)
-    page = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
-    cands = []
-    for href in re.findall(r"""href=["']([^"']+)["']""", page):
-        href = html.unescape(href)
-        m = re.search(r"/(PromoFull[^/?]*?-0*%s-\d{8}-\d{6}\.gz)" % re.escape(store), href)
-        if m:
-            cands.append((m[1], href))
-    if not cands:
+    with _shufersal_sem:
+        req = urllib.request.Request(f"{SHUFERSAL}/FileObject/UpdateCategory?catID=4&storeId={store}&sort=Time&sortdir=Desc", headers=UA)
+        page = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+        cands = []
+        for href in re.findall(r"""href=["']([^"']+)["']""", page):
+            href = html.unescape(href)
+            m = re.search(r"/(PromoFull[^/?]*?-0*%s-\d{8}-\d{6}\.gz)" % re.escape(store), href)
+            if m:
+                cands.append((m[1], href))
+        if not cands:
+            raise RuntimeError("no PromoFull listed")
+        name, href = max(cands, key=lambda c: re.sub(r"\D", "", c[0].split("-", 1)[-1])[-14:])
+        return name, urllib.request.urlopen(urllib.request.Request(href, headers=UA), timeout=120).read()
+
+
+def fetch_carrefour(store):
+    name, data = cf.fetch_latest(store, file_type="PromoFull")
+    if not name or not data:
         raise RuntimeError("no PromoFull listed")
-    name, href = max(cands, key=lambda c: re.sub(r"\D", "", c[0].split("-", 1)[-1])[-14:])
-    return name, urllib.request.urlopen(urllib.request.Request(href, headers=UA), timeout=120).read()
+    return name, data
 
 
 def fetch_matrixcatalog(store):
@@ -128,14 +172,41 @@ def fetch_matrixcatalog(store):
 
 def fetch_local(chain_dir, store):
     folder = ROOT / "data" / "raw" / chain_dir / store
+    if not folder.is_dir():
+        return None, None
     cands = [p for p in folder.glob("[Pp]romo[Ff]ull*") if p.is_file()]
     if not cands:
-        raise RuntimeError(f"no local PromoFull in {folder}")
+        return None, None
     p = max(cands, key=lambda f: (re.sub(r"\D", "", f.name)[-14:], f.stat().st_mtime))
     return p.name, p.read_bytes()
 
 
-FETCH = {"rami": fetch_rami, "freshmarket": fetch_freshmarket, "shufersal": fetch_shufersal, "matrixcatalog": fetch_matrixcatalog, "netiv-hachesed": lambda store: fetch_local("netiv-hachesed", store)}
+def fetch_netiv(store):
+    today_ymd = today_il().replace("-", "")
+    name, data = fetch_local("netiv-hachesed", store)
+    if name and today_ymd in name and data:
+        return name, data
+    try:
+        r_name, r_data = nh.fetch_latest(store, file_type="PromoFull")
+        if r_name and r_data:
+            return r_name, r_data
+    except Exception:
+        if name and data:
+            return name, data
+        raise
+    if name and data:
+        return name, data
+    raise RuntimeError("no PromoFull listed")
+
+
+FETCH = {
+    "rami": fetch_rami,
+    "freshmarket": fetch_freshmarket,
+    "shufersal": fetch_shufersal,
+    "carrefour": fetch_carrefour,
+    "matrixcatalog": fetch_matrixcatalog,
+    "netiv-hachesed": fetch_netiv,
+}
 
 
 # ------------------------------------------------------------------ parsing
@@ -254,46 +325,92 @@ def build(site_id, root, today, shelf):
     return result
 
 
+def is_updated_today(site_id, today):
+    f = OUT / f"{site_id}.json"
+    if not f.is_file():
+        return False
+    try:
+        data = json.loads(f.read_text(encoding="utf-8"))
+        return data.get("today") == today and isinstance(data.get("p"), dict)
+    except Exception:
+        return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", action="store_true", help="do not write files")
+    ap.add_argument("--force", action="store_true", help="re-download promos even if already updated today")
+    ap.add_argument("--workers", type=int, default=6, help="max concurrent promo fetches")
+    ap.add_argument("--include-disabled", action="store_true", help="include disabled portals")
     args = ap.parse_args()
     today = today_il()
     OUT.mkdir(parents=True, exist_ok=True)
-    ok = 0
-    for site_id, (portal, store) in STORES.items():
+    stores = load_stores(include_disabled=args.include_disabled)
+
+    print_lock = threading.Lock()
+    to_fetch = []
+    skipped_today = 0
+    skipped_no_price = 0
+
+    for site_id, (portal, store) in stores.items():
+        shelf = shelf_prices(site_id)
+        if shelf is None:
+            print(f"[{site_id}] no price file, skipped")
+            skipped_no_price += 1
+            continue
+        if not args.force and is_updated_today(site_id, today):
+            skipped_today += 1
+            continue
+        to_fetch.append((site_id, portal, store, shelf))
+
+    if skipped_today:
+        print(f"Skipped {skipped_today} store(s) already updated today ({today}).")
+
+    def process_store(item):
+        site_id, portal, store, shelf = item
+        lines = []
         try:
-            shelf = shelf_prices(site_id)
-            if shelf is None:
-                print(f"[{site_id}] no price file, skipped")
-                continue
             name, data = FETCH[portal](store)
             root = to_root(data)
             inner = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
             if inner.lstrip("0") != store.lstrip("0"):
-                print(f"[{site_id}] STOP: inner StoreID {inner} != {store}")
-                continue
+                lines.append(f"[{site_id}] STOP: inner StoreID {inner} != {store}")
+                with print_lock:
+                    print("\n".join(lines), flush=True)
+                return False
             promos = build(site_id, root, today, shelf)
             kinds = {"fixed": 0, "percent": 0, "text": 0}
             for rules in promos.values():
                 for r in rules:
                     kinds["fixed" if "t" in r else "percent" if "pc" in r else "text"] += 1
-            print(f"[{site_id}] {name}: {len(promos)} products with promos, rules {kinds}")
+            lines.append(f"[{site_id}] {name}: {len(promos)} products with promos, rules {kinds}")
             shown = 0
             for gtin, rules in promos.items():
                 for r in rules:
-                    if "u" in r and shown < 4:
-                        print("     sample:", gtin, "shelf", shelf[gtin], r)
+                    if "u" in r and shown < 2:
+                        lines.append(f"     sample: {gtin} shelf {shelf[gtin]} {r}")
                         shown += 1
             payload = {"generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                        "src": name, "today": today, "p": promos}
             if not args.dry:
                 (OUT / f"{site_id}.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-                print(f"[{site_id}] wrote {(OUT / f'{site_id}.json').stat().st_size} bytes")
-            ok += 1
+                lines.append(f"[{site_id}] wrote {(OUT / f'{site_id}.json').stat().st_size} bytes")
+            with print_lock:
+                print("\n".join(lines), flush=True)
+            return True
         except Exception as exc:  # keep the previous file for this store
-            print(f"[{site_id}] FAILED: {exc!r} (previous promos file kept)")
-    print(f"Promos updated for {ok}/{len(STORES)} stores")
+            with print_lock:
+                print(f"[{site_id}] FAILED: {exc!r} (previous promos file kept)", flush=True)
+            return False
+
+    ok = skipped_today
+    if to_fetch:
+        max_workers = max(1, min(args.workers, len(to_fetch)))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+            for res in pool.map(process_store, to_fetch):
+                if res:
+                    ok += 1
+    print(f"Promos updated/current for {ok}/{len(stores)} stores (fetched={ok - skipped_today}, skipped_today={skipped_today}, no_price={skipped_no_price})")
 
 
 if __name__ == "__main__":
