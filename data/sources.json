@@ -401,5 +401,405 @@
     "glob": "data/raw/shufersal/222/PriceFull*",
     "note": "פורטל שופרסל prices.shufersal.co.il, סניף 222. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
     "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "765",
+    "name": "יש חסד בן איש חי",
+    "address": "43 בן איש חי",
+    "city": "בית שמש",
+    "glob": "data/raw/shufersal/765/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 765 (יש חסד בן איש חי, 43 בן איש חי, עיר 2610, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "611",
+    "name": "יש חסד בני ברק- השומר",
+    "address": "השומר 10",
+    "city": "בני ברק",
+    "glob": "data/raw/shufersal/611/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 611 (יש חסד בני ברק- השומר, השומר 10, עיר 6100, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "610",
+    "name": "יש חסד ירושלים- רמת שלמה",
+    "address": "ברכת אברהם 22",
+    "city": "ירושלים",
+    "glob": "data/raw/shufersal/610/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 610 (יש חסד ירושלים- רמת שלמה, ברכת אברהם 22, עיר 3000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "609",
+    "name": "יש חסד אלעד-ניסים גאון",
+    "address": "ניסים גאון 79",
+    "city": "אלעד",
+    "glob": "data/raw/shufersal/609/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 609 (יש חסד אלעד-ניסים גאון, ניסים גאון 79, עיר 1309, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "608",
+    "name": "יש חסד ירושלים-קרית שאול",
+    "address": "נאג'רה 2",
+    "city": "ירושלים",
+    "glob": "data/raw/shufersal/608/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 608 (יש חסד ירושלים-קרית שאול, נאג'רה 2, עיר 3000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "607",
+    "name": "יש חסד מודיעיןעלי-ק.ספר",
+    "address": "אבני נזר 46",
+    "city": "מודיעין עילית",
+    "glob": "data/raw/shufersal/607/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 607 (יש חסד מודיעיןעלי-ק.ספר, אבני נזר 46, עיר 3797, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "606",
+    "name": "יש חסד בית שמש- מ. מסחרי",
+    "address": "מרכז מסחרי רמה א",
+    "city": "בית שמש",
+    "glob": "data/raw/shufersal/606/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 606 (יש חסד בית שמש- מ. מסחרי, מרכז מסחרי רמה א, עיר 2610, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "593",
+    "name": "יש חסד באר טוביה",
+    "address": "אזור התעשייה",
+    "city": "באר טוביה",
+    "glob": "data/raw/shufersal/593/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 593 (יש חסד באר טוביה, אזור התעשייה, עיר 155, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "499",
+    "name": "יש חסד עפולה עילית",
+    "address": "24 פנחס רוזן",
+    "city": "עפולה",
+    "glob": "data/raw/shufersal/499/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 499 (יש חסד עפולה עילית, 24 פנחס רוזן, עיר 7700, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "496",
+    "name": "יש חסד כנפי נשרים",
+    "address": "כנפי נשרים 24",
+    "city": "ירושלים",
+    "glob": "data/raw/shufersal/496/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 496 (יש חסד כנפי נשרים, כנפי נשרים 24, עיר 3000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "364",
+    "name": "יש חסד בית וגן",
+    "address": "1 זנגוויל",
+    "city": "ירושלים",
+    "glob": "data/raw/shufersal/364/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 364 (יש חסד בית וגן, 1 זנגוויל, עיר 3000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "349",
+    "name": "יש חסד צפת-כנען",
+    "address": "הר כנען",
+    "city": "צפת",
+    "glob": "data/raw/shufersal/349/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 349 (יש חסד צפת-כנען, הר כנען, עיר 8000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "295",
+    "name": "יש חסד בני ברק-שלמה המלך",
+    "address": "שלמה המלך 12",
+    "city": "בני ברק",
+    "glob": "data/raw/shufersal/295/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 295 (יש חסד בני ברק-שלמה המלך, שלמה המלך 12, עיר 6100, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "234",
+    "name": "יש חסד רסידו",
+    "address": "נהר הירדן",
+    "city": "בית שמש",
+    "glob": "data/raw/shufersal/234/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 234 (יש חסד רסידו, נהר הירדן, עיר 2610, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "219",
+    "name": "יש חסד בני ברק- עזרא",
+    "address": "עזרה בני ברק",
+    "city": "בני ברק",
+    "glob": "data/raw/shufersal/219/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 219 (יש חסד בני ברק- עזרא, עזרה בני ברק, עיר 6100, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "133",
+    "name": "יש חסד ביתר עילית- הר\"ן",
+    "address": "הר\"ן 6 פינת פנים המאירים",
+    "city": "ביתר עילית",
+    "glob": "data/raw/shufersal/133/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 133 (יש חסד ביתר עילית- הר\"ן, הר\"ן 6 פינת פנים המאירים, עיר 3780, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "111",
+    "name": "יש חסד טבריה עלית-לב האג",
+    "address": "לב האגם 10",
+    "city": "טבריה",
+    "glob": "data/raw/shufersal/111/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 111 (יש חסד טבריה עלית-לב האג, לב האגם 10, עיר 6700, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "81",
+    "name": "יש חסד מודיעין עלית דרום",
+    "address": "שערי תשובה 3",
+    "city": "מודיעין עילית",
+    "glob": "data/raw/shufersal/81/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 81 (יש חסד מודיעין עלית דרום, שערי תשובה 3, עיר 3797, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "73",
+    "name": "יש חסד אשדוד",
+    "address": "חנה סנש 9",
+    "city": "אשדוד",
+    "glob": "data/raw/shufersal/73/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 73 (יש חסד אשדוד, חנה סנש 9, עיר 70, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "62",
+    "name": "יש חסד רכסים",
+    "address": "הכלניות 49",
+    "city": "רכסים",
+    "glob": "data/raw/shufersal/62/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 62 (יש חסד רכסים, הכלניות 49, עיר 922, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "314",
+    "name": "יש חיפה- צרפת",
+    "address": "דרך צרפת 11",
+    "city": "חיפה",
+    "glob": "data/raw/shufersal/314/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 314 (יש חיפה- צרפת, דרך צרפת 11, עיר 4000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "307",
+    "name": "יש קרית אתא- זבולון",
+    "address": "רח.זבולון 4",
+    "city": "קריית אתא",
+    "glob": "data/raw/shufersal/307/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 307 (יש קרית אתא- זבולון, רח.זבולון 4, עיר 6800, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "306",
+    "name": "יש נוה שאנן חיפה- חניתה",
+    "address": "רח' חניתה 64",
+    "city": "חיפה",
+    "glob": "data/raw/shufersal/306/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 306 (יש נוה שאנן חיפה- חניתה, רח' חניתה 64, עיר 4000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "288",
+    "name": "יש רחובות- סירני",
+    "address": "חיים סרני 1",
+    "city": "רחובות",
+    "glob": "data/raw/shufersal/288/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 288 (יש רחובות- סירני, חיים סרני 1, עיר 8400, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "207",
+    "name": "יש אור יהודה - אליהו סעדו",
+    "address": "אליהו סעדון 128",
+    "city": "אור יהודה",
+    "glob": "data/raw/shufersal/207/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 207 (יש אור יהודה - אליהו סעדו, אליהו סעדון 128, עיר 2400, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "78",
+    "name": "יש הר נוף ירושלים-שאולזו",
+    "address": "שאולזון 56",
+    "city": "ירושלים",
+    "glob": "data/raw/shufersal/78/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 78 (יש הר נוף ירושלים-שאולזו, שאולזון 56, עיר 3000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "21",
+    "name": "יש מרים ירושלים- פארן",
+    "address": "פארן 7 רמת אשכול",
+    "city": "ירושלים",
+    "glob": "data/raw/shufersal/21/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 21 (יש מרים ירושלים- פארן, פארן 7 רמת אשכול, עיר 3000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "854",
+    "name": "שופרסל דיל גבעת אלונים",
+    "address": "1 דוכיפת",
+    "city": "טבעון",
+    "glob": "data/raw/shufersal/854/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 854 (דיל גבעת אלונים, 1 דוכיפת, עיר 285, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "790",
+    "name": "שופרסל דיל רמלה",
+    "address": "10 משה לוי",
+    "city": "רמלה",
+    "glob": "data/raw/shufersal/790/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 790 (דיל רמלה, 10 משה לוי, עיר 8500, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "361",
+    "name": "שופרסל דיל מגדל העמק- א ת דרומי",
+    "address": "אזור התעשייה ב",
+    "city": "מגדל העמק",
+    "glob": "data/raw/shufersal/361/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 361 (דיל מגדל העמק- א ת דרומי, אזור התעשייה ב, עיר 874, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "359",
+    "name": "שופרסל דיל חיפה- גרנד קניון",
+    "address": "שמחה גולן 54",
+    "city": "חיפה",
+    "glob": "data/raw/shufersal/359/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 359 (דיל חיפה- גרנד קניון, שמחה גולן 54, עיר 4000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "357",
+    "name": "שופרסל דיל צורן קדימה- לב השרון",
+    "address": "דרך לב השרון 422",
+    "city": "קדימה-צורן",
+    "glob": "data/raw/shufersal/357/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 357 (דיל צורן קדימה- לב השרון, דרך לב השרון 422, עיר 195, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "350",
+    "name": "שופרסל דיל גבעת אולגה-הרב ניסים",
+    "address": "שד' ברוך בוארון1",
+    "city": "חדרה",
+    "glob": "data/raw/shufersal/350/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 350 (דיל גבעת אולגה-הרב ניסים, שד' ברוך בוארון1, עיר 6500, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "344",
+    "name": "שופרסל דיל מעלות- דרך האלוף עוז",
+    "address": "קניון כוכב הצפון",
+    "city": "מעלות-תרשיחא",
+    "glob": "data/raw/shufersal/344/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 344 (דיל מעלות- דרך האלוף עוז, קניון כוכב הצפון, עיר 1063, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "342",
+    "name": "שופרסל דיל כרמיאל- קניון לב",
+    "address": "מורד הגיא 100",
+    "city": "כרמיאל",
+    "glob": "data/raw/shufersal/342/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 342 (דיל כרמיאל- קניון לב, מורד הגיא 100, עיר 1139, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "339",
+    "name": "שופרסל דיל טבריה- העמקים",
+    "address": "העמקים 1",
+    "city": "טבריה",
+    "glob": "data/raw/shufersal/339/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 339 (דיל טבריה- העמקים, העמקים 1, עיר 6700, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "312",
+    "name": "שופרסל דיל חיפה- קרית אליעזר",
+    "address": "ככר מאירהוף",
+    "city": "חיפה",
+    "glob": "data/raw/shufersal/312/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 312 (דיל חיפה- קרית אליעזר, ככר מאירהוף, עיר 4000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "290",
+    "name": "שופרסל דיל פ\"ת- יכין סנטר",
+    "address": "יצחק רבין 17",
+    "city": "פתח תקווה",
+    "glob": "data/raw/shufersal/290/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 290 (דיל פ\"ת- יכין סנטר, יצחק רבין 17, עיר 7900, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "282",
+    "name": "שופרסל דיל צומת גבעת מרדכי",
+    "address": "רח' שחר 79, ירושלים.",
+    "city": "ירושלים",
+    "glob": "data/raw/shufersal/282/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 282 (דיל צומת גבעת מרדכי, רח' שחר 79, ירושלים., עיר 3000, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "281",
+    "name": "שופרסל דיל מגדל העמק- המדע",
+    "address": "שד' מדע 77",
+    "city": "מגדל העמק",
+    "glob": "data/raw/shufersal/281/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 281 (דיל מגדל העמק- המדע, שד' מדע 77, עיר 874, BikoretNo=7). אומת בקובץ Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
   }
 ]
