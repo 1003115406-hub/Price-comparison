@@ -19,7 +19,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # (id, label, raw_subdir, command, required)
 JOBS = [
-    ("citymarket-029", "סיטי מרקט עין גנים (029)", "citymarket/029", [sys.executable, "python/citymarket_fetch.py", "--store", "029"], True),
     ("shufersal-334", "שופרסל אקספרס שפירא (334)", "shufersal/334", [sys.executable, "python/shufersal_fetch.py", "--store", "334"], True),
     ("shufersal-15", "יש בשכונה רוטשילד (15)", "shufersal/15", [sys.executable, "python/shufersal_fetch.py", "--store", "15"], True),
     ("shufersal-22", "שופרסל שלי סמילנסקי (22)", "shufersal/22", [sys.executable, "python/shufersal_fetch.py", "--store", "22"], True),

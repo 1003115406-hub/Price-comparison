@@ -30,7 +30,6 @@ from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import citymarket_fetch as cm  # noqa: E402
 import matrixcatalog_fetch as mc  # noqa: E402
 import ramilevy_fetch as rl  # noqa: E402
 
@@ -45,7 +44,6 @@ STORES = {
     "shufersal-15": ("shufersal", "15"),
     "rami-levy-034": ("rami", "034"),
     "rami-levy-039": ("rami", "039"),
-    "city-market-029": ("citymarket", "029"),
     "freshmarket-022": ("freshmarket", "022"),
     "shufersal-22": ("shufersal", "22"),
     "shufersal-300": ("shufersal", "300"),
@@ -121,19 +119,6 @@ def fetch_shufersal(store):
     return name, urllib.request.urlopen(urllib.request.Request(href, headers=UA), timeout=120).read()
 
 
-def fetch_citymarket(store):
-    page = cm.get(f"{cm.BASE}/?s={store}&f=1&t=2").decode("utf-8", "replace")
-    cands = []
-    for href, cells in cm.parse_rows(page):
-        m = re.search(r"PromoFull[\w.\-]+", " ".join(cells))
-        if m and f"-{store}-" in m.group(0):
-            cands.append((m.group(0), href))
-    if not cands:
-        raise RuntimeError("no PromoFull listed")
-    name, href = max(cands, key=lambda c: cm.stamp(c[0]))
-    return name, cm.get(cm.BASE + href)
-
-
 def fetch_matrixcatalog(store):
     name, data = mc.fetch_latest(store, chain_id="7290661400001", chain_name="מחסני השוק", file_type="PromoFull")
     if not name or not data:
@@ -150,7 +135,7 @@ def fetch_local(chain_dir, store):
     return p.name, p.read_bytes()
 
 
-FETCH = {"rami": fetch_rami, "freshmarket": fetch_freshmarket, "shufersal": fetch_shufersal, "citymarket": fetch_citymarket, "matrixcatalog": fetch_matrixcatalog, "netiv-hachesed": lambda store: fetch_local("netiv-hachesed", store)}
+FETCH = {"rami": fetch_rami, "freshmarket": fetch_freshmarket, "shufersal": fetch_shufersal, "matrixcatalog": fetch_matrixcatalog, "netiv-hachesed": lambda store: fetch_local("netiv-hachesed", store)}
 
 
 # ------------------------------------------------------------------ parsing

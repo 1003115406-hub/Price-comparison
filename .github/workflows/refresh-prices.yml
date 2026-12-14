@@ -1,4 +1,4 @@
-name: refresh-selected-store-prices
+name: refresh-store-prices
 
 on:
   workflow_dispatch:
@@ -76,7 +76,7 @@ jobs:
           print("STORES:", stores)
           print("PRODUCTS:", products)
           print("PRICES:", prices)
-          assert stores, "No target price files found. Add the Carrefour 407 file and/or City Market 029 file."
+          assert stores, "No target price files found. Add at least one configured price file."
           assert actual <= allowed, f"Unexpected stores loaded: {actual - allowed}"
           assert products > 0 and prices > 0, "No usable prices loaded"
           PY
