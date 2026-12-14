@@ -17,7 +17,7 @@ Daily price fetching, SQLite database building, data validation, and static JSON
   git pull --rebase --autostash
   python3 python/ubuntu_pipeline.py --retries 3
 
-  git add -A data/raw data/prices.db docs/data
+  git add -A data/raw data/prices.db.gz docs/data
   if ! git diff --cached --quiet; then
     git commit -m "data: daily prices, db and pages export ($(date -u +%F))"
     git push origin main

@@ -13,6 +13,7 @@ Runs the full heavy workload on the Ubuntu server:
 GitHub then only stores code, data/prices.db, docs/data/*.json, and serves GitHub Pages.
 """
 import argparse
+import gzip
 import json
 import pathlib
 import shutil
@@ -23,6 +24,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PY = sys.executable
 DB_PATH = ROOT / "data" / "prices.db"
+DB_GZ_PATH = ROOT / "data" / "prices.db.gz"
 SOURCES_PATH = ROOT / "data" / "sources.json"
 STORES_JSON = ROOT / "docs" / "data" / "stores.json"
 FINGERPRINT_TXT = ROOT / "docs" / "data" / "build_fingerprint.txt"
@@ -59,11 +61,12 @@ def verify_db() -> None:
     assert products > 0 and prices > 0, "No usable products/prices loaded"
 
     size_mb = DB_PATH.stat().st_size / (1024 * 1024)
-    print(f"DB verified: {len(actual)} stores, {products:,} products, {prices:,} prices ({size_mb:.2f} MB)")
-    if size_mb > 95:
-        raise RuntimeError(f"data/prices.db is {size_mb:.1f} MB, dangerously close to GitHub's 100 MB limit")
-    if size_mb > 70:
-        print(f"WARNING: data/prices.db is {size_mb:.1f} MB (GitHub limit is 100 MB)", file=sys.stderr)
+    with open(DB_PATH, "rb") as f_in, gzip.open(DB_GZ_PATH, "wb", compresslevel=6) as f_out:
+        shutil.copyfileobj(f_in, f_out)
+    gz_mb = DB_GZ_PATH.stat().st_size / (1024 * 1024)
+    print(f"DB verified: {len(actual)} stores, {products:,} products, {prices:,} prices ({size_mb:.2f} MB raw, {gz_mb:.2f} MB gzipped)")
+    if gz_mb > 95:
+        raise RuntimeError(f"data/prices.db.gz is {gz_mb:.1f} MB, dangerously close to GitHub's 100 MB limit")
 
 
 def verify_pages_data() -> None:
@@ -120,7 +123,7 @@ def main() -> int:
 
     current_fp = build_fingerprint.compute()
     stored_fp = FINGERPRINT_TXT.read_text(encoding="utf-8").strip() if FINGERPRINT_TXT.is_file() else ""
-    needs_build = args.force or (current_fp != stored_fp) or (not DB_PATH.is_file()) or (not STORES_JSON.is_file())
+    needs_build = args.force or (current_fp != stored_fp) or (not DB_PATH.is_file()) or (not DB_GZ_PATH.is_file()) or (not STORES_JSON.is_file())
 
     if not needs_build:
         print(f"\nNo input changes detected (fingerprint {current_fp[:12]}...) and DB + JSONs exist. Skipping rebuild.")
