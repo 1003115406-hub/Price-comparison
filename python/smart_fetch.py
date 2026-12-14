@@ -1,10 +1,12 @@
-"""Smart daily fetch orchestrator for GitHub Actions.
+"""Smart daily fetch orchestrator for GitHub Actions and server cron.
 
-Runs each configured branch fetcher with automatic retries on transient network/portal errors,
+Skips branches that already have a valid price file for today (unless --force is passed),
+runs each remaining branch fetcher with automatic retries on transient network/portal errors,
 isolates per-branch failures so one down portal never blocks the rest of the stores,
 and writes a clear Markdown summary to GITHUB_STEP_SUMMARY when available.
 """
 import argparse
+import datetime
 import os
 import pathlib
 import subprocess
@@ -13,20 +15,30 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# (id, label, command, required)
+# (id, label, raw_subdir, command, required)
 JOBS = [
-    ("citymarket-029", "סיטי מרקט עין גנים (029)", [sys.executable, "python/citymarket_fetch.py", "--store", "029"], True),
-    ("shufersal-334", "שופרסל אקספרס שפירא (334)", [sys.executable, "python/shufersal_fetch.py", "--store", "334"], True),
-    ("shufersal-15", "יש בשכונה רוטשילד (15)", [sys.executable, "python/shufersal_fetch.py", "--store", "15"], True),
-    ("shufersal-22", "שופרסל שלי סמילנסקי נתניה (22)", [sys.executable, "python/shufersal_fetch.py", "--store", "22"], True),
-    ("shufersal-300", "יש חסד בארות יצחק (300)", [sys.executable, "python/shufersal_fetch.py", "--store", "300"], True),
-    ("ramilevy-034", "רמי לוי פתח תקווה (034)", [sys.executable, "python/ramilevy_fetch.py", "--store", "034"], False),
-    ("ramilevy-039", "רמי לוי אונליין (039)", [sys.executable, "python/ramilevy_fetch.py", "--store", "039"], False),
-    ("freshmarket-022", "מחסני להב נתניה (022)", [sys.executable, "python/ramilevy_fetch.py", "--store", "022", "--user", "freshmarket", "--chain-dir", "freshmarket"], False),
-    ("mahsanei-hashuk-263", "מחסני השוק בנימין נתניה (263)", [sys.executable, "python/matrixcatalog_fetch.py", "--store", "263"], False),
-    ("carrefour-407", "קרפור מרקט חפיף חולון (407)", [sys.executable, "python/carrefour_fetch.py", "--store", "407"], False),
-    ("netiv-hachesed-042", "נתיב החסד נתניה (042)", [sys.executable, "python/netivhachesed_fetch.py", "--store", "042"], False),
+    ("citymarket-029", "סיטי מרקט עין גנים (029)", "citymarket/029", [sys.executable, "python/citymarket_fetch.py", "--store", "029"], True),
+    ("shufersal-334", "שופרסל אקספרס שפירא (334)", "shufersal/334", [sys.executable, "python/shufersal_fetch.py", "--store", "334"], True),
+    ("shufersal-15", "יש בשכונה רוטשילד (15)", "shufersal/15", [sys.executable, "python/shufersal_fetch.py", "--store", "15"], True),
+    ("shufersal-22", "שופרסל שלי סמילנסקי (22)", "shufersal/22", [sys.executable, "python/shufersal_fetch.py", "--store", "22"], True),
+    ("shufersal-300", "יש חסד בארות יצחק (300)", "shufersal/300", [sys.executable, "python/shufersal_fetch.py", "--store", "300"], True),
+    ("ramilevy-034", "רמי לוי פתח תקווה (034)", "ramilevy/034", [sys.executable, "python/ramilevy_fetch.py", "--store", "034"], False),
+    ("ramilevy-039", "רמי לוי אונליין (039)", "ramilevy/039", [sys.executable, "python/ramilevy_fetch.py", "--store", "039"], False),
+    ("freshmarket-022", "מחסני להב נתניה (022)", "freshmarket/022", [sys.executable, "python/ramilevy_fetch.py", "--store", "022", "--user", "freshmarket", "--chain-dir", "freshmarket"], False),
+    ("mahsanei-hashuk-263", "מחסני השוק בנימין נתניה (263)", "mahsanei-hashuk/263", [sys.executable, "python/matrixcatalog_fetch.py", "--store", "263"], False),
+    ("carrefour-407", "קרפור מרקט חפיף חולון (407)", "carrefour/407", [sys.executable, "python/carrefour_fetch.py", "--store", "407"], False),
+    ("netiv-hachesed-042", "נתיב החסד נתניה (042)", "netiv-hachesed/042", [sys.executable, "python/netivhachesed_fetch.py", "--store", "042"], False),
 ]
+
+
+def has_todays_file(raw_subdir, today_str):
+    raw_dir = ROOT / "data" / "raw" / raw_subdir
+    if not raw_dir.is_dir():
+        return False
+    for p in raw_dir.iterdir():
+        if p.is_file() and today_str in p.name and p.stat().st_size > 1024:
+            return True
+    return False
 
 
 def run_with_retries(cmd, retries=3, backoff=(5, 15)):
@@ -37,7 +49,7 @@ def run_with_retries(cmd, retries=3, backoff=(5, 15)):
         if last_rc == 0:
             return 0, attempt
         if last_rc == 1:
-            # StoreID mismatch — deterministic data error, do not retry
+            # Deterministic data error — do not retry
             return last_rc, attempt
         if attempt < retries:
             wait = backoff[min(attempt - 1, len(backoff) - 1)]
@@ -49,20 +61,34 @@ def run_with_retries(cmd, retries=3, backoff=(5, 15)):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--retries", type=int, default=3)
+    parser.add_argument("--force", action="store_true", help="Fetch all branches even if today's file already exists")
     args = parser.parse_args()
 
+    today_str = datetime.date.today().strftime("%Y%m%d")
     results = []
-    for job_id, label, cmd, required in JOBS:
+    for job_id, label, raw_subdir, cmd, required in JOBS:
+        if not args.force and has_todays_file(raw_subdir, today_str):
+            print(f"=== {job_id}: SKIP (already have today's file {today_str}) ===")
+            results.append((job_id, label, required, True, True, 0, 0))
+            continue
+
         print(f"=== Fetching {job_id}: {label} ===")
         rc, attempts = run_with_retries(cmd, retries=args.retries)
         ok = rc == 0
-        results.append((job_id, label, required, ok, rc, attempts))
+        results.append((job_id, label, required, ok, False, rc, attempts))
         status = "OK" if ok else f"FAILED (exit {rc})"
         print(f"--- {job_id}: {status} after {attempts} attempt(s) ---")
 
-    summary_lines = ["### סיכום הורדה יומית", "", "| סניף | סטטוס | ניסיונות |", "|---|---|---|"]
-    for job_id, label, required, ok, rc, attempts in results:
-        badge = "✅ עודכן" if ok else ("⚠️ נכשל זמנית (נשמר קובץ קודם)" if required else "⚠️ נכשל (פורטל בעייתי, נשמר קובץ קודם)")
+    summary_lines = ["### סיכום הורדת נתונים יומית", "", "| סניף | סטטוס | ניסיונות |", "|---|---|---|"]
+    for job_id, label, required, ok, skipped, rc, attempts in results:
+        if skipped:
+            badge = "⏭️ כבר קיים מהיום"
+        elif ok:
+            badge = "✅ עודכן"
+        elif required:
+            badge = "❌ נכשל זמנית (אתר קודם קיים)"
+        else:
+            badge = "⚠️ נכשל (פורטל בעייתי, נשמר קובץ קודם)"
         summary_lines.append(f"| {label} (`{job_id}`) | {badge} | {attempts} |")
 
     summary_text = "\n".join(summary_lines) + "\n"
