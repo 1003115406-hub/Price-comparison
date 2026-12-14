@@ -52,7 +52,7 @@ CHAIN_PORTAL = {
     "carrefour": "carrefour",
     "netiv-hachesed": "netiv-hachesed",
 }
-DISABLED_STORES = {"mahsanei-hashuk-263"}
+DISABLED_STORES = set()
 
 FALLBACK_STORES = {
     "shufersal-334": ("shufersal", "334"),

@@ -31,7 +31,7 @@ SOURCES_PATH = ROOT / "data" / "sources.json"
 STORES_JSON = ROOT / "docs" / "data" / "stores.json"
 PROMOS_DIR = ROOT / "docs" / "data" / "promos"
 FINGERPRINT_TXT = ROOT / "docs" / "data" / "build_fingerprint.txt"
-DISABLED_STORES = {"mahsanei-hashuk-263"}
+DISABLED_STORES = set()
 
 
 def run_step(name: str, cmd: list[str], check: bool = True) -> int:

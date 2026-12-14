@@ -173,21 +173,41 @@ def _try_webforms(opener, portal_url, base_origin, store, chain_id, chain_name, 
     if not fields and not selects:
         return [], final_url
 
+    def _do_postback(target):
+        postback = dict(fields)
+        postback["__EVENTTARGET"] = target
+        postback["__EVENTARGUMENT"] = ""
+        r_raw, r_url = fetch_page(opener, final_url, data=postback, referer=final_url, origin=base_origin)
+        return r_raw.decode("utf-8", "replace"), r_url
+
     chain_sel = find_select(selects, "chain", "chain")
     if chain_sel:
         chosen_chain = pick_option(chain_sel["options"], [chain_id, chain_name])
         if chosen_chain is not None:
             fields[chain_sel["name"]] = chosen_chain
             if "__doPostBack" in chain_sel.get("onchange", ""):
-                postback = dict(fields)
-                postback["__EVENTTARGET"] = chain_sel["name"]
-                postback["__EVENTARGUMENT"] = ""
-                raw, final_url = fetch_page(opener, final_url, data=postback, referer=final_url, origin=base_origin)
-                page = raw.decode("utf-8", "replace")
+                page, final_url = _do_postback(chain_sel["name"])
                 fields, selects, submits = extract_form(page)
                 chain_sel = find_select(selects, "chain", "chain")
                 if chain_sel:
                     fields[chain_sel["name"]] = chosen_chain
+
+    sub_sel = find_select(selects, "subChain", "subChain")
+    if sub_sel and sub_sel.get("default"):
+        fields[sub_sel["name"]] = sub_sel["default"]
+
+    branch_sel = find_select(selects, "branch", "branch")
+    if branch_sel:
+        short = store.lstrip("0") or "0"
+        chosen_branch = pick_option(branch_sel["options"], [store.zfill(3), short, store])
+        if chosen_branch is not None:
+            fields[branch_sel["name"]] = chosen_branch
+            if "__doPostBack" in branch_sel.get("onchange", ""):
+                page, final_url = _do_postback(branch_sel["name"])
+                fields, selects, submits = extract_form(page)
+                branch_sel = find_select(selects, "branch", "branch")
+                if branch_sel:
+                    fields[branch_sel["name"]] = chosen_branch
 
     ftype_sel = find_select(selects, "fileType", "fileType")
     if ftype_sel:
@@ -200,15 +220,18 @@ def _try_webforms(opener, portal_url, base_origin, store, chain_id, chain_name, 
         if chosen_ftype is not None:
             fields[ftype_sel["name"]] = chosen_ftype
 
-    store_sel = find_select(selects, "subChain", "subChain")
-    if store_sel and store_sel.get("default"):
-        fields[store_sel["name"]] = store_sel["default"]
-
+    # IMPORTANT: Pick MainContent_btnSearch (not header ctl00$btnSearchList!)
     search_btn = None
     for key, (bname, bval) in submits.items():
-        if "search" in key.lower() or "search" in bname.lower():
-            search_btn = (bname, bval)
-            break
+        if "maincontent" in key.lower() or "maincontent" in bname.lower():
+            if "search" in key.lower() or "search" in bname.lower():
+                search_btn = (bname, bval)
+                break
+    if not search_btn:
+        for key, (bname, bval) in submits.items():
+            if key.lower().endswith("btnsearch") or bname.lower().endswith("$btnsearch"):
+                search_btn = (bname, bval)
+                break
     if not search_btn and submits:
         search_btn = next(iter(submits.values()))
 
@@ -218,17 +241,25 @@ def _try_webforms(opener, portal_url, base_origin, store, chain_id, chain_name, 
 
     res_raw, res_url = fetch_page(opener, final_url, data=post_data, referer=final_url, origin=base_origin)
     results_page = res_raw.decode("utf-8", "replace")
-    return find_file_links(results_page, res_url, file_type, chain_id, store), res_url
+    links = find_file_links(results_page, res_url, file_type, chain_id, store)
+    if not links:
+        # Also match onclick/JS download calls or filenames anywhere in result HTML
+        short_store = store.lstrip("0") or "0"
+        store_re = re.compile(rf"-0*{re.escape(short_store)}(?:-|\.)")
+        raw_pat = rf'''({re.escape(file_type)}[^"'<>\s/\\]*\.(?:xml\.gz|gz|xml))'''
+        for fname in re.findall(raw_pat, results_page, re.I):
+            if store_re.search(fname):
+                links.append((fname, f"https://laibcatalog.co.il/webapi/{chain_id}/{fname}"))
+    return links, res_url
 
 
 def fetch_latest(store, chain_id="7290661400001", chain_name="מחסני השוק", file_type="PriceFull"):
     opener = build_opener()
     last_err = None
     endpoints = [
-        (f"https://laibcatalog.co.il/webapi/{chain_id}/", "https://laibcatalog.co.il"),
         ("https://laibcatalog.co.il/NBCompetitionRegulations.aspx", "https://laibcatalog.co.il"),
         ("https://laibcatalog.co.il/", "https://laibcatalog.co.il"),
-        ("http://matrixcatalog.co.il/NBCompetitionRegulations.aspx", "http://matrixcatalog.co.il"),
+        (f"https://laibcatalog.co.il/webapi/{chain_id}/", "https://laibcatalog.co.il"),
     ]
     for portal_url, base_origin in endpoints:
         try:

@@ -22,9 +22,7 @@ from zoneinfo import ZoneInfo
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TZ_IL = ZoneInfo("Asia/Jerusalem")
 
-DISABLED_JOBS = {
-    "mahsanei-hashuk-263": "portal 403/DNS down",
-}
+DISABLED_JOBS = {}
 
 # (id, label, raw_subdir, command, required)
 JOBS = [
