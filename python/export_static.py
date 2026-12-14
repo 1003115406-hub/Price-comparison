@@ -77,8 +77,10 @@ def main() -> None:
         entry = grouped.get(gtin)
         cname = re.sub(r"^[\\/]+", "", (r["name"] or "").strip()).replace("סופרגודס שמיים", "סופרגוד שמיים")
         if entry is None:
-            entry = [gtin, cname, r["mfg"], {}, {}]
+            entry = [gtin, cname, r["mfg"], {}, {}, []]
             grouped[gtin] = entry
+        if r["mfg"]:
+            entry[5].append(r["mfg"])
         entry[3][str(r["store_pk"])] = int(r["price_agorot"])
         sname_raw = re.sub(r"^[\\/]+", "", (r["sname"] or "").strip())
         if re.match(r"^~\d+$", entry[1]) and sname_raw and not re.match(r"^~\d+$", sname_raw):
@@ -238,6 +240,43 @@ def write_split(stores, grouped):
     meta = []
     for e in grouped.values():
         e[4] = normalize.fix_liters(e[4])
+    canon_cache = {}
+    for g, e in grouped.items():
+        candidates = []
+        for raw_nm in [e[1]] + [i.get("n", "") for i in e[4].values()]:
+            fnm = normalize.fix_name(raw_nm)
+            if not fnm or re.match(r"^~\d+$", fnm):
+                continue
+            words = fnm.split()
+            dangling = 1 if (words and len(words[-1]) == 1 and not words[-1].isdigit()) or fnm.count("(") > fnm.count(")") else 0
+            candidates.append((dangling, -len(words), -len(fnm), fnm))
+        if candidates:
+            candidates.sort()
+            best_name = candidates[0][3]
+        else:
+            best_name = normalize.fix_name(e[1]) or ("מוצר " + str(g).lstrip("0"))
+
+        mfg_pool = []
+        for raw_m in ([e[2]] + (e[5] if len(e) > 5 else [])):
+            cm = normalize.clean_mfg(raw_m)
+            if cm:
+                mfg_pool.append(cm)
+        best_mfg = ""
+        if mfg_pool:
+            freq = {}
+            for cm in mfg_pool:
+                freq[cm] = freq.get(cm, 0) + 1
+            best_name_low = best_name.lower()
+            best_mfg = max(
+                freq.keys(),
+                key=lambda cm: (
+                    1 if cm.lower() in best_name_low else 0,
+                    freq[cm],
+                    -len(cm),
+                ),
+            )
+        canon_cache[g] = (best_name, best_mfg)
+
     for s in stores:
         sid = f"{s['chain']}-{s['store_id']}"
         pk = str(s["id"])
@@ -247,11 +286,10 @@ def write_split(stores, grouped):
                 info = e[4].get(pk, {})
                 if info.get("n"):
                     info = {**info, "n": normalize.fix_name(info["n"])}
-                longer = [i.get("n", "") for i in e[4].values() if e[1] and i.get("n", "").startswith(e[1])]
-                name = normalize.fix_name(max(longer + [e[1]], key=len))
-                if not name:
-                    name = "מוצר " + str(g).lstrip("0")
-                lst.append([catalog.key(g), name, normalize.clean_mfg(e[2]), e[3][pk], info])
+                name, mfg = canon_cache[g]
+                if info.get("n") and info["n"] == name:
+                    info = {k: v for k, v in info.items() if k != "n"}
+                lst.append([catalog.key(g), name, mfg, e[3][pk], info])
         lst.sort(key=lambda r: (r[1], r[0]))
         fn = f"{sid}.json"
         (pdir / fn).write_text('{"s":%s,"rows":[\n%s\n]}\n' % (dump(sid), ",\n".join(dump(r) for r in lst)), encoding="utf-8")

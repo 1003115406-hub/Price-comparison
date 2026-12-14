@@ -8,7 +8,7 @@ UA = "PriceComparisonPT/0.1 (personal project; github.com/1003115406-hub/Price-c
 RECHECK_DAYS = 60
 BATCH = 50
 PACE = 7.0          # seconds between batch requests (Open Food Facts search allows ~10/min)
-FIELDS = "code,product_name,ingredients_text,ingredients_text_he,lang"
+FIELDS = "code,product_name,ingredients_text,ingredients_text_he,lang,image_front_small_url,image_url"
 CANARY = ["3017620422003", "5449000000996"]   # known products, used to verify batch mode works
 
 
@@ -54,15 +54,24 @@ def query_one(g):
 def make_record(p, today):
     if p is None:
         return {"x": "not_found", "d": today.isoformat()}
+    img = (p.get("image_front_small_url") or p.get("image_url") or "").strip()
+    if img and not img.startswith(("http://", "https://")):
+        img = ""
     he = (p.get("ingredients_text_he") or "").strip()
     text, lang = (he, "he") if he else ((p.get("ingredients_text") or "").strip(), p.get("lang") or "und")
     if not text: status = "no_text"
     elif "\ufffd" in text: status = "bad_text"
     else:
         rec = catalog.text_record(text, lang, "openfoodfacts")
-        if rec: return rec
+        if rec:
+            if img:
+                rec["img"] = img
+            return rec
         status = "bad_text"
-    return {"x": status, "d": today.isoformat()}
+    out = {"x": status, "d": today.isoformat()}
+    if img:
+        out["img"] = img
+    return out
 
 
 def batch_mode_ok():

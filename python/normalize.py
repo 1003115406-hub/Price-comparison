@@ -110,10 +110,13 @@ TYPOS = {
     "מבשרת שיניים": "מברשת שיניים", "חומץ בסלמי": "חומץ בלסמי",
     "קרם יידים": "קרם ידיים", "טיק טק וורוד": "טיק טק ורוד",
     "סאן בנטטו": "סאן בנדטו", "סוכריות ריבות חלב": "סוכריות ריבת חלב",
+    "נוטל לקטוז": "נטול לקטוז", "דל לקטזו": "דל לקטוז",
 }
 
 _HE_NUM = re.compile(r"([א-ת])(\d)")
-_NUM_UNIT_HE = re.compile(r"(\d)(גרם|ק\"ג|מ\"ל|ליטר|יח'|יחידות|מל\b|גר\b)")
+_NUM_UNIT_HE = re.compile(r"(\d)(גרם|ק\"ג|מ\"ל|ליטר|יח'|יחידות|מל\b|גר\b|ליט\b)")
+_TRUNC_END_RE = re.compile(r"(?:(?<=\s)|(?<=\d))(ליט|גר|מל|יח)$")
+_TRUNC_MAP = {"ליט": "ליטר", "גר": "גרם", "מל": 'מ"ל', "יח": "יח'"}
 
 
 def fix_name(s):
@@ -122,7 +125,9 @@ def fix_name(s):
         s = s.replace(bad, good)
     s = _HE_NUM.sub(r"\1 \2", s)
     s = _NUM_UNIT_HE.sub(r"\1 \2", s)
-    return " ".join(s.split())
+    s = " ".join(s.split())
+    s = _TRUNC_END_RE.sub(lambda m: _TRUNC_MAP.get(m.group(1), m.group(1)), s)
+    return s
 
 
 _SIZE_WEIGHT_RE = re.compile(
