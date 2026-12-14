@@ -33,6 +33,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_*.py'
 
       - name: Smart daily fetch (with retries and per-branch isolation)
+        if: github.event_name != 'push'
         run: python python/smart_fetch.py --retries 3
 
       - name: Build database from the configured target branches
