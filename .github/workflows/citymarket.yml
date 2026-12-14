@@ -2,6 +2,11 @@ name: refresh-selected-store-prices
 
 on:
   workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: 'Rebuild even if no input changed'
+        type: boolean
+        default: false
   schedule:
     - cron: '23 4 * * *'
     - cron: '37 7 * * *'
@@ -36,10 +41,18 @@ jobs:
         if: github.event_name != 'push'
         run: python python/smart_fetch.py --retries 3
 
+      - name: Check whether any build input changed (fingerprint)
+        id: fp
+        env:
+          FORCE_REBUILD: ${{ github.event.inputs.force_rebuild }}
+        run: python python/build_fingerprint.py
+
       - name: Build database from the configured target branches
+        if: steps.fp.outputs.changed == 'true'
         run: python python/build_db.py
 
       - name: Verify that only the selected branches were loaded
+        if: steps.fp.outputs.changed == 'true'
         run: |
           python - <<'PY'
           import sqlite3
@@ -64,14 +77,18 @@ jobs:
           PY
 
       - name: Check PHP search endpoint
+        if: steps.fp.outputs.changed == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq php-cli php-sqlite3
           php -r 'parse_str("q=קולה", $_GET); ob_start(); include "php/search.php"; $out = ob_get_clean(); echo "PHP_LEN=" . strlen($out) . "\n"; echo substr($out, 0, 1200) . "\n"; if (strlen($out) < 2) exit(1);'
 
       - name: Export static data for GitHub Pages
+        if: steps.fp.outputs.changed == 'true'
+        run: python python/export_static.py
+
+      - name: Verify Pages data
         run: |
-          python python/export_static.py
           python - <<'PY'
           import json
           from pathlib import Path
@@ -100,6 +117,10 @@ jobs:
         continue-on-error: true
         run: python python/promos.py
 
+      - name: Record fingerprint of this successful build
+        if: steps.fp.outputs.changed == 'true'
+        run: echo "${{ steps.fp.outputs.fingerprint }}" > docs/data/build_fingerprint.txt
+
       - name: Publish updated data to Pages source branch
         run: |
           git config user.name "github-actions[bot]"
@@ -114,6 +135,7 @@ jobs:
           fi
 
       - uses: actions/upload-artifact@v4
+        if: steps.fp.outputs.changed == 'true'
         with:
           name: selected-stores-prices-db
           path: data/prices.db
