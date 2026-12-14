@@ -34,7 +34,7 @@ def main() -> None:
                    COUNT(pr.gtin) AS item_count,
                    MAX(pr.fetched_at) AS fetched_at
             FROM stores s
-            LEFT JOIN prices pr ON pr.store_pk = s.id
+            LEFT JOIN prices pr ON pr.store_pk = s.id AND pr.price_agorot > 0
             GROUP BY s.id
             ORDER BY s.id
             """
@@ -75,7 +75,7 @@ def main() -> None:
             continue
         gtin = r["gtin"]
         entry = grouped.get(gtin)
-        cname = re.sub(r"^[\\/]+", "", (r["name"] or "").strip()).replace("מבשרת שיניים", "מברשת שיניים")
+        cname = re.sub(r"^[\\/]+", "", (r["name"] or "").strip()).replace("סופרגודס שמיים", "סופרגוד שמיים")
         if entry is None:
             entry = [gtin, cname, r["mfg"], {}, {}]
             grouped[gtin] = entry
@@ -106,7 +106,6 @@ def main() -> None:
     print(f"Ingredients published: {n} with text, {q} looked up")
     cres = categories.build(write=True)
     print(f"Categories published: {cres['classified']}/{cres['total']} items")
-
 
 
 def reconcile_units(grouped):
@@ -251,12 +250,13 @@ def write_split(stores, grouped):
                 longer = [i.get("n", "") for i in e[4].values() if e[1] and i.get("n", "").startswith(e[1])]
                 name = normalize.fix_name(max(longer + [e[1]], key=len))
                 if not name:
-                    name = "ברקוד " + str(g).lstrip("0")
+                    name = "מוצר " + str(g).lstrip("0")
                 lst.append([catalog.key(g), name, normalize.clean_mfg(e[2]), e[3][pk], info])
         lst.sort(key=lambda r: (r[1], r[0]))
         fn = f"{sid}.json"
         (pdir / fn).write_text('{"s":%s,"rows":[\n%s\n]}\n' % (dump(sid), ",\n".join(dump(r) for r in lst)), encoding="utf-8")
         m = {k: v for k, v in s.items() if k != "id"}
+        m["item_count"] = len(lst)
         meta.append({"id": sid, **m, "chain_label": CHAIN_LABELS.get(s["chain"], s["chain"]), "file": f"prices/{fn}"})
     (out / "stores.json").write_text(dump({"generated_at": now, "stores": meta}) + "\n", encoding="utf-8")
     print(f"Split export: {len(meta)} stores")
