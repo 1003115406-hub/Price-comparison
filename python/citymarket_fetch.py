@@ -1,8 +1,8 @@
-"""Downloads the latest full PriceFull file of ONE City Market branch.
+"""Downloads the latest valid full PriceFull file of ONE City Market branch.
 
 Usage: python python/citymarket_fetch.py --store 067
 Saves to data/raw/citymarket/<store>/<original file name>.
-Exit codes: 0 ok | 1 inner <StoreID> mismatch | 2 no full PriceFull row found.
+Exit codes: 0 ok | 1 inner <StoreID> mismatch or corrupt/empty prices | 2 no full PriceFull row found.
 """
 import argparse
 import gzip
@@ -42,7 +42,7 @@ def parse_rows(page):
 
 def file_name(cells):
     for cell in cells:
-        match = re.search(r"PriceFull[\w.\-]+", cell, re.I)
+        match = re.search(r"PriceFull[\w.-]+", cell, re.I)
         if match:
             return match.group(0)
     return None
@@ -51,6 +51,22 @@ def file_name(cells):
 def stamp(name):
     digits = re.findall(r"\d+", name)
     return digits[-1] if len(digits[-1]) >= 12 else "".join(digits[-2:])
+
+
+def count_priced(items):
+    if items is None:
+        return 0
+    priced = 0
+    for it in items:
+        p = (it.findtext("ItemPrice") or "").strip()
+        if not p:
+            continue
+        try:
+            if float(p) > 0:
+                priced += 1
+        except ValueError:
+            pass
+    return priced
 
 
 def main():
@@ -73,28 +89,37 @@ def main():
         print("The portal may list the branch in its selector without publishing a price file.")
         sys.exit(2)
 
-    name, href = max(candidates, key=lambda item: stamp(item[0]))
-    print("Latest file:", name, "| candidates:", len(candidates))
+    candidates.sort(key=lambda item: stamp(item[0]), reverse=True)
+    print("Latest file:", candidates[0][0], "| candidates:", len(candidates))
 
-    time.sleep(1)
-    data = get(BASE + href)
-    raw = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
-    root = ET.fromstring(raw.decode("utf-8-sig"))
-    inner_store = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
-    items = root.find("Items")
-    item_count = len(items) if items is not None else 0
-    print(f"Inner StoreID={inner_store} items={item_count}")
+    for name, href in candidates:
+        time.sleep(1)
+        data = get(BASE + href)
+        raw = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+        root = ET.fromstring(raw.decode("utf-8-sig"))
+        inner_store = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
+        items = root.find("Items")
+        item_count = len(items) if items is not None else 0
+        priced_count = count_priced(items)
+        print(f"Candidate {name}: Inner StoreID={inner_store} items={item_count} priced={priced_count}")
 
-    if inner_store.lstrip("0") != args.store.lstrip("0"):
-        print(f"STOP: inner StoreID {inner_store} != requested {args.store}; nothing saved.")
-        sys.exit(1)
+        if inner_store.lstrip("0") != args.store.lstrip("0"):
+            print(f"SKIP {name}: inner StoreID {inner_store} != requested {args.store}")
+            continue
+        if priced_count < 1000 or (item_count > 0 and priced_count < item_count * 0.25):
+            print(f"SKIP {name}: too few priced items ({priced_count}/{item_count})")
+            continue
 
-    output_dir = ROOT / "data" / "raw" / "citymarket" / args.store
-    output_dir.mkdir(parents=True, exist_ok=True)
-    filename = name if name.endswith((".gz", ".xml")) else name + ".gz"
-    output_path = output_dir / filename
-    output_path.write_bytes(data)
-    print("Saved:", output_path)
+        output_dir = ROOT / "data" / "raw" / "citymarket" / args.store
+        output_dir.mkdir(parents=True, exist_ok=True)
+        filename = name if name.endswith((".gz", ".xml")) else name + ".gz"
+        output_path = output_dir / filename
+        output_path.write_bytes(data)
+        print("Saved:", output_path)
+        return
+
+    print("STOP: no valid City Market PriceFull candidate passed validation; nothing saved.")
+    sys.exit(1)
 
 
 if __name__ == "__main__":
