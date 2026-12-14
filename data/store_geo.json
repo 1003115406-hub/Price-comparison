@@ -98,5 +98,105 @@
     "lat": 32.162442,
     "lng": 34.845468,
     "quality": "street"
+  },
+  "shufersal-343": {
+    "lat": 32.094332,
+    "lng": 34.973433,
+    "quality": "street"
+  },
+  "shufersal-333": {
+    "lat": 32.78371,
+    "lng": 34.996729,
+    "quality": "street"
+  },
+  "shufersal-308": {
+    "lat": 32.812953,
+    "lng": 35.113243,
+    "quality": "street"
+  },
+  "shufersal-287": {
+    "lat": 32.06151,
+    "lng": 34.806351,
+    "quality": "street"
+  },
+  "shufersal-271": {
+    "lat": 31.879941,
+    "lng": 34.812325,
+    "quality": "street"
+  },
+  "shufersal-247": {
+    "lat": 31.999092,
+    "lng": 34.77155,
+    "quality": "street"
+  },
+  "shufersal-230": {
+    "lat": 32.175549,
+    "lng": 34.907151,
+    "quality": "street"
+  },
+  "shufersal-104": {
+    "lat": 32.081796,
+    "lng": 34.883509,
+    "quality": "street"
+  },
+  "shufersal-80": {
+    "lat": 31.962506,
+    "lng": 34.818439,
+    "quality": "street"
+  },
+  "shufersal-70": {
+    "lat": 32.071638,
+    "lng": 34.82919,
+    "quality": "street"
+  },
+  "shufersal-69": {
+    "lat": 32.1174,
+    "lng": 34.797785,
+    "quality": "street"
+  },
+  "shufersal-57": {
+    "lat": 32.146959,
+    "lng": 34.845381,
+    "quality": "street"
+  },
+  "shufersal-27": {
+    "lat": 32.182593,
+    "lng": 34.865522,
+    "quality": "street"
+  },
+  "shufersal-5": {
+    "lat": 31.778847,
+    "lng": 35.225786,
+    "quality": "city"
+  },
+  "shufersal-12": {
+    "lat": 32.082924,
+    "lng": 34.82627,
+    "quality": "street"
+  },
+  "shufersal-843": {
+    "lat": 31.702085,
+    "lng": 34.969938,
+    "quality": "street"
+  },
+  "shufersal-396": {
+    "lat": 32.312866,
+    "lng": 34.870255,
+    "quality": "street"
+  },
+  "shufersal-320": {
+    "lat": 31.771843,
+    "lng": 34.637177,
+    "quality": "street"
+  },
+  "shufersal-316": {
+    "lat": 32.839053,
+    "lng": 35.080389,
+    "quality": "city"
+  },
+  "shufersal-222": {
+    "lat": 31.278492,
+    "lng": 34.799077,
+    "quality": "street"
   }
 }
