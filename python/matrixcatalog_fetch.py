@@ -134,6 +134,7 @@ def find_file_links(page, base_url, file_type, chain_id, store):
     store_re = re.compile(rf"-0*{re.escape(short_store)}(?:-|\.)")
     candidates = []
     seen = set()
+    seen_names = set()
 
     for raw_href in re.findall(r"""href\s*=\s*["']([^"']+)["']""", page, re.I):
         href = html.unescape(raw_href).replace("\\", "/")
@@ -145,8 +146,9 @@ def find_file_links(page, base_url, file_type, chain_id, store):
         if not store_re.search(filename):
             continue
         abs_url = urllib.parse.urljoin(base_url, href)
-        if abs_url not in seen:
+        if abs_url not in seen and filename.lower() not in seen_names:
             seen.add(abs_url)
+            seen_names.add(filename.lower())
             candidates.append((filename, abs_url))
 
     # Also match plain filenames in JSON/text listings (e.g. laibcatalog /webapi/<chain_id>/)
@@ -155,11 +157,50 @@ def find_file_links(page, base_url, file_type, chain_id, store):
         if not store_re.search(filename):
             continue
         abs_url = f"https://laibcatalog.co.il/webapi/{chain_id}/{filename}"
-        if abs_url not in seen:
+        if abs_url not in seen and filename.lower() not in seen_names:
             seen.add(abs_url)
+            seen_names.add(filename.lower())
             candidates.append((filename, abs_url))
 
     return candidates
+
+
+def _postback_select(opener, page_url, base_origin, fields, selects, select, chosen_value):
+    """Select a WebForms dropdown and refresh dependent controls when required."""
+    if not select or not select.get("name"):
+        raise RuntimeError("Required portal dropdown is missing")
+    fields[select["name"]] = chosen_value
+    if "__doPostBack" not in (select.get("onchange") or ""):
+        return fields, selects, {}, page_url
+
+    post_data = dict(fields)
+    post_data["__EVENTTARGET"] = select["name"]
+    post_data["__EVENTARGUMENT"] = ""
+    raw, next_url = fetch_page(
+        opener, page_url, data=post_data, referer=page_url, origin=base_origin
+    )
+    next_page = raw.decode("utf-8", "replace")
+    next_fields, next_selects, next_submits = extract_form(next_page)
+    if not next_fields and not next_selects:
+        raise RuntimeError(f"WebForms postback for {select['name']} returned no form")
+    # Keep the selected value if the server's rendered form omitted the selected attribute.
+    next_fields[select["name"]] = chosen_value
+    return next_fields, next_selects, next_submits, next_url
+
+
+def pick_branch_option(options, store, chain_id):
+    """Choose only the requested branch under the known Mahsanei sub-chain."""
+    store_num = str(store).lstrip("0") or "0"
+    subchain_prefix = f"{chain_id}001"
+    exact_value = f"{subchain_prefix}{store_num}"
+    for value, label in options:
+        if value == exact_value:
+            return value
+    label_re = re.compile(rf"^\s*0*{re.escape(store_num)}(?:\D|$)")
+    for value, label in options:
+        if value.startswith(subchain_prefix) and label_re.search(label):
+            return value
+    return None
 
 
 def _try_webforms(opener, portal_url, base_origin, store, chain_id, chain_name, file_type):
@@ -174,35 +215,45 @@ def _try_webforms(opener, portal_url, base_origin, store, chain_id, chain_name, 
         return [], final_url
 
     chain_sel = find_select(selects, "chain", "chain")
-    if chain_sel:
-        chosen_chain = pick_option(chain_sel["options"], [chain_id, chain_name])
-        if chosen_chain is not None:
-            fields[chain_sel["name"]] = chosen_chain
-            if "__doPostBack" in chain_sel.get("onchange", ""):
-                postback = dict(fields)
-                postback["__EVENTTARGET"] = chain_sel["name"]
-                postback["__EVENTARGUMENT"] = ""
-                raw, final_url = fetch_page(opener, final_url, data=postback, referer=final_url, origin=base_origin)
-                page = raw.decode("utf-8", "replace")
-                fields, selects, submits = extract_form(page)
-                chain_sel = find_select(selects, "chain", "chain")
-                if chain_sel:
-                    fields[chain_sel["name"]] = chosen_chain
+    if not chain_sel:
+        raise RuntimeError("LaibCatalog form has no chain selector")
+    chosen_chain = pick_option(chain_sel["options"], [chain_id, chain_name])
+    if chosen_chain is None:
+        raise RuntimeError(f"Chain {chain_name} ({chain_id}) is not available in the portal")
+    fields, selects, submits, final_url = _postback_select(
+        opener, final_url, base_origin, fields, selects, chain_sel, chosen_chain
+    )
+
+    subchain_sel = find_select(selects, "subChain", "subChain")
+    if not subchain_sel:
+        raise RuntimeError("LaibCatalog form has no sub-chain selector")
+    subchain_value = pick_option(subchain_sel["options"], [f"{chain_id}001"])
+    if subchain_value is None:
+        raise RuntimeError(f"Mahsanei sub-chain for {chain_id} is not available")
+    fields, selects, submits, final_url = _postback_select(
+        opener, final_url, base_origin, fields, selects, subchain_sel, subchain_value
+    )
+
+    branch_sel = find_select(selects, "branch", "branch")
+    if not branch_sel:
+        raise RuntimeError("LaibCatalog form has no branch selector")
+    branch_value = pick_branch_option(branch_sel["options"], store, chain_id)
+    if branch_value is None:
+        raise RuntimeError(f"Branch {store} is not listed under the selected Mahsanei sub-chain")
+    fields[branch_sel["name"]] = branch_value
 
     ftype_sel = find_select(selects, "fileType", "fileType")
-    if ftype_sel:
-        ftype_needles = (
-            [file_type, "pricefull", "מחירים מלא"]
-            if file_type.lower() == "pricefull"
-            else [file_type, "promofull", "מבצעים מלא"]
-        )
-        chosen_ftype = pick_option(ftype_sel["options"], ftype_needles)
-        if chosen_ftype is not None:
-            fields[ftype_sel["name"]] = chosen_ftype
-
-    store_sel = find_select(selects, "subChain", "subChain")
-    if store_sel and store_sel.get("default"):
-        fields[store_sel["name"]] = store_sel["default"]
+    if not ftype_sel:
+        raise RuntimeError("LaibCatalog form has no file-type selector")
+    ftype_needles = (
+        [file_type, "pricefull", "מחירים מלא"]
+        if file_type.lower() == "pricefull"
+        else [file_type, "promofull", "מבצעים מלא"]
+    )
+    chosen_ftype = pick_option(ftype_sel["options"], ftype_needles)
+    if chosen_ftype is None:
+        raise RuntimeError(f"File type {file_type} is not available in the portal")
+    fields[ftype_sel["name"]] = chosen_ftype
 
     search_btn = None
     for key, (bname, bval) in submits.items():
@@ -211,11 +262,11 @@ def _try_webforms(opener, portal_url, base_origin, store, chain_id, chain_name, 
             break
     if not search_btn and submits:
         search_btn = next(iter(submits.values()))
+    if not search_btn:
+        raise RuntimeError("LaibCatalog form has no search button")
 
     post_data = dict(fields)
-    if search_btn:
-        post_data[search_btn[0]] = search_btn[1] or "חפש"
-
+    post_data[search_btn[0]] = search_btn[1] or "חפש"
     res_raw, res_url = fetch_page(opener, final_url, data=post_data, referer=final_url, origin=base_origin)
     results_page = res_raw.decode("utf-8", "replace")
     return find_file_links(results_page, res_url, file_type, chain_id, store), res_url
@@ -278,17 +329,19 @@ def main():
         print(f"No {args.type} file is currently listed for branch {args.store} (chain {args.chain_id})")
         sys.exit(2)
 
-    if args.type == "PriceFull":
-        ok, inner = verify_store_id(data, args.store)
-        if not ok:
-            print(f"STOP: inner StoreID {inner} != requested {args.store}; nothing saved.")
-            sys.exit(1)
+    ok, inner = verify_store_id(data, args.store)
+    if not ok:
+        print(f"STOP: inner StoreID {inner} != requested {args.store}; nothing saved.")
+        sys.exit(1)
 
     out = ROOT / "data" / "raw" / args.chain_dir / args.store
     out.mkdir(parents=True, exist_ok=True)
     filename = name if name.endswith((".gz", ".xml")) else name + ".gz"
-    (out / filename).write_bytes(data)
-    print("Saved:", out / filename)
+    target = out / filename
+    temporary = target.with_name(target.name + ".tmp")
+    temporary.write_bytes(data)
+    temporary.replace(target)
+    print("Saved:", target)
 
 
 if __name__ == "__main__":

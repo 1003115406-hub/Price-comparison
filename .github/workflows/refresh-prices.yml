@@ -119,7 +119,8 @@ jobs:
       - name: Test branch picker (freshness, online kind, distance)
         run: node tests/store_ui_check.js docs/index.html docs
 
-      - name: Update promotions (public, non-club promos only)
+      - name: Update promotions and record per-store status
+        id: promos
         continue-on-error: true
         run: python python/promos.py
 

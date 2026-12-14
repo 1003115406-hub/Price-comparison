@@ -19,6 +19,7 @@ import gzip
 import html
 import io
 import json
+import os
 import pathlib
 import re
 import sys
@@ -254,46 +255,100 @@ def build(site_id, root, today, shelf):
     return result
 
 
+def write_step_summary(payload):
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+    lines = [
+        "### סיכום עדכון מבצעים",
+        "",
+        f"- עודכנו: **{payload['updated']}**",
+        f"- נכשלו: **{payload['failed']}**",
+        f"- דולגו (אין קובץ מחירים): **{payload['skipped']}**",
+        "",
+        "| סניף | מצב | פרטים |",
+        "|---|---|---|",
+    ]
+    for site_id, result in payload["stores"].items():
+        detail = result.get("error") or result.get("src") or "אין קובץ מחירים"
+        lines.append(f"| `{site_id}` | {result['status']} | {detail} |")
+    with open(summary_path, "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", action="store_true", help="do not write files")
     args = ap.parse_args()
     today = today_il()
     OUT.mkdir(parents=True, exist_ok=True)
-    ok = 0
+    outcomes = {}
+    updated = failed = skipped = 0
+
     for site_id, (portal, store) in STORES.items():
         try:
             shelf = shelf_prices(site_id)
             if shelf is None:
                 print(f"[{site_id}] no price file, skipped")
+                outcomes[site_id] = {"status": "skipped_no_price_file"}
+                skipped += 1
                 continue
+
             name, data = FETCH[portal](store)
             root = to_root(data)
             inner = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
             if inner.lstrip("0") != store.lstrip("0"):
-                print(f"[{site_id}] STOP: inner StoreID {inner} != {store}")
-                continue
+                raise RuntimeError(f"inner StoreID {inner!r} does not match requested {store!r}")
+
             promos = build(site_id, root, today, shelf)
             kinds = {"fixed": 0, "percent": 0, "text": 0}
             for rules in promos.values():
-                for r in rules:
-                    kinds["fixed" if "t" in r else "percent" if "pc" in r else "text"] += 1
+                for rule in rules:
+                    kinds["fixed" if "t" in rule else "percent" if "pc" in rule else "text"] += 1
             print(f"[{site_id}] {name}: {len(promos)} products with promos, rules {kinds}")
             shown = 0
             for gtin, rules in promos.items():
-                for r in rules:
-                    if "u" in r and shown < 4:
-                        print("     sample:", gtin, "shelf", shelf[gtin], r)
+                for rule in rules:
+                    if "u" in rule and shown < 4:
+                        print("     sample:", gtin, "shelf", shelf[gtin], rule)
                         shown += 1
-            payload = {"generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                       "src": name, "today": today, "p": promos}
+
+            payload = {
+                "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "src": name,
+                "today": today,
+                "p": promos,
+            }
             if not args.dry:
-                (OUT / f"{site_id}.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-                print(f"[{site_id}] wrote {(OUT / f'{site_id}.json').stat().st_size} bytes")
-            ok += 1
+                target = OUT / f"{site_id}.json"
+                temporary = target.with_name(target.name + ".tmp")
+                temporary.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+                temporary.replace(target)
+                print(f"[{site_id}] wrote {target.stat().st_size} bytes")
+            outcomes[site_id] = {"status": "updated", "src": name, "products": len(promos), "rules": kinds}
+            updated += 1
         except Exception as exc:  # keep the previous file for this store
-            print(f"[{site_id}] FAILED: {exc!r} (previous promos file kept)")
-    print(f"Promos updated for {ok}/{len(STORES)} stores")
+            message = repr(exc)
+            print(f"[{site_id}] FAILED: {message} (previous promos file kept)")
+            outcomes[site_id] = {"status": "failed_previous_file_kept", "error": message}
+            failed += 1
+
+    status = {
+        "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "today": today,
+        "updated": updated,
+        "failed": failed,
+        "skipped": skipped,
+        "total": len(STORES),
+        "stores": outcomes,
+    }
+    print(f"Promos updated for {updated}/{len(STORES)} stores; failed={failed}, skipped={skipped}")
+    if not args.dry:
+        target = OUT / "status.json"
+        temporary = target.with_name(target.name + ".tmp")
+        temporary.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(target)
+    write_step_summary(status)
 
 
 if __name__ == "__main__":
