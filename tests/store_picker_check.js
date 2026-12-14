@@ -36,7 +36,7 @@ const today = () => { const d = new Date(); return String(d.getDate()).padStart(
   // city list is built from the data and grouped by region when branches carry one
   run('renderStorePicker()');
   let sel = el('cityFilter').innerHTML;
-  assert(sel.includes('כל הארץ (5)'), 'all-country option missing');
+  assert(sel.includes('כל הסניפים (5)'), 'all-country option missing');
   assert(sel.includes('תל אביב (3)') && sel.includes('חיפה (1)'), 'city counts wrong: ' + sel);
   assert(sel.includes('optgroup label="מרכז"') && sel.includes('optgroup label="צפון"'), 'region groups missing');
 
