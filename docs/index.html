@@ -211,6 +211,38 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
 .badge.fresh{background:#e6efd0;color:#33501b;border-color:#c4d89a}
 .badge.aging{background:#fbf0d2;color:#7a4a12;border-color:#e3c36f}
 .badge.stale{background:#f8ddd2;color:#8c2f18;border-color:#e8b4a2}
+
+/* ---- Map View & Smart Search ---- */
+.map-shell{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);margin-bottom:14px}
+.map-search-wrap{position:relative;margin-bottom:10px}
+.map-search-input{width:100%;height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px 0 38px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);outline:none;transition:border-color .15s}
+.map-search-input:focus{border-color:var(--brand)}
+.map-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.map-filters .sort-select{height:36px;font-size:.85rem;padding:0 10px}
+.map-pill{border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;border-radius:999px;padding:6px 12px;font-size:.82rem;cursor:pointer;white-space:nowrap;transition:all .12s}
+.map-pill.on{background:var(--brand);color:#fbf5e6;border-color:var(--brand)}
+.map-canvas{width:100%;height:420px;border-radius:12px;border:1px solid var(--line);background:#e8e2d2;overflow:hidden;position:relative;z-index:1}
+@media(max-width:600px){.map-canvas{height:330px}}
+.map-status{font-size:.82rem;color:var(--muted);margin:8px 0 6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.map-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin-top:8px}
+.map-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.map-card:hover{border-color:var(--brand);box-shadow:0 2px 8px rgba(75,94,47,.12)}
+.map-card.active{border-color:var(--brand);background:var(--win-bg)}
+.map-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.map-card-title{font-weight:700;font-size:.95rem;color:var(--ink)}
+.map-card-sub{font-size:.8rem;color:var(--muted)}
+.map-card-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.map-nav-link{font-size:.78rem;color:var(--brand-dark);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg)}
+.map-nav-link:hover{background:var(--brand-soft)}
+.map-pin-wrap{background:transparent;border:0}
+.map-pin{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.map-pin span{transform:rotate(45deg);font-size:12px;font-weight:800;color:#fff;line-height:1}
+.map-pin.sel{background:var(--brand)}
+.map-pin.unsel{background:var(--accent)}
+.map-pin.stale{background:#8c8273}
+.map-user-dot{width:14px;height:14px;border-radius:50%;background:#1e6de8;border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(30,109,232,.25)}
+.leaflet-popup-content{font-family:var(--font);direction:rtl;text-align:right;margin:10px 12px;min-width:190px}
+
 </style>
 </head>
 <body>
@@ -227,7 +259,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
   </div>
 </header>
 
-<div class="tabs" role="tablist" aria-label="תצוגות"><button type="button" class="tab active" role="tab" aria-selected="true" data-view="search">חיפוש מוצרים</button><button type="button" class="tab" role="tab" aria-selected="false" data-view="compare">השוואת סניפים</button><button type="button" class="tab" role="tab" aria-selected="false" data-view="ing">רכיבים</button></div>
+<div class="tabs" role="tablist" aria-label="תצוגות"><button type="button" class="tab active" role="tab" aria-selected="true" data-view="search">חיפוש מוצרים</button><button type="button" class="tab" role="tab" aria-selected="false" data-view="compare">השוואת סניפים</button><button type="button" class="tab" role="tab" aria-selected="false" data-view="ing">רכיבים</button><button type="button" class="tab" role="tab" aria-selected="false" data-view="map">מפת סניפים</button></div>
 <div class="chips" id="quickChips">
   <button type="button" class="chip" data-q="חלב">חלב</button>
   <button type="button" class="chip" data-q="קולה">קולה</button>
@@ -256,6 +288,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
   <div id="resultsArea"><div class="empty-box">טוען מחירי סופרמרקטים...</div></div>
   <div id="compareView" style="display:none"></div>
   <div id="ingView" style="display:none"></div>
+  <div id="mapView" style="display:none"></div>
 </main>
 
 <div class="basket-bar" id="basketBar">
@@ -458,7 +491,7 @@ function refresh(){ updateCount(); CMP.shared = null; CMP.built = false; refresh
 function refreshView(){
   const t = document.querySelector('.tab.active');
   const v = t ? t.dataset.view : 'search';
-  if(v==='compare') renderCompare(); else if(v==='ing') renderIng(); else runSearch();
+  if(v==='compare') renderCompare(); else if(v==='ing') renderIng(); else if(v==='map') updateMapView(); else runSearch();
   syncBasketUI();
 }
 function selectionChanged(){
@@ -568,8 +601,8 @@ function storeBadges(s){
 function locateMe(){
   if(typeof navigator==='undefined' || !navigator.geolocation){ GEO.err = 'הדפדפן לא תומך באיתור מיקום. אפשר לבחור עיר.'; renderStorePicker(); return; }
   navigator.geolocation.getCurrentPosition(
-    p=>{ GEO.pos = {lat:p.coords.latitude, lng:p.coords.longitude}; GEO.err = ''; STORE_UI.limit = 30; renderStorePicker(); },
-    ()=>{ GEO.err = 'לא הצלחנו לאתר מיקום. אפשר לבחור עיר.'; renderStorePicker(); },
+    p=>{ GEO.pos = {lat:p.coords.latitude, lng:p.coords.longitude}; GEO.err = ''; STORE_UI.limit = 30; renderStorePicker(); if(MAP.built) updateMapView(true); },
+    ()=>{ GEO.err = 'לא הצלחנו לאתר מיקום. אפשר לבחור עיר.'; renderStorePicker(); if(MAP.built) updateMapView(); },
     {timeout:8000, maximumAge:600000});
 }
 function storeLine(s){ return [s.chain_label||s.chain, s.city, s.address].filter(Boolean).join(' · '); }
@@ -1431,14 +1464,268 @@ function drawIngList(){
     + (ING.view.length>shown.length ? '<button type="button" class="more-btn" onclick="ingMore()">הצג עוד</button>' : '');
 }
 
+
+// ---- Store Map View with Smart Search (Leaflet + OpenStreetMap) ----
+const MAP = {built:false, q:'', chain:'', city:'', onlySel:false, freshOnly:false, map:null, layer:null, userMarker:null, markers:new Map(), libState:'idle'};
+const CHAIN_ALIASES = {
+  'carrefour':'קרפור קארפור', 'city-market':'סיטי מרקט סיטימרקט',
+  'shufersal':'שופרסל יש חסד יש בשכונה שלי אקספרס', 'rami-levy':'רמי לוי מרלוג אונליין',
+  'freshmarket':'פרש מרקט פרשמרקט מחסני להב', 'mahsanei-hashuk':'מחסני השוק', 'netiv-hachesed':'נתיב החסד'
+};
+function normHe(s){
+  return String(s||'').toLowerCase().replace(/["'״׳`.,\-_/()]/g,' ').replace(/\s+/g,' ').trim();
+}
+function editDist1(a, b){
+  if(a===b) return true;
+  if(Math.abs(a.length - b.length) > 1) return false;
+  if(a.length < 3 || b.length < 3) return false;
+  let i=0, j=0, diff=0;
+  while(i<a.length && j<b.length){
+    if(a[i]===b[j]){ i++; j++; }
+    else {
+      if(++diff > 1) return false;
+      if(a.length > b.length) i++;
+      else if(b.length > a.length) j++;
+      else { i++; j++; }
+    }
+  }
+  return diff + (a.length-i) + (b.length-j) <= 1;
+}
+function smartStoreSearch(rawQ){
+  let q = normHe(rawQ);
+  const tokens = q ? q.split(' ') : [];
+  let wantNear = false, wantSel = MAP.onlySel, wantFresh = MAP.freshOnly, wantOnline = false;
+  const searchTokens = [];
+  for(const tok of tokens){
+    if(['קרוב','קרובים','לידי','בסביבה'].includes(tok)) wantNear = true;
+    else if(['נבחרים','פעיל','פעילים','נבחר'].includes(tok)) wantSel = true;
+    else if(['טרי','טריים','עדכני','עדכניים'].includes(tok)) wantFresh = true;
+    else if(['אונליין','אינטרנט','משלוח'].includes(tok)) wantOnline = true;
+    else searchTokens.push(tok);
+  }
+  let list = STORES.filter(s=>{
+    if(MAP.chain && s.chain !== MAP.chain) return false;
+    if(MAP.city && (s.city||'') !== MAP.city) return false;
+    if(wantSel && !SELECTED_STORES.has(String(s.id))) return false;
+    if(wantFresh && freshness(s).stale) return false;
+    if(wantOnline && !isOnline(s)) return false;
+    if(!searchTokens.length) return true;
+    const hay = normHe([s.label, s.chain_label, s.chain, s.city, s.address, s.store_id, s.id, CHAIN_ALIASES[s.chain]||''].join(' '));
+    const hayWords = hay.split(' ');
+    return searchTokens.every(tok => hay.includes(tok) || hayWords.some(w => editDist1(tok, w)));
+  });
+  if(GEO.pos || wantNear){
+    list = list.slice().sort((a,b)=>{
+      const da = storeDist(a), db = storeDist(b);
+      if(da!==null && db!==null) return da - db;
+      if(da!==null) return -1;
+      if(db!==null) return 1;
+      return (isOnline(a)?1:0) - (isOnline(b)?1:0);
+    });
+  } else {
+    list = list.slice().sort((a,b)=> (SELECTED_STORES.has(String(b.id))?1:0) - (SELECTED_STORES.has(String(a.id))?1:0));
+  }
+  return {list, wantNear};
+}
+function ensureLeaflet(cb){
+  if(typeof window!=='undefined' && window.L){ MAP.libState='ready'; cb(); return; }
+  if(MAP.libState==='loading' || typeof document.createElement!=='function') return;
+  MAP.libState='loading';
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(css);
+  const sc = document.createElement('script');
+  sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  sc.onload = ()=>{ MAP.libState='ready'; cb(); };
+  sc.onerror = ()=>{ MAP.libState='error'; updateMapView(); };
+  document.head.appendChild(sc);
+}
+function buildMapShell(){
+  const el = document.getElementById('mapView');
+  if(!el) return;
+  MAP.built = true;
+  el.innerHTML = `<div class="map-shell">
+    <div class="map-search-wrap">
+      <input class="map-search-input" id="mapQ" type="search" placeholder="חיפוש חכם: רשת, עיר, רחוב, &quot;קרוב&quot;, &quot;עדכני&quot;, &quot;אונליין&quot;..." autocomplete="off" aria-label="חיפוש חכם במפת סניפים">
+      <button type="button" class="clear-btn" id="mapClearBtn" aria-label="נקה">×</button>
+    </div>
+    <div class="map-filters">
+      <select class="sort-select" id="mapChainSel" aria-label="סינון לפי רשת"></select>
+      <select class="sort-select" id="mapCitySel" aria-label="סינון לפי עיר"></select>
+      <button type="button" class="map-pill" id="mapNearBtn">📍 לידי</button>
+      <button type="button" class="map-pill" id="mapSelBtn">✓ נבחרים</button>
+      <button type="button" class="map-pill" id="mapFreshBtn">עדכניים</button>
+      <button type="button" class="map-pill" id="mapFitBtn">התאם מפה</button>
+    </div>
+    <div class="map-canvas" id="mapCanvas"><div class="empty-box" style="padding-top:140px">טוען מפה...</div></div>
+    <div class="map-status" id="mapStatus"></div>
+  </div>
+  <div class="map-list" id="mapList"></div>`;
+
+  const qEl = document.getElementById('mapQ');
+  const clr = document.getElementById('mapClearBtn');
+  qEl.addEventListener('input', ()=>{
+    MAP.q = qEl.value;
+    clr.classList.toggle('show', Boolean(MAP.q));
+    updateMapView(true);
+  });
+  clr.addEventListener('click', ()=>{
+    MAP.q = ''; qEl.value = ''; clr.classList.remove('show'); updateMapView(true); qEl.focus();
+  });
+  document.getElementById('mapChainSel').addEventListener('change', e=>{ MAP.chain = e.target.value; updateMapView(true); });
+  document.getElementById('mapCitySel').addEventListener('change', e=>{ MAP.city = e.target.value; updateMapView(true); });
+  document.getElementById('mapNearBtn').addEventListener('click', ()=>{
+    if(GEO.pos){ updateMapView(true); return; }
+    locateMe();
+  });
+  document.getElementById('mapSelBtn').addEventListener('click', ()=>{ MAP.onlySel = !MAP.onlySel; updateMapView(true); });
+  document.getElementById('mapFreshBtn').addEventListener('click', ()=>{ MAP.freshOnly = !MAP.freshOnly; updateMapView(true); });
+  document.getElementById('mapFitBtn').addEventListener('click', ()=>updateMapView(true));
+}
+function initLeafletMap(){
+  if(MAP.map || typeof window==='undefined' || !window.L) return;
+  const box = document.getElementById('mapCanvas');
+  if(!box) return;
+  box.innerHTML = '';
+  MAP.map = window.L.map(box, {zoomControl:true}).setView([32.085, 34.88], 10);
+  window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(MAP.map);
+  MAP.layer = window.L.layerGroup().addTo(MAP.map);
+}
+function focusMapStore(id){
+  const s = STORES.find(x=>String(x.id)===String(id));
+  if(!s || !hasCoords(s) || isOnline(s) || !MAP.map) return;
+  MAP.map.setView([s.lat, s.lng], 15, {animate:true});
+  const m = MAP.markers.get(String(id));
+  if(m) m.openPopup();
+}
+function mapPopupHtml(s){
+  const id = String(s.id), on = SELECTED_STORES.has(id);
+  const full = SELECTED_STORES.size >= MAX_ACTIVE;
+  const dis = (!on && full) || (on && SELECTED_STORES.size <= 1);
+  const dist = storeDist(s);
+  const navG = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
+  const navW = `https://waze.com/ul?ll=${s.lat},${s.lng}&navigate=yes`;
+  return `<div style="min-width:190px">
+    <div style="font-weight:700;font-size:.95rem;margin-bottom:2px">${esc(s.label)}</div>
+    <div style="font-size:.8rem;color:#6b5f4d;margin-bottom:4px">${esc(storeLine(s))}</div>
+    <div style="margin-bottom:6px">${storeBadges(s)}</div>
+    <div style="font-size:.78rem;color:#6b5f4d;margin-bottom:8px">${Number(s.item_count||0).toLocaleString('he-IL')} מוצרים${dist!==null?' · '+esc(fmtDist(dist)):''}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="add-btn ${on?'in-basket':''}" onclick="toggleStore('${esc(id)}')" ${dis?'disabled':''}>${on?'✓ פעיל · הסר':'+ הוסף להשוואה'}</button>
+      <a class="map-nav-link" href="${navG}" target="_blank" rel="noopener">מפות</a>
+      <a class="map-nav-link" href="${navW}" target="_blank" rel="noopener">Waze</a>
+    </div>
+  </div>`;
+}
+function updateMapView(fit){
+  if(!MAP.built) return;
+  // Populate chain & city filters
+  const cSel = document.getElementById('mapChainSel');
+  if(cSel){
+    const chains = new Map();
+    for(const s of STORES) chains.set(s.chain, {lbl:s.chain_label||s.chain, n:(chains.get(s.chain)?.n||0)+1});
+    cSel.innerHTML = `<option value="">כל הרשתות (${STORES.length})</option>` +
+      [...chains.entries()].map(([k,v])=>`<option value="${esc(k)}">${esc(v.lbl)} (${v.n})</option>`).join('');
+    cSel.value = MAP.chain;
+  }
+  const citySel = document.getElementById('mapCitySel');
+  if(citySel){
+    const cities = new Map();
+    for(const s of STORES){ if(s.city) cities.set(s.city, (cities.get(s.city)||0)+1); }
+    citySel.innerHTML = `<option value="">כל הערים</option>` +
+      [...cities.entries()].sort((a,b)=>a[0].localeCompare(b[0],'he')).map(([c,n])=>`<option value="${esc(c)}">${esc(c)} (${n})</option>`).join('');
+    citySel.value = MAP.city;
+  }
+  document.getElementById('mapSelBtn').classList.toggle('on', MAP.onlySel);
+  document.getElementById('mapFreshBtn').classList.toggle('on', MAP.freshOnly);
+  document.getElementById('mapNearBtn').classList.toggle('on', Boolean(GEO.pos));
+
+  const {list, wantNear} = smartStoreSearch(MAP.q);
+  const phys = list.filter(s=>!isOnline(s) && hasCoords(s));
+  const statusEl = document.getElementById('mapStatus');
+  if(statusEl){
+    const geoMsg = GEO.err ? ` · ${GEO.err}` : (GEO.pos ? ' · ממוין לפי מרחק ממך' : (wantNear ? ' · לחץ על "📍 לידי" כדי למיין לפי מיקום' : ''));
+    statusEl.textContent = `נמצאו ${list.length} סניפים (${phys.length} מוצגים על המפה)${geoMsg}`;
+  }
+
+  if(MAP.libState==='error'){
+    const box = document.getElementById('mapCanvas');
+    if(box) box.innerHTML = '<div class="empty-box" style="padding-top:120px">לא ניתן לטעון את המפה החיצונית כרגע, הרשימה למטה זמינה כרגיל.</div>';
+  } else if(MAP.libState==='ready'){
+    initLeafletMap();
+    if(MAP.map && MAP.layer){
+      MAP.map.invalidateSize();
+      MAP.layer.clearLayers();
+      MAP.markers.clear();
+      const bounds = [];
+      if(GEO.pos){
+        const uIcon = window.L.divIcon({className:'map-pin-wrap', html:'<div class="map-user-dot"></div>', iconSize:[14,14], iconAnchor:[7,7]});
+        window.L.marker([GEO.pos.lat, GEO.pos.lng], {icon:uIcon}).bindPopup('המיקום שלך (נשמר בזיכרון בלבד)').addTo(MAP.layer);
+      }
+      for(const s of phys){
+        const id = String(s.id), on = SELECTED_STORES.has(id), st = freshness(s).stale;
+        const cls = on ? 'sel' : (st ? 'stale' : 'unsel');
+        const txt = on ? '✓' : '●';
+        const icon = window.L.divIcon({
+          className:'map-pin-wrap',
+          html:`<div class="map-pin ${cls}"><span>${txt}</span></div>`,
+          iconSize:[28,28], iconAnchor:[14,28], popupAnchor:[0,-26]
+        });
+        const m = window.L.marker([s.lat, s.lng], {icon}).bindPopup(mapPopupHtml(s)).addTo(MAP.layer);
+        MAP.markers.set(id, m);
+        bounds.push([s.lat, s.lng]);
+      }
+      if(fit && bounds.length){
+        if(bounds.length === 1) MAP.map.setView(bounds[0], 14);
+        else MAP.map.fitBounds(bounds, {padding:[32,32], maxZoom:14});
+      }
+    }
+  }
+
+  const listEl = document.getElementById('mapList');
+  if(listEl){
+    const full = SELECTED_STORES.size >= MAX_ACTIVE;
+    listEl.innerHTML = list.length ? list.map(s=>{
+      const id = String(s.id), on = SELECTED_STORES.has(id);
+      const dis = (!on && full) || (on && SELECTED_STORES.size <= 1);
+      const dist = storeDist(s);
+      const canFocus = !isOnline(s) && hasCoords(s);
+      return `<div class="map-card ${on?'active':''}" ${canFocus?`onclick="focusMapStore('${esc(id)}')"`:''}>
+        <div class="map-card-head">
+          <div>
+            <div class="map-card-title">${esc(s.label)}</div>
+            <div class="map-card-sub">${esc(storeLine(s))}</div>
+          </div>
+          <button type="button" class="add-btn ${on?'in-basket':''}" onclick="event.stopPropagation();toggleStore('${esc(id)}')" ${dis?'disabled':''}>${on?'✓ פעיל':'+ הוסף'}</button>
+        </div>
+        <div>${storeBadges(s)}</div>
+        <div class="map-card-actions">
+          <span class="map-card-sub">${Number(s.item_count||0).toLocaleString('he-IL')} מוצרים${dist!==null?' · '+esc(fmtDist(dist)):''}</span>
+          ${canFocus?`<a class="map-nav-link" href="https://waze.com/ul?ll=${s.lat},${s.lng}&navigate=yes" target="_blank" rel="noopener" onclick="event.stopPropagation()">Waze</a>`:''}
+        </div>
+      </div>`;
+    }).join('') : '<div class="empty-box">לא נמצאו סניפים תואמים לחיפוש.</div>';
+  }
+}
+function renderMapView(){
+  if(!MAP.built) buildMapShell();
+  updateMapView(true);
+  ensureLeaflet(()=>updateMapView(true));
+}
+
 function setView(v){
-  const cmp = v==='compare', ing = v==='ing';
-  for(const id of ['searchRow','quickChips','storePicker','searchControls','catBar','resultsArea']) document.getElementById(id).style.display = (ing || (cmp && id!=='storePicker'))?'none':'';
+  const cmp = v==='compare', ing = v==='ing', mp = v==='map';
+  for(const id of ['searchRow','quickChips','storePicker','searchControls','catBar','resultsArea']) document.getElementById(id).style.display = (ing || mp || (cmp && id!=='storePicker'))?'none':'';
   document.getElementById('compareView').style.display = cmp?'':'none';
   document.getElementById('ingView').style.display = ing?'':'none';
+  document.getElementById('mapView').style.display = mp?'':'none';
   document.querySelectorAll('.tab').forEach(t=>{ const on=t.dataset.view===v; t.classList.toggle('active',on); t.setAttribute('aria-selected',on?'true':'false'); });
-  try{ history.replaceState(null,'',cmp?'#compare':(ing?'#ingredients':location.pathname+location.search)); }catch{}
-  if(cmp) renderCompare(); else if(ing) renderIng(); else runSearch();
+  try{ history.replaceState(null,'',cmp?'#compare':(ing?'#ingredients':(mp?'#map':location.pathname+location.search))); }catch{}
+  if(cmp) renderCompare(); else if(ing) renderIng(); else if(mp) renderMapView(); else runSearch();
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 
@@ -1462,6 +1749,7 @@ async function init(){
   const hsh = (location.hash||'').toLowerCase().replace(/\/+$/,'');
   if(hsh==='#compare') setView('compare');
   else if(hsh==='#ingredients') setView('ing');
+  else if(hsh==='#map') setView('map');
   else runSearch();
   ensureCats().then(()=>{ const t=document.querySelector('.tab.active'); if(!t||t.dataset.view==='search') runSearch(); });
   loadSelected();
@@ -1487,7 +1775,7 @@ document.getElementById('closeBasketBtn').addEventListener('click',()=>modal.cla
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
 document.getElementById('clearBasketBtn').addEventListener('click',()=>{ if(!Object.keys(loadBasket()).length) return; if(typeof confirm==='function' && !confirm('לנקות את כל הסל?')) return; saveBasket({});syncBasketUI();renderBasketSheet(); });
 
-if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('hashchange',()=>{ const h=(location.hash||'').toLowerCase().replace(/\/+$/,''); setView(h==='#compare'?'compare':(h==='#ingredients'?'ing':'search')); });
+if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('hashchange',()=>{ const h=(location.hash||'').toLowerCase().replace(/\/+$/,''); setView(h==='#compare'?'compare':(h==='#ingredients'?'ing':(h==='#map'?'map':'search'))); });
 init();
 </script>
 </body>
