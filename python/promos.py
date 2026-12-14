@@ -51,6 +51,7 @@ CHAIN_PORTAL = {
     "freshmarket": "freshmarket",
     "carrefour": "carrefour",
     "netiv-hachesed": "netiv-hachesed",
+    "mahsanei-hashuk": "matrixcatalog",
 }
 DISABLED_STORES = set()
 
