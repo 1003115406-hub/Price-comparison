@@ -3,12 +3,14 @@
 Skips branches that already have a valid price file for today (unless --force is passed),
 runs each remaining branch fetcher with automatic retries on transient network/portal errors,
 isolates per-branch failures so one down portal never blocks the rest of the stores,
+prunes old raw files (keeping the newest 3 per branch) to keep the repo lean,
 and writes a clear Markdown summary to GITHUB_STEP_SUMMARY when available.
 """
 import argparse
 import datetime
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -41,6 +43,28 @@ def has_todays_file(raw_subdir, today_str):
     return False
 
 
+def _file_sort_key(p):
+    m = re.findall(r"-(\d{8})-?(\d{4,6})?", p.name)
+    stamp = m[-1] if m else ("00000000", "000000")
+    return (stamp, p.stat().st_mtime, p.name)
+
+
+def prune_old_files(raw_subdir, keep=3):
+    raw_dir = ROOT / "data" / "raw" / raw_subdir
+    if not raw_dir.is_dir():
+        return 0
+    files = sorted(
+        [p for p in raw_dir.iterdir() if p.is_file() and p.name.lower().startswith("pricefull")],
+        key=_file_sort_key,
+    )
+    removed = 0
+    if len(files) > keep:
+        for old in files[:-keep]:
+            old.unlink()
+            removed += 1
+    return removed
+
+
 def run_with_retries(cmd, retries=3, backoff=(5, 15)):
     last_rc = 1
     for attempt in range(1, retries + 1):
@@ -62,10 +86,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--retries", type=int, default=3)
     parser.add_argument("--force", action="store_true", help="Fetch all branches even if today's file already exists")
+    parser.add_argument("--keep", type=int, default=3, help="Number of recent PriceFull files to retain per branch (0 disables pruning)")
     args = parser.parse_args()
 
     today_str = datetime.date.today().strftime("%Y%m%d")
     results = []
+    total_pruned = 0
     for job_id, label, raw_subdir, cmd, required in JOBS:
         if not args.force and has_todays_file(raw_subdir, today_str):
             print(f"=== {job_id}: SKIP (already have today's file {today_str}) ===")
@@ -78,6 +104,12 @@ def main():
         results.append((job_id, label, required, ok, False, rc, attempts))
         status = "OK" if ok else f"FAILED (exit {rc})"
         print(f"--- {job_id}: {status} after {attempts} attempt(s) ---")
+
+    if args.keep > 0:
+        for _, _, raw_subdir, _, _ in JOBS:
+            total_pruned += prune_old_files(raw_subdir, keep=args.keep)
+        if total_pruned:
+            print(f"Pruned {total_pruned} old PriceFull file(s) (keeping latest {args.keep} per branch).")
 
     summary_lines = ["### סיכום הורדת נתונים יומית", "", "| סניף | סטטוס | ניסיונות |", "|---|---|---|"]
     for job_id, label, required, ok, skipped, rc, attempts in results:
