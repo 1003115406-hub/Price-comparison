@@ -70,7 +70,7 @@ jobs:
           ).fetchall()
           products = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
           prices = db.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
-          allowed = {("carrefour", "407"), ("city-market", "029"), ("shufersal", "334"), ("shufersal", "15"), ("shufersal", "22"), ("shufersal", "300"), ("rami-levy", "034"), ("rami-levy", "039"), ("freshmarket", "022"), ("mahsanei-hashuk", "263"), ("netiv-hachesed", "042")}
+          allowed = {("carrefour", "407"), ("city-market", "029"), ("shufersal", "334"), ("shufersal", "15"), ("shufersal", "22"), ("shufersal", "300"), ("shufersal", "117"), ("shufersal", "42"), ("shufersal", "336"), ("shufersal", "371"), ("shufersal", "278"), ("shufersal", "9"), ("shufersal", "248"), ("shufersal", "24"), ("shufersal", "164"), ("shufersal", "374"), ("rami-levy", "034"), ("rami-levy", "039"), ("freshmarket", "022"), ("mahsanei-hashuk", "263"), ("netiv-hachesed", "042")}
           actual = {(row[0], row[1]) for row in stores}
           print("STORES:", stores)
           print("PRODUCTS:", products)
@@ -99,7 +99,7 @@ jobs:
           meta = json.loads(Path("docs/data/stores.json").read_text(encoding="utf-8"))
           stores = meta["stores"]
           ids = {str(s["store_id"]) for s in stores}
-          assert ids <= {"407", "029", "334", "15", "22", "300", "034", "039", "022", "263", "042"}, f"Unexpected store IDs in Pages data: {ids}"
+          assert ids <= {"407", "029", "334", "15", "22", "300", "117", "42", "336", "371", "278", "9", "248", "24", "164", "374", "034", "039", "022", "263", "042"}, f"Unexpected store IDs in Pages data: {ids}"
           assert stores, "Pages export has no stores"
           total = 0
           for s in stores:
