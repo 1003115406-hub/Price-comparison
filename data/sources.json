@@ -101,5 +101,105 @@
     "city": "נתניה",
     "glob": "data/raw/netiv-hachesed/042/[Pp]rice[Ff]ull*",
     "note": "קוד רשת 7290058160839 (נתיב החסד- סופר חסד בע\"מ), סניף 042 (לילנבוים נתניה נתיב החסד, לילנבלום 13, נתניה, עיר 7400, BikoretNo=0). אומת בקובץ data/stores/Stores7290058160839-000-20261213-051635.xml."
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "117",
+    "name": "שופרסל שלי תל אביב איכילוב",
+    "address": "ויצמן 6",
+    "city": "תל אביב",
+    "glob": "data/raw/shufersal/117/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 117. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "42",
+    "name": "שופרסל שלי ירושלים ניות",
+    "address": "בורלא 1",
+    "city": "ירושלים",
+    "glob": "data/raw/shufersal/42/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 42. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "336",
+    "name": "שופרסל שלי חיפה רמות ספיר",
+    "address": "גוט לוין 48",
+    "city": "חיפה",
+    "glob": "data/raw/shufersal/336/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 336. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "371",
+    "name": "שופרסל שלי ראשון לציון ברניצקי",
+    "address": "נתן ברניצקי 13",
+    "city": "ראשון לציון",
+    "glob": "data/raw/shufersal/371/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 371. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "278",
+    "name": "שופרסל שלי פתח תקווה העצמאות",
+    "address": "העצמאות 65",
+    "city": "פתח תקווה",
+    "glob": "data/raw/shufersal/278/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 278. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "9",
+    "name": "שופרסל שלי נתניה ויצמן",
+    "address": "שד' ויצמן 27",
+    "city": "נתניה",
+    "glob": "data/raw/shufersal/9/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 9. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "248",
+    "name": "שופרסל דיל באר שבע נווה מנחם",
+    "address": "החשמונאים 15",
+    "city": "באר שבע",
+    "glob": "data/raw/shufersal/248/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 248. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "24",
+    "name": "שופרסל שלי אשדוד הנביאים",
+    "address": "הנביאים 3",
+    "city": "אשדוד",
+    "glob": "data/raw/shufersal/24/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 24. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "164",
+    "name": "שופרסל שלי רמת גן ביאליק",
+    "address": "ביאליק 76",
+    "city": "רמת גן",
+    "glob": "data/raw/shufersal/164/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 164. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
+  },
+  {
+    "chain": "shufersal",
+    "store_id": "374",
+    "name": "שופרסל שלי הרצליה הבנים",
+    "address": "הבנים 46",
+    "city": "הרצליה",
+    "glob": "data/raw/shufersal/374/PriceFull*",
+    "note": "פורטל שופרסל prices.shufersal.co.il, סניף 374. אומת בקובץ data/stores/Stores7290027600007-000-20261213-020105.xml.",
+    "keep_names": true
   }
 ]
