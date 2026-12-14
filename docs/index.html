@@ -107,7 +107,7 @@ body{
 .cmp-box.win{background:var(--win-bg);border-color:var(--win-border)}
 .seg{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
 .seg button{flex:1;min-width:110px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 6px;font-size:.84rem;font-weight:700;font-family:inherit;cursor:pointer}
-.seg button.on{background:var(--brand);color:#fbf5e6;border-color:var(--brand-dark)}
+.seg button.on{background:var(--ink);color:#fbf5e6;border-color:var(--ink)}
 .cmp-tools{display:flex;gap:8px;margin-bottom:10px}
 .cmp-tools input{flex:1;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;font-family:inherit;background:#fffdf7}
 .more-btn{width:100%;padding:11px;border:1px solid var(--brand);background:var(--card);color:var(--brand);border-radius:12px;font-weight:700;font-family:inherit;cursor:pointer;margin:4px 0 12px}
@@ -175,7 +175,7 @@ body.modal-open .basket-bar{display:none}
 .alt-head{font-size:.84rem;font-weight:700;margin-bottom:8px}
 .alt-modes{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .alt-modes button{flex:1;min-width:120px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 6px;font-size:.8rem;font-weight:700;font-family:inherit;cursor:pointer}
-.alt-modes button.on{background:var(--brand);color:#fbf5e6;border-color:var(--brand-dark)}
+.alt-modes button.on{background:var(--ink);color:#fbf5e6;border-color:var(--ink)}
 .alt-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .alt-name{font-size:.88rem;font-weight:600;line-height:1.35}
 .alt-meta{font-size:.74rem;color:var(--muted);margin-top:2px;line-height:1.4}
@@ -502,7 +502,7 @@ function refreshView(){
 }
 function selectionChanged(){
   saveSelectedStores(); renderStorePicker();
-  CMP.ai = 0; CMP.bi = 1;
+  CMP.ai = 0; CMP.bi = 1; CMP.autoTab = true;
   refresh();            // shows the loading state at once when a selected branch is not loaded yet
   loadSelected();
 }
@@ -1332,7 +1332,7 @@ function runSearch(keepLimit){
 }
 
 
-const CMP = {tab:'a', q:'', sort:'diff', limit:50, shared:null, built:false, ai:0, bi:1};
+const CMP = {tab:'a', autoTab:true, q:'', sort:'diff', limit:50, shared:null, built:false, ai:0, bi:1};
 function cmpPair(){ const a = activeStores(); return [a[CMP.ai]||a[0], a[CMP.bi]||a[1]]; }
 function cmpPct(x){ return Math.abs(x.d)/Math.max(x.pa,x.pb); }
 function renderCompare(){
@@ -1351,6 +1351,7 @@ function renderCompare(){
     const avg=l=>{ l=l.filter(x=>!x.sus); return l.length?Math.round(l.reduce((s,x)=>s+cmpPct(x),0)/l.length*100):0; };
     const nSus=S.filter(x=>x.sus).length;
     CMP.cnt={a:aC.length,b:bC.length,e:eq};
+    if(CMP.autoTab) CMP.tab = (aC.length >= bC.length) ? 'a' : 'b';
     const opts = sel => AS.map((s,i)=>`<option value="${i}" ${i===sel?'selected':''}>${esc(s.label)}</option>`).join('');
     const picker = AS.length>2 ? `<div class="cmp-tools"><select class="sort-select" id="cmpA" aria-label="סניף ראשון">${opts(CMP.ai)}</select><span style="align-self:center">מול</span><select class="sort-select" id="cmpB" aria-label="סניף שני">${opts(CMP.bi)}</select></div>` : '';
     const cmpStale = [A,B].filter(s=>freshness(s).stale);
@@ -1374,13 +1375,13 @@ function renderCompare(){
         <select class="sort-select" id="cmpSort" aria-label="מיון השוואת סניפים"><option value="diff">פער בשקלים</option><option value="pct">פער באחוזים</option><option value="name">לפי א-ב</option></select>
       </div>
       <div id="cmpList"></div>`;
-    el.querySelectorAll('#cmpSeg button').forEach(b=>b.addEventListener('click',()=>{CMP.tab=b.dataset.t;CMP.limit=50;renderCmpList();}));
+    el.querySelectorAll('#cmpSeg button').forEach(b=>b.addEventListener('click',()=>{CMP.tab=b.dataset.t;CMP.autoTab=false;CMP.limit=50;renderCmpList();}));
     document.getElementById('cmpQ').addEventListener('input',e=>{CMP.q=e.target.value.trim().toLowerCase();CMP.limit=50;renderCmpList();});
     document.getElementById('cmpSort').addEventListener('change',e=>{CMP.sort=e.target.value;CMP.limit=50;renderCmpList();});
     const pick = which => e => {
       const v = Number(e.target.value);
       if(which==='a'){ if(v===CMP.bi) CMP.bi = CMP.ai; CMP.ai = v; } else { if(v===CMP.ai) CMP.ai = CMP.bi; CMP.bi = v; }
-      CMP.shared=null; CMP.built=false; CMP.tab='a'; CMP.q=''; CMP.limit=50; renderCompare();
+      CMP.shared=null; CMP.built=false; CMP.autoTab=true; CMP.q=''; CMP.limit=50; renderCompare();
     };
     const ea=document.getElementById('cmpA'), eb=document.getElementById('cmpB');
     if(ea) ea.addEventListener('change',pick('a')); if(eb) eb.addEventListener('change',pick('b'));
@@ -1801,7 +1802,21 @@ if(document.addEventListener) document.addEventListener('keydown',e=>{ if(e.key=
 document.getElementById('basketBar').addEventListener('click',()=>{renderBasketSheet();setModal(true);});
 document.getElementById('closeBasketBtn').addEventListener('click',()=>setModal(false));
 modal.addEventListener('click',e=>{if(e.target===modal)setModal(false);});
-document.getElementById('clearBasketBtn').addEventListener('click',()=>{ if(!Object.keys(loadBasket()).length) return; if(typeof confirm==='function' && !confirm('לנקות את כל הסל?')) return; saveBasket({});syncBasketUI();renderBasketSheet(); });
+const clrBtn = document.getElementById('clearBasketBtn');
+let clrTimer = null;
+const resetClearBtn = ()=>{ if(clrTimer){ clearTimeout(clrTimer); clrTimer=null; } if(clrBtn.dataset) delete clrBtn.dataset.confirm; clrBtn.textContent='נקה את כל הסל'; };
+clrBtn.addEventListener('click',()=>{
+  if(!Object.keys(loadBasket()).length) return;
+  if(!clrBtn.dataset || clrBtn.dataset.confirm!=='1'){
+    if(clrBtn.dataset) clrBtn.dataset.confirm='1';
+    clrBtn.textContent='בטוח? לחץ שוב לניקוי הסל';
+    if(clrTimer) clearTimeout(clrTimer);
+    clrTimer = setTimeout(resetClearBtn, 4000);
+    return;
+  }
+  resetClearBtn();
+  saveBasket({}); syncBasketUI(); renderBasketSheet();
+});
 
 if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('hashchange',()=>{ const h=(location.hash||'').toLowerCase().replace(/\/+$/,''); setView(h==='#compare'?'compare':(h==='#ingredients'?'ing':(h==='#map'?'map':'search'))); });
 init();
