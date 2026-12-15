@@ -119,6 +119,19 @@ body{
 .card-meta{font-size:.76rem;color:var(--muted);margin-top:2px}
 .ing-box{margin-top:8px;font-size:.84rem;line-height:1.5}
 .ing-box summary{cursor:pointer;color:var(--accent);font-weight:700}
+.health-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.health-badge{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:800;padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.health-high{background:var(--win-bg);border-color:var(--win-border);color:var(--win-ink)}
+.health-mid{background:#fbf0d2;border-color:#e3c36f;color:#7a4a12}
+.health-low{background:#fbebe4;border-color:#e3b4a4;color:#8a2c17}
+.health-info-btn{border:1px solid var(--line);background:#f7f0e0;color:var(--accent);border-radius:999px;padding:2px 9px;font-size:.74rem;font-weight:700;font-family:inherit;cursor:pointer}
+.health-info-btn:hover{border-color:var(--brand);background:var(--brand-soft)}
+.health-reason{margin-top:6px;margin-bottom:6px;padding:7px 10px;border-radius:10px;background:#f7f0e0;border:1px solid var(--line);font-size:.82rem;line-height:1.45}
+.health-flags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.health-flag{font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.health-scale{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.health-scale-row{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:#f7f0e0;font-size:.86rem;line-height:1.45}
+.health-note{font-size:.8rem;color:var(--muted);margin-top:12px;line-height:1.5;border-top:1px solid var(--line);padding-top:10px}
 .add-btn{
   flex-shrink:0;border:1px solid var(--brand);background:var(--card);color:var(--brand);font-family:inherit;
   border-radius:10px;padding:7px 12px;font-size:.82rem;font-weight:700;cursor:pointer;
@@ -345,6 +358,39 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
       <div class="basket-totals" id="basketTotals"></div>
       <div id="basketItemsList"></div>
       <button type="button" class="clear-basket-btn" id="clearBasketBtn">נקה את כל הסל</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="healthModal">
+  <div class="sheet" role="dialog" aria-label="איך עובד מדד הבריאות של אלמוג?">
+    <div class="sheet-head">
+      <h2>מדד הבריאות של אלמוג (1–10)</h2>
+      <button type="button" class="sheet-close" id="closeHealthBtn">סגור</button>
+    </div>
+    <div class="sheet-body">
+      <p style="margin-top:0;font-size:.9rem;line-height:1.55">המדד מדרג מוצרים בסולם שבין <b>1</b> (הכי מעובד ופחות מומלץ) ל-<b>10</b> (מזון שלם וטבעי לחלוטין), על בסיס <b>רשימת הרכיבים בלבד</b> לפי סדר הופעתם על האריזה.</p>
+      <div style="font-size:.86rem;line-height:1.55;margin-bottom:10px">
+        <b>מה נבדק בקביעת הציון?</b>
+        <ul style="margin:4px 0 0;padding-inline-start:20px">
+          <li><b>סדר הרכיבים:</b> רכיבים המופיעים ראשונים מהווים את עיקר המוצר.</li>
+          <li><b>מידת העיבוד:</b> חומרי גלם טבעיים ושלמים מול קמח לבן, סוכרים, סירופים ושמנים מזוקקים או מוקשים.</li>
+          <li><b>תוספים תעשייתיים:</b> נוכחות חומרים משמרים, צבעי מאכל, מתחלבים, מייצבים, משפרי טעם וממתיקים מלאכותיים.</li>
+        </ul>
+      </div>
+      <div class="health-scale">
+        <div class="health-scale-row"><span class="health-badge health-high">10</span><div><b>מזון שלם וטבעי לחלוטין:</b> רכיב טבעי אחד בלבד (או 100% רכיבים טבעיים לא מעובדים), ללא מלח, סוכר, שמן או תוספים.</div></div>
+        <div class="health-scale-row"><span class="health-badge health-high">9</span><div><b>עיבוד מינימלי נקי:</b> 2–4 רכיבים טבעיים ומזוהים בלבד, בעיבוד מכני/מסורתי קל, ללא סוכר מוסף וללא תוספים.</div></div>
+        <div class="health-scale-row"><span class="health-badge health-high">8</span><div><b>בסיסי ואיכותי:</b> רכיבים טבעיים בעיקרם; מותר מעט מלח, תבלינים או שמן איכותי, ללא סוכר מוסף, קמח לבן או תוספים מלאכותיים.</div></div>
+        <div class="health-scale-row"><span class="health-badge health-mid">7</span><div><b>יומיומי עם פשרה קלה:</b> רוב הרכיבים טבעיים; רכיב מעובד קל אחד בסוף הרשימה (כגון מעט סוכר או מייצב טבעי יחיד).</div></div>
+        <div class="health-scale-row"><span class="health-badge health-mid">6</span><div><b>מעובד מתון:</b> שילוב חומרי גלם טובים עם קמח לבן, סוכר באמצע הרשימה, עמילן מעובד או 1–2 תוספים נפוצים.</div></div>
+        <div class="health-scale-row"><span class="health-badge health-mid">5</span><div><b>מעובד בינוני:</b> רשימה בינונית-ארוכה; סוכר, קמח לבן או שמן מזוקק ב-3–4 הרכיבים הראשונים, או שילוב כמה מתחלבים/מייצבים.</div></div>
+        <div class="health-scale-row"><span class="health-badge health-low">4</span><div><b>אולטרה-מעובד קל:</b> מבוסס בעיקר על רכיבים מזוקקים, או מכיל חומרים משמרים, משפרי טעם (כגון MSG) או ממתיקים מלאכותיים.</div></div>
+        <div class="health-scale-row"><span class="health-badge health-low">3</span><div><b>אולטרה-מעובד מובהק:</b> רשימה ארוכה עם ריבוי תוספים תעשייתיים, סוכר או שומן רווי/מזוקק בראש הרשימה.</div></div>
+        <div class="health-scale-row"><span class="health-badge health-low">2</span><div><b>תעשייתי ירוד:</b> מורכב כמעט כולו מסוכרים/סירופים, שומנים מוקשים חלקית, עמילנים וצבעי מאכל.</div></div>
+        <div class="health-scale-row"><span class="health-badge health-low">1</span><div><b>אולטרה-מעובד קיצוני:</b> מוצר סינתטי כמעט לחלוטין ללא חומר גלם טבעי משמעותי, עתיר סוכר/ממתיקים, כימיקלים וצבעי מאכל.</div></div>
+      </div>
+      <p class="health-note">הדירוג וההסבר לכל מוצר מחושבים מראש באמצעות AI על פי הקריטריונים שלעיל ומתבססים על רשימת הרכיבים בלבד (ללא טבלת ערכים תזונתיים מלאה). המדד נועד להתמצאות מהירה ואינו מהווה ייעוץ רפואי או תזונתי.</p>
     </div>
   </div>
 </div>
@@ -1564,7 +1610,7 @@ function runSearch(keepLimit){
         </div>
         <div class="price-list">${rows}</div>
         ${warnTxt?`<div class="warn">⚠ ${warnTxt}</div>`:''}
-        ${(()=>{ const ip = ingFor(it.gtin); if(!ip) return ''; const cnt = Array.isArray(ip.i) ? ip.i.length : 0; return `<details class="ing-box"${SELECTED_PROD?' open':''}><summary>רכיבים${cnt?` (${cnt})`:''}</summary><div dir="auto" style="text-align:start">${esc(ip.t)}</div></details>`; })()}
+        ${(()=>{ const ip = ingFor(it.gtin); const h = healthFor(it.gtin); if(!ip && !h) return ''; const cnt = ip && Array.isArray(ip.i) ? ip.i.length : 0; const hRow = h ? `<div class="health-row">${healthBadgeHtml(h)}${healthInfoBtnHtml('איך המדד עובד?')}</div>` : ''; const hExp = h && h.reason ? healthReasonHtml(h) : ''; const ingTxt = ip ? `<div dir="auto" style="text-align:start">${esc(ip.t)}</div>` : ''; return `${hRow}${ip||hExp?`<details class="ing-box"${SELECTED_PROD?' open':''}><summary>${ip?`רכיבים${cnt?` (${cnt})`:''}`:'פירוט מדד הבריאות'}</summary>${hExp}${ingTxt}</details>`:''}`; })()}
       </article>`;
   }).join('') + (matched.length>shown.length ? `<button type="button" class="more-btn" onclick="searchMore()">הצג עוד (${Math.min(120, matched.length-shown.length)} מתוך ${(matched.length-shown.length).toLocaleString('he-IL')} הנותרים)</button>` : '');
   watchThumbImages(area);
@@ -1651,8 +1697,19 @@ function renderCmpList(){
 }
 
 const ING = {data:null, p:null, err:false, built:false, he:false, q:'', sel:null, view:[], limit:80};
+const HEALTH = {data:null, p:null, err:false};
 
-async function ensureIng(){
+async function ensureHealth(){
+  if(HEALTH.data || HEALTH.err) return;
+  if(!HEALTH.p){
+    HEALTH.p = fetch('./data/health.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(d=>{ HEALTH.data = d && d.products ? d.products : {}; })
+      .catch(()=>{ HEALTH.err = true; })
+      .finally(()=>{ HEALTH.p = null; });
+  }
+  await HEALTH.p;
+}
+async function ensureIng(){ ensureHealth();
   if(ING.data) return;
   if(!ING.p){
     ING.err = false;
@@ -1666,6 +1723,24 @@ async function ensureIng(){
 }
 function hasPrice(p){ const it = ITEMS.get(p.g); return !!it && [...SELECTED_STORES].some(id=>it.prices[id]!=null); }
 function ean13(g){ g = String(g).replace(/^0+/,''); return g.length<=13 ? g.padStart(13,'0') : g; }
+function healthFor(gtin){
+  const ip = ingFor(gtin);
+  const hp = HEALTH.data ? HEALTH.data[ean13(gtin)] : null;
+  const src = (ip && Number(ip.h)) ? ip : hp;
+  const s = src && Number(src.h);
+  if(Number.isFinite(s) && s>=1 && s<=10){
+    return { score: Math.round(s), reason: src.hr || '', flags: Array.isArray(src.hf) ? src.hf : [] };
+  }
+  return null;
+}
+function healthTier(s){ return s>=8 ? 'health-high' : (s>=5 ? 'health-mid' : 'health-low'); }
+function healthBadgeHtml(h){ return h ? `<span class="health-badge ${healthTier(h.score)}" title="מדד הבריאות של אלמוג">מדד אלמוג: ${h.score}/10</span>` : ''; }
+function healthInfoBtnHtml(label){ return `<button type="button" class="health-info-btn" onclick="openHealthModal()">${esc(label||'איך המדד עובד?')}</button>`; }
+function healthReasonHtml(h){
+  if(!h || !h.reason) return '';
+  const fl = h.flags && h.flags.length ? `<div class="health-flags">${h.flags.map(f=>`<span class="health-flag">${esc(f)}</span>`).join('')}</div>` : '';
+  return `<div class="health-reason"><b>למה ניתן ציון ${h.score}/10?</b> ${esc(h.reason)}${fl}</div>`;
+}
 function ingFor(gtin){ return ING.data && ING.data.products ? ING.data.products[ean13(gtin)] : null; }
 async function renderIng(){
   const el = document.getElementById('ingView');
@@ -1689,7 +1764,7 @@ function drawIng(){
     el.innerHTML = `<div class="empty-box">עדיין אין נתוני רכיבים. הרץ את ה-workflow ‏collect-ingredients.${st.queried?` נבדקו ${st.queried} מוצרים, ללא רכיבים בעברית/באנגלית.`:''}</div>`; return;
   }
   if(!ING.built){
-    el.innerHTML = `<div class="cmp-tools"><input id="ingQ" type="search" placeholder="חפש רכיב..." aria-label="חיפוש רכיב"><label class="toggle-pill"><input type="checkbox" id="ingHe"><span>רק עברית</span></label></div><div id="ingList"></div>`;
+    el.innerHTML = `<div class="cmp-tools"><input id="ingQ" type="search" placeholder="חפש רכיב..." aria-label="חיפוש רכיב"><label class="toggle-pill"><input type="checkbox" id="ingHe"><span>רק עברית</span></label><button type="button" class="health-info-btn" onclick="openHealthModal()">איך עובד מדד הבריאות של אלמוג?</button></div><div id="ingList"></div>`;
     document.getElementById('ingQ').addEventListener('input',e=>{ING.q=e.target.value.trim().toLowerCase();ING.sel=null;ING.limit=80;drawIngList();});
     document.getElementById('ingHe').addEventListener('change',e=>{ING.he=e.target.checked;if(ING.he && ING.sel && !/[א-ת]/.test(ING.sel))ING.sel=null;ING.limit=80;drawIngList();});
     ING.built = true;
@@ -1720,7 +1795,7 @@ function drawIngList(){
           return `<div class="price-row ${pr===null?'na':(isWin?'win':'')}"><span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}</span><span class="price-val"><span class="price-main">${pr===null?'לא נמצא בסניף':`<bdi dir="ltr">${fmt(pr)}</bdi>`}</span></span></div>`;
         }).join('')}</div>` : `<div class="card-meta" style="margin-top:6px">לא נמצא בסניפים שנבחרו</div>`;
         const btn = it && ps.length ? `<button type="button" class="add-btn" onclick="toggleBasketItem('${esc(it.gtin)}')">+ לסל</button>` : '';
-        const cnt = Array.isArray(p.i) ? p.i.length : 0; return `<article class="card" ${it?`data-gtin="${esc(it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${it ? prodLinkHtml(it.gtin, p.n) : esc(p.n)}</div><div class="card-meta">${it&&it.mfg?mfgLinkHtml(it.mfg)+' · ':''}${esc(g)}${cnt?` · ${cnt} רכיבים`:''}</div></div>${btn}</div>${rows}<div dir="auto" style="font-size:.84rem;margin-top:6px;line-height:1.5;text-align:start">${esc(p.t)}</div></article>`;
+        const cnt = Array.isArray(p.i) ? p.i.length : 0; const h = healthFor(g); const hRow = h ? `<div class="health-row">${healthBadgeHtml(h)}${healthInfoBtnHtml('איך המדד עובד?')}</div>` : ''; const hExp = h && h.reason ? healthReasonHtml(h) : ''; return `<article class="card" ${it?`data-gtin="${esc(it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${it ? prodLinkHtml(it.gtin, p.n) : esc(p.n)}</div><div class="card-meta">${it&&it.mfg?mfgLinkHtml(it.mfg)+' · ':''}${esc(g)}${cnt?` · ${cnt} רכיבים`:''}</div>${hRow}</div>${btn}</div>${rows}${hExp}<div dir="auto" style="font-size:.84rem;margin-top:6px;line-height:1.5;text-align:start">${esc(p.t)}</div></article>`;
       }).join('');
     syncBasketUI();
     return;
@@ -2072,9 +2147,13 @@ document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
   runSearch();
 }));
 const modal = document.getElementById('basketModal');
-const setModal = open => { modal.classList.toggle('open', open); if(document.body && document.body.classList) document.body.classList.toggle('modal-open', open); };
+const healthModal = document.getElementById('healthModal');
+const syncModalBody = () => { if(document.body && document.body.classList) document.body.classList.toggle('modal-open', (modal && modal.classList.contains('open')) || (healthModal && healthModal.classList.contains('open'))); };
+const setModal = open => { modal.classList.toggle('open', open); syncModalBody(); };
+const setHealthModal = open => { if(!healthModal) return; healthModal.classList.toggle('open', open); syncModalBody(); };
+function openHealthModal(){ setHealthModal(true); }
 if(document.addEventListener){
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape') setModal(false); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ setModal(false); setHealthModal(false); } });
   document.addEventListener('click',e=>{
     const mfgBtn = e.target && e.target.closest ? e.target.closest('.mfg-link') : null;
     if(mfgBtn){ e.stopPropagation(); selectMfg(mfgBtn.dataset.mfg); return; }
@@ -2085,6 +2164,7 @@ if(document.addEventListener){
 document.getElementById('basketBar').addEventListener('click',()=>{renderBasketSheet();setModal(true);});
 document.getElementById('closeBasketBtn').addEventListener('click',()=>setModal(false));
 modal.addEventListener('click',e=>{if(e.target===modal)setModal(false);});
+if(healthModal){ document.getElementById('closeHealthBtn').addEventListener('click',()=>setHealthModal(false)); healthModal.addEventListener('click',e=>{if(e.target===healthModal)setHealthModal(false);}); }
 const clrBtn = document.getElementById('clearBasketBtn');
 let clrTimer = null;
 const resetClearBtn = ()=>{ if(clrTimer){ clearTimeout(clrTimer); clrTimer=null; } if(clrBtn.dataset) delete clrBtn.dataset.confirm; clrBtn.textContent='נקה את כל הסל'; };
