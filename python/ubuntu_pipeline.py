@@ -135,6 +135,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Smart Ubuntu pipeline: fetch -> DB -> validate -> export -> test")
     ap.add_argument("--skip-fetch", action="store_true", help="Skip smart_fetch.py and build from existing data/raw")
     ap.add_argument("--skip-promos", action="store_true", help="Skip promos.py")
+    ap.add_argument("--skip-health", action="store_true", help="Skip score_health.py")
     ap.add_argument("--force", action="store_true", help="Force full DB rebuild & export even if fingerprint matches")
     ap.add_argument("--retries", type=int, default=3, help="Retries for smart_fetch.py")
     ap.add_argument("--workers", type=int, default=6, help="Max concurrent portal downloads")
@@ -164,6 +165,11 @@ def main() -> int:
     run_step("build_db", [PY, "python/build_db.py"])
     verify_db()
     run_step("export_static", [PY, "python/export_static.py"])
+
+    if not args.skip_health:
+        rc = run_step("score_health", [PY, "python/score_health.py"], check=False)
+        if rc != 0:
+            print("WARNING: score_health.py exited non-zero; continuing", file=sys.stderr)
 
     if not args.skip_promos:
         rc = run_step("promos", [PY, "python/promos.py", "--workers", str(args.workers)], check=False)
