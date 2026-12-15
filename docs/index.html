@@ -386,7 +386,7 @@ const DEFAULT_TAGS = [
   {id:'protein', label:'עשיר בחלבון', inc:/(?:עשיר|מועשר)\s*בחלבון|חלבון\s*(?:20|25|30)|(?:\bPRO\b|פרו)\s*(?:חלבון|יוגורט|משקה|מעדן|חטיף)|אבקת\s*חלבון/i, exc:/שמפו|סבון|קרם|שיער/i}
 ];
 const CATS = {list:[], byGtin:new Map(), tags:DEFAULT_TAGS.map(t=>({id:t.id,label:t.label})), tagMaskByGtin:new Map(), hasServerTags:false, loaded:false, p:null};
-let SELECTED_CAT = null; SELECTED_TAGS.clear();   // index into CATS.list or null
+let SELECTED_CAT = null;   // index into CATS.list or null
 const SELECTED_TAGS = new Set(); // indices into CATS.tags
 function ensureCats(){
   if(CATS.loaded) return Promise.resolve();
@@ -1888,7 +1888,7 @@ document.getElementById('clearBtn').addEventListener('click', ()=>{
   document.getElementById('qInput').focus();
 });
 document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
-  SELECTED_CAT = null;
+  SELECTED_CAT = null; SELECTED_TAGS.clear();
   document.getElementById('qInput').value = ch.dataset.q;
   runSearch();
 }));
