@@ -1697,8 +1697,19 @@ function renderCmpList(){
 }
 
 const ING = {data:null, p:null, err:false, built:false, he:false, q:'', sel:null, view:[], limit:80};
+const HEALTH = {data:null, p:null, err:false};
 
-async function ensureIng(){
+async function ensureHealth(){
+  if(HEALTH.data || HEALTH.err) return;
+  if(!HEALTH.p){
+    HEALTH.p = fetch('./data/health.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(d=>{ HEALTH.data = d && d.products ? d.products : {}; })
+      .catch(()=>{ HEALTH.err = true; })
+      .finally(()=>{ HEALTH.p = null; });
+  }
+  await HEALTH.p;
+}
+async function ensureIng(){ ensureHealth();
   if(ING.data) return;
   if(!ING.p){
     ING.err = false;
@@ -1714,9 +1725,11 @@ function hasPrice(p){ const it = ITEMS.get(p.g); return !!it && [...SELECTED_STO
 function ean13(g){ g = String(g).replace(/^0+/,''); return g.length<=13 ? g.padStart(13,'0') : g; }
 function healthFor(gtin){
   const ip = ingFor(gtin);
-  const s = ip && Number(ip.h);
+  const hp = HEALTH.data ? HEALTH.data[ean13(gtin)] : null;
+  const src = (ip && Number(ip.h)) ? ip : hp;
+  const s = src && Number(src.h);
   if(Number.isFinite(s) && s>=1 && s<=10){
-    return { score: Math.round(s), reason: ip.hr || '', flags: Array.isArray(ip.hf) ? ip.hf : [] };
+    return { score: Math.round(s), reason: src.hr || '', flags: Array.isArray(src.hf) ? src.hf : [] };
   }
   return null;
 }
