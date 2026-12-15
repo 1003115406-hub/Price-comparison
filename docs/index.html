@@ -90,7 +90,7 @@ body{
   border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.85rem;cursor:pointer;user-select:none;
 }
 .toggle-pill input{accent-color:var(--brand);width:16px;height:16px;margin:0}
-.sort-select{height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font-size:.86rem;font-family:inherit}
+.sort-select{height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px 0 28px;font-size:.86rem;font-family:inherit;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237b6f5c' d='M2.5 4.5L6 8l3.5-3.5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 9px center;cursor:pointer}
 .stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:8px 0 14px}
 .store-stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
 .store-stat-name{font-size:.84rem;font-weight:700}
@@ -151,17 +151,19 @@ body{
   position:fixed;left:0;right:0;bottom:0;z-index:1100;background:#3a3125;color:#fbf5e6;
   border-top:3px solid var(--accent);
   padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  display:none;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+  display:none;cursor:pointer;
 }
-.basket-bar.show{display:flex}
+.basket-bar.show{display:block}
+.basket-bar-inner{width:100%;max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
 body.modal-open .basket-bar{display:none}
 .basket-bar-info{font-size:.9rem;line-height:1.3}
 .basket-bar-sub{font-size:.76rem;color:#c9bb9d}
 .basket-open-btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:9px 15px;font-size:.86rem;font-weight:700;font-family:inherit}
 .modal-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(46,40,32,.6);display:none;align-items:flex-end;justify-content:center}
 .modal-backdrop.open{display:flex}
-.sheet{width:100%;max-width:960px;max-height:88vh;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;padding:16px 16px calc(36px + env(safe-area-inset-bottom))}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:12px;position:sticky;top:-16px;background:var(--card);z-index:2}
+.sheet{width:100%;max-width:960px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border-radius:22px 22px 0 0;padding:0}
+.sheet-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:16px 16px 12px;background:var(--card);z-index:2}
+.sheet-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px calc(36px + env(safe-area-inset-bottom))}
 .sheet-head h2{margin:0;font-family:var(--font-head);font-size:1.2rem}
 .sheet-close{border:0;background:#efe5cf;border-radius:10px;padding:6px 12px;font-size:.9rem;font-family:inherit;cursor:pointer}
 .basket-totals{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
@@ -214,7 +216,9 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
   .price-row{padding:7px 8px}
   .cmp-tools{flex-wrap:wrap}
   .cmp-tools input,.cmp-tools select{min-width:0;width:100%}
-  .sheet{padding:14px 10px 20px}
+  .sheet{padding:0}
+  .sheet-head{padding:14px 12px 10px}
+  .sheet-body{padding:10px 12px calc(24px + env(safe-area-inset-bottom))}
 }
 .badge{display:inline-block;font-size:.7rem;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid transparent;white-space:nowrap}
 .badge.online{background:#dcebe6;color:#1f5a4d;border-color:#b5d4ca}
@@ -298,7 +302,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
       <span>רק מוצרים ב-2+ סניפים</span>
     </label>
     <select class="sort-select" id="sortSelect" aria-label="מיון">
-      <option value="rel">הכי רלוונטי</option><option value="spread">פער מחיר גבוה תחילה</option>
+      <option value="rel">הכי רלוונטי</option><option value="spread">פער מחיר גבוה</option>
       <option value="price_asc">מחיר נמוך לגבוה</option>
       <option value="name">לפי א-ב</option>
     </select>
@@ -311,11 +315,13 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
 </main>
 
 <div class="basket-bar" id="basketBar">
-  <div>
-    <div class="basket-bar-info" id="basketBarTitle">🛒 0 מוצרים בסל</div>
-    <div class="basket-bar-sub" id="basketBarSub">לחץ להשוואת סל הקניות בין הסניפים</div>
+  <div class="basket-bar-inner">
+    <div>
+      <div class="basket-bar-info" id="basketBarTitle">🛒 0 מוצרים בסל</div>
+      <div class="basket-bar-sub" id="basketBarSub">לחץ להשוואת סל הקניות בין הסניפים</div>
+    </div>
+    <button type="button" class="basket-open-btn">השווה סל</button>
   </div>
-  <button type="button" class="basket-open-btn">השווה סל</button>
 </div>
 
 <div class="modal-backdrop" id="basketModal">
@@ -324,9 +330,11 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
       <h2>השוואת סל קניות</h2>
       <button type="button" class="sheet-close" id="closeBasketBtn">סגור</button>
     </div>
-    <div class="basket-totals" id="basketTotals"></div>
-    <div id="basketItemsList"></div>
-    <button type="button" class="clear-basket-btn" id="clearBasketBtn">נקה את כל הסל</button>
+    <div class="sheet-body">
+      <div class="basket-totals" id="basketTotals"></div>
+      <div id="basketItemsList"></div>
+      <button type="button" class="clear-basket-btn" id="clearBasketBtn">נקה את כל הסל</button>
+    </div>
   </div>
 </div>
 
@@ -474,12 +482,29 @@ function prodN(n){ return n===1 ? 'מוצר 1' : `${n.toLocaleString('he-IL')} �
 const NAME_TYPOS = [['חומץ בסלמי ממודנה','חומץ בלסמי ממודנה'],['מרלבורו גולד 10יחידיות','מרלבורו גולד 10 יחידות'],['קרם יידים','קרם ידיים'],['טיק טק וורוד','טיק טק ורוד'],['סאן בנטטו','סאן בנדטו'],['סוכריות ריבות חלב','סוכריות ריבת חלב'],['מבשרת שיניים','מברשת שיניים'],['איחסון','אחסון'],['בייצים','ביצים'],['פרוטיאין','פרוטאין']];
 function fixName(s){ if(!s) return s; s=String(s).replace(/^[\\/*]+\s*/,'').replace(/\*+$/,'').trim(); for(const [b,g] of NAME_TYPOS) if(s.includes(b)) s=s.split(b).join(g); return s; }
 function fmt(a){ return (a/100).toFixed(2) + ' ₪'; }
+const BOGUS_MFG = new Set(['קריות זול','כללי','לא ידוע','אחר','לא צוין','ללא']);
+function cleanMfg(s){
+  s = cutMark(String(s||'').trim());
+  return (!s || s.length < 2 || BOGUS_MFG.has(s)) ? '' : s;
+}
 function prodThumbHtml(it, eager){
   const ip = ingFor(it.gtin);
   const url = ip && ip.img && /^https?:\/\//.test(ip.img) ? ip.img : '';
   if(!url) return '<div class="prod-thumb-ph" aria-hidden="true">🛒</div>';
   const ld = eager ? 'eager' : 'lazy';
-  return `<img class="prod-thumb" src="${esc(url)}" alt="${esc(it.name)}" loading="${ld}" decoding="async" onload="if(!this.naturalWidth)this.outerHTML='<div class=\'prod-thumb-ph\' aria-hidden=\'true\'>🛒</div>'" onerror="this.outerHTML='<div class=\'prod-thumb-ph\' aria-hidden=\'true\'>🛒</div>'">`;
+  return `<img class="prod-thumb" src="${esc(url)}" alt="${esc(it.name)}" loading="${ld}" decoding="async" referrerpolicy="no-referrer" onload="if(!this.naturalWidth)this.outerHTML='<div class=\'prod-thumb-ph\' aria-hidden=\'true\'>🛒</div>'" onerror="this.outerHTML='<div class=\'prod-thumb-ph\' aria-hidden=\'true\'>🛒</div>'">`;
+}
+function watchThumbImages(root){
+  if(!root || typeof root.querySelectorAll!=='function') return;
+  const imgs = root.querySelectorAll('img.prod-thumb');
+  if(!imgs.length) return;
+  setTimeout(()=>{
+    for(const img of imgs){
+      if(img.isConnected && img.loading==='eager' && (!img.complete || !img.naturalWidth)){
+        img.outerHTML = '<div class="prod-thumb-ph" aria-hidden="true">🛒</div>';
+      }
+    }
+  }, 6000);
 }
 function fmtDiffBidi(diff, pct){
   return `<bdi dir="ltr">+${fmt(diff)} (+${pct}%)</bdi>`;
@@ -533,7 +558,9 @@ async function loadStore(id){
     const d = await res.json();
     for(const r of d.rows){
       let it = ITEMS.get(r[0]);
-      if(!it){ it = {gtin:r[0], name:fixName(r[1]), nameLower:'', mfg:cutMark(r[2]), prices:{}, info:{}, ing:null}; ITEMS.set(r[0], it); }
+      const cm = cleanMfg(r[2]);
+      if(!it){ it = {gtin:r[0], name:fixName(r[1]), nameLower:'', mfg:cm, prices:{}, info:{}, ing:null}; ITEMS.set(r[0], it); }
+      else if(!it.mfg && cm){ it.mfg = cm; }
       it.prices[id] = r[3];
       if(r[4] && Object.keys(r[4]).length) it.info[id] = r[4];
       it._d = 1;
@@ -787,7 +814,7 @@ function stdUnitPrice(p, z){
 function sizeLine(it, sid){
   const x = it.info[sid]; if(!x) return '';
   const t = [];
-  if(x.n) t.push('בסניף: ' + x.n);
+  if(x.n) t.push('בסניף: ' + fixName(x.n));
   const z = itemSize(it, sid);
   if(x.q && (x.u || x.q !== 1)) t.push('כמות: ' + x.q + (x.u ? ' ' + x.u : ' (יחידת מידה לא צוינה)'));
   const sup = stdUnitPrice(it.prices[sid], z);
@@ -945,7 +972,7 @@ function renderBasketSheet(){
         ${t.savings>0?`<div class="basket-savings">מחיר מדף ${fmt(t.shelfTotal)} · חיסכון ממבצעים ${fmt(t.savings)}</div>`:''}
         ${(totals.length>1 && sh>0 && sh<t.avail)?`<div style="font-size:.76rem;color:var(--muted)">${sh===1?'על המוצר המשותף':`על ${sh} המשותפים`}: ${fmt(t.common)}${t.commonSavings>0?` (חיסכון ${fmt(t.commonSavings)})`:''}</div>`:''}
       </div>
-      <div style="font-size:1.05rem;font-weight:800">${fmt(t.total)}</div>
+      <div style="font-size:1.05rem;font-weight:800"><bdi dir="ltr">${fmt(t.total)}</bdi></div>
     </div>
   `).join('');
   const nowP = new Map(ALL_ITEMS.map(x=>[x.gtin,x.prices]));
@@ -1373,7 +1400,7 @@ function runSearch(keepLimit){
   const staleWarn = staleBannerHtml(stores.filter(s=>freshness(s).stale));
   const shown = matched.slice(0, SEARCH_LIMIT);
   if(!shown.length){
-    area.innerHTML = `<div class="empty-box">לא נמצאו מוצרים${q?` עבור "${esc(q)}"`:""}${SELECTED_CAT!==null&&CATS.list[SELECTED_CAT]?` בקטגוריית "${esc(CATS.list[SELECTED_CAT].label)}"`:""} בסניפים שנבחרו.</div>`;
+    area.innerHTML = `<div class="empty-box">לא נמצאו מוצרים${q?` עבור "${esc(q)}"`:""}${SELECTED_CAT!==null&&CATS.list[SELECTED_CAT]?` בקטגוריית "${esc(CATS.list[SELECTED_CAT].label)}"`:""} בסניפים שנבחרו.${SELECTED_CAT!==null?'<div><button type="button" class="more-btn" style="margin-top:10px;max-width:220px" onclick="clearCatFilters()">חפש בכל הקטגוריות</button></div>':""}</div>`;
     syncBasketUI();
     return;
   }
@@ -1403,7 +1430,7 @@ function runSearch(keepLimit){
       <article class="card" data-gtin="${esc(it.gtin)}">
         <div class="card-head">
           <div class="card-main">
-            ${prodThumbHtml(it, idx < 6)}
+            ${prodThumbHtml(it, idx < 12)}
             <div>
               <div class="card-title">${esc(it.name)}</div>
               <div class="card-meta">${it.mfg?esc(it.mfg)+' · ':''}${esc(showGtin(it.gtin))}</div>
@@ -1416,6 +1443,7 @@ function runSearch(keepLimit){
         ${(()=>{ const ip = ingFor(it.gtin); if(!ip) return ''; const cnt = Array.isArray(ip.i) ? ip.i.length : 0; return `<details class="ing-box"><summary>רכיבים${cnt?` (${cnt})`:''}</summary><div dir="auto" style="text-align:start">${esc(ip.t)}</div></details>`; })()}
       </article>`;
   }).join('') + (matched.length>shown.length ? `<button type="button" class="more-btn" onclick="searchMore()">הצג עוד (${Math.min(120, matched.length-shown.length)} מתוך ${(matched.length-shown.length).toLocaleString('he-IL')} הנותרים)</button>` : '');
+  watchThumbImages(area);
   syncBasketUI();
 }
 
@@ -1493,7 +1521,7 @@ function renderCmpList(){
   const hideWin = isStaleExcluded(A) || isStaleExcluded(B);
   box.innerHTML = `<p class="results-meta">${prodN(l.length)}${l.length>shown.length?` (מציג ${shown.length})`:''}</p>` + shown.map((x,idx)=>{
     const row=(s,p,win)=>`<div class="price-row ${win?'win':''}"><span class="store-label">${esc(s.label)}${win?'<span class="win-badge">הכי זול</span>':''}${sizeLine(x.it,String(s.id))}</span><span class="price-val"><span class="price-main"><bdi dir="ltr">${fmt(p)}</bdi></span>${(!hideWin&&!win&&x.d!==0)?`<span class="price-diff">${fmtDiffBidi(Math.abs(x.d), Math.round(Math.abs(x.d)/Math.min(x.pa,x.pb)*100))}</span>`:''}</span></div>${promoLine(x.it,String(s.id))}`;
-    return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div class="card-main">${prodThumbHtml(x.it, idx < 6)}<div><div class="card-title">${esc(x.it.name)}</div><div class="card-meta">${x.it.mfg?esc(x.it.mfg)+' · ':''}${esc(showGtin(x.it.gtin))}</div></div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,!hideWin&&x.d<0)}${row(B,x.pb,!hideWin&&x.d>0)}</div>${(x.sus||unitNote(x.it,[String(A.id),String(B.id)]))?`<div class="warn">⚠ ${x.sus||unitNote(x.it,[String(A.id),String(B.id)])}</div>`:''}</article>`;
+    return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div class="card-main">${prodThumbHtml(x.it, idx < 12)}<div><div class="card-title">${esc(x.it.name)}</div><div class="card-meta">${x.it.mfg?esc(x.it.mfg)+' · ':''}${esc(showGtin(x.it.gtin))}</div></div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,!hideWin&&x.d<0)}${row(B,x.pb,!hideWin&&x.d>0)}</div>${(x.sus||unitNote(x.it,[String(A.id),String(B.id)]))?`<div class="warn">⚠ ${x.sus||unitNote(x.it,[String(A.id),String(B.id)])}</div>`:''}</article>`;
   }).join('') + (l.length>shown.length?`<button type="button" class="more-btn" onclick="cmpMore()">הצג עוד (${Math.min(50, l.length-shown.length)} מתוך ${(l.length-shown.length).toLocaleString('he-IL')} הנותרים)</button>`:'');
   syncBasketUI();
 }
@@ -1565,7 +1593,7 @@ function drawIngList(){
         const rows = it && ps.length ? `<div class="price-list">${stores.map(s=>{
           const pr = it.prices[String(s.id)] ?? null;
           const isWin = !isStaleExcluded(s) && pr!==null && pr===min && freshPs.length>1;
-          return `<div class="price-row ${pr===null?'na':(isWin?'win':'')}"><span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}</span><span class="price-val"><span class="price-main">${pr===null?'לא נמצא בסניף':fmt(pr)}</span></span></div>`;
+          return `<div class="price-row ${pr===null?'na':(isWin?'win':'')}"><span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}</span><span class="price-val"><span class="price-main">${pr===null?'לא נמצא בסניף':`<bdi dir="ltr">${fmt(pr)}</bdi>`}</span></span></div>`;
         }).join('')}</div>` : `<div class="card-meta" style="margin-top:6px">לא נמצא בסניפים שנבחרו</div>`;
         const btn = it && ps.length ? `<button type="button" class="add-btn" onclick="toggleBasketItem('${esc(it.gtin)}')">+ לסל</button>` : '';
         const cnt = Array.isArray(p.i) ? p.i.length : 0; return `<article class="card" ${it?`data-gtin="${esc(it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${esc(p.n)}</div><div class="card-meta">${esc(g)}${cnt?` · ${cnt} רכיבים`:''}</div></div>${btn}</div>${rows}<div dir="auto" style="font-size:.84rem;margin-top:6px;line-height:1.5;text-align:start">${esc(p.t)}</div></article>`;
@@ -1646,14 +1674,17 @@ function ensureLeaflet(cb){
   if(typeof window!=='undefined' && window.L){ MAP.libState='ready'; cb(); return; }
   if(MAP.libState==='loading' || typeof document.createElement!=='function') return;
   MAP.libState='loading';
+  let cssDone = false, jsDone = false;
+  const finish = ()=>{ if(cssDone && jsDone && MAP.libState!=='error'){ MAP.libState='ready'; cb(); } };
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-  css.onload = ()=>{ if(MAP.map){ MAP.map.invalidateSize({pan:false}); if(MAP.lastBounds && MAP.lastBounds.length){ if(MAP.lastBounds.length===1) MAP.map.setView(MAP.lastBounds[0],14); else MAP.map.fitBounds(MAP.lastBounds,{padding:[32,32],maxZoom:14}); } } };
+  css.onload = ()=>{ cssDone = true; finish(); };
+  css.onerror = ()=>{ cssDone = true; finish(); };
   document.head.appendChild(css);
   const sc = document.createElement('script');
   sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  sc.onload = ()=>{ MAP.libState='ready'; cb(); };
+  sc.onload = ()=>{ jsDone = true; finish(); };
   sc.onerror = ()=>{ MAP.libState='error'; updateMapView(); };
   document.head.appendChild(sc);
 }
@@ -1704,9 +1735,10 @@ function initLeafletMap(){
   const box = document.getElementById('mapCanvas');
   if(!box) return;
   box.innerHTML = '';
-  MAP.map = window.L.map(box, {zoomControl:true}).setView([32.085, 34.88], 10);
-  window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  MAP.map = window.L.map(box, {zoomControl:true}).setView([31.8, 34.9], 8);
+  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
+    keepBuffer: 4,
     attribution: '&copy; OpenStreetMap'
   }).addTo(MAP.map);
   MAP.layer = window.L.layerGroup().addTo(MAP.map);
@@ -1801,9 +1833,10 @@ function updateMapView(fit){
       }
       MAP.lastBounds = fit ? bounds.slice() : MAP.lastBounds;
       if(fit && bounds.length){
-        const doFit = ()=>{ if(!MAP.map) return; MAP.map.invalidateSize({pan:false}); if(bounds.length === 1) MAP.map.setView(bounds[0], 14); else MAP.map.fitBounds(bounds, {padding:[32,32], maxZoom:14}); };
-        doFit();
-        requestAnimationFrame(()=>setTimeout(doFit, 120));
+        MAP.map.invalidateSize({pan:false});
+        if(bounds.length === 1) MAP.map.setView(bounds[0], 14, {animate:false});
+        else MAP.map.fitBounds(bounds, {padding:[32,32], maxZoom:14, animate:false});
+        requestAnimationFrame(()=>setTimeout(()=>{ if(MAP.map) MAP.map.invalidateSize({pan:false}); }, 120));
       }
     }
   }
@@ -1879,16 +1912,26 @@ async function init(){
   loadSelected();
 }
 
-document.getElementById('qInput').addEventListener('input', runSearch);
+let LAST_SEARCH_Q = '';
+document.getElementById('qInput').addEventListener('input', (e)=>{
+  const q = e.target.value.trim();
+  if(SELECTED_CAT !== null && q && (!LAST_SEARCH_Q || (!q.startsWith(LAST_SEARCH_Q) && !LAST_SEARCH_Q.startsWith(q)))){
+    SELECTED_CAT = null;
+  }
+  LAST_SEARCH_Q = q;
+  runSearch();
+});
 document.getElementById('commonOnly').addEventListener('change', runSearch);
 document.getElementById('sortSelect').addEventListener('change', runSearch);
 document.getElementById('clearBtn').addEventListener('click', ()=>{
+  LAST_SEARCH_Q = '';
   document.getElementById('qInput').value='';
   runSearch();
   document.getElementById('qInput').focus();
 });
 document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
   SELECTED_CAT = null; SELECTED_TAGS.clear();
+  LAST_SEARCH_Q = ch.dataset.q;
   document.getElementById('qInput').value = ch.dataset.q;
   runSearch();
 }));

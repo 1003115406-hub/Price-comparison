@@ -65,7 +65,7 @@ def _clean_text(s):
 
 def clean_mfg(s):
     s = _EDGE.sub("", _clean_text(s)).strip()
-    if not s or s in ("כללי", "לא ידוע", "אחר"):
+    if not s or s in ("כללי", "לא ידוע", "אחר", "לא צוין", "ללא", "קריות זול"):
         return ""
     s = _MFG_EY.sub(lambda m: m.group(0).replace("עי", 'ע"י'), s)
     s = _MFG_BAM.sub(lambda m: m.group(0).replace("בעמ", 'בע"מ'), s)
