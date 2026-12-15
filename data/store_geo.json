@@ -498,5 +498,120 @@
     "lat": 32.106392,
     "lng": 34.8926,
     "quality": "rooftop"
+  },
+  "osher-ad-001": {
+    "lat": 32.669361,
+    "lng": 35.237527,
+    "quality": "rooftop"
+  },
+  "osher-ad-003": {
+    "lat": 31.78497,
+    "lng": 35.183676,
+    "quality": "rooftop"
+  },
+  "osher-ad-005": {
+    "lat": 32.861958,
+    "lng": 35.098443,
+    "quality": "rooftop"
+  },
+  "osher-ad-006": {
+    "lat": 31.80264,
+    "lng": 34.752375,
+    "quality": "street"
+  },
+  "osher-ad-009": {
+    "lat": 31.812227,
+    "lng": 34.663788,
+    "quality": "rooftop"
+  },
+  "osher-ad-011": {
+    "lat": 32.098937,
+    "lng": 34.830052,
+    "quality": "rooftop"
+  },
+  "osher-ad-013": {
+    "lat": 31.229216,
+    "lng": 34.820395,
+    "quality": "street"
+  },
+  "osher-ad-014": {
+    "lat": 32.44929,
+    "lng": 34.915134,
+    "quality": "rooftop"
+  },
+  "osher-ad-016": {
+    "lat": 31.747663,
+    "lng": 34.992741,
+    "quality": "rooftop"
+  },
+  "osher-ad-018": {
+    "lat": 31.716315,
+    "lng": 35.120091,
+    "quality": "street"
+  },
+  "osher-ad-019": {
+    "lat": 32.624453,
+    "lng": 35.315919,
+    "quality": "street"
+  },
+  "osher-ad-020": {
+    "lat": 31.953033,
+    "lng": 34.889713,
+    "quality": "rooftop"
+  },
+  "osher-ad-022": {
+    "lat": 31.644874,
+    "lng": 34.594259,
+    "quality": "rooftop"
+  },
+  "osher-ad-023": {
+    "lat": 32.3117,
+    "lng": 34.86991,
+    "quality": "street"
+  },
+  "osher-ad-024": {
+    "lat": 32.067214,
+    "lng": 34.79429,
+    "quality": "rooftop"
+  },
+  "osher-ad-025": {
+    "lat": 31.991466,
+    "lng": 34.761364,
+    "quality": "rooftop"
+  },
+  "osher-ad-026": {
+    "lat": 31.753353,
+    "lng": 35.213477,
+    "quality": "rooftop"
+  },
+  "osher-ad-028": {
+    "lat": 31.794763,
+    "lng": 35.208373,
+    "quality": "rooftop"
+  },
+  "osher-ad-029": {
+    "lat": 32.85584,
+    "lng": 35.079227,
+    "quality": "street"
+  },
+  "osher-ad-030": {
+    "lat": 32.803101,
+    "lng": 35.011826,
+    "quality": "rooftop"
+  },
+  "osher-ad-031": {
+    "lat": 32.18527,
+    "lng": 34.952921,
+    "quality": "rooftop"
+  },
+  "osher-ad-032": {
+    "lat": 32.03471,
+    "lng": 34.864492,
+    "quality": "rooftop"
+  },
+  "osher-ad-034": {
+    "lat": 31.761254,
+    "lng": 34.664017,
+    "quality": "street"
   }
 }

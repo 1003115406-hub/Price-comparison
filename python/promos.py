@@ -127,7 +127,7 @@ def cerberus_listing(user):
 
 def fetch_cerberus(user, store):
     short = store.lstrip("0")
-    names = [n for n in cerberus_listing(user) if n.lower().startswith("promofull") and re.search(r"-0*%s-\d" % short, n)]
+    names = [n for n in cerberus_listing(user) if n.lower().startswith("promofull") and re.search(r"-0*%s-\d{8}" % short, n)]
     if not names:
         raise RuntimeError("no PromoFull listed")
     name = max(names, key=lambda n: rl.stamp(n, short))

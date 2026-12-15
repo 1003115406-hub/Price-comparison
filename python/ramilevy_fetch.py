@@ -93,7 +93,7 @@ def main():
     if not names:
         fail(3, "Portal returned no files (login probably failed). First 300 chars: " + raw[:300])
 
-    candidates = [n for n in names if n.lower().startswith("pricefull") and re.search(r"-0*%s-\d" % re.escape(store), n)]
+    candidates = [n for n in names if n.lower().startswith("pricefull") and re.search(r"-0*%s-\d{8}" % re.escape(store), n)]
     if not candidates:
         fail(2, f"No full PriceFull file is currently listed for branch {args.store}")
     name = max(candidates, key=lambda n: stamp(n, store))

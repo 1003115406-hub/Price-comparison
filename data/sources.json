@@ -981,5 +981,212 @@
     "city": "פתח תקווה",
     "glob": "data/raw/osher-ad/010/PriceFull*",
     "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 010 (פתח תקווה - סגולה, בן ציון גליס 30, עיר 7900). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "001",
+    "name": "אושר עד מגדל העמק",
+    "address": "האיצטדיון 11",
+    "city": "מגדל העמק",
+    "glob": "data/raw/osher-ad/001/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 001 (מגדל העמק, האיצטדיון 11, עיר 874). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "003",
+    "name": "אושר עד גבעת שאול",
+    "address": "בית הדפוס 29",
+    "city": "ירושלים",
+    "glob": "data/raw/osher-ad/003/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 003 (גבעת שאול, בית הדפוס 29, עיר 3000). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "005",
+    "name": "אושר עד קרית ביאליק",
+    "address": "הנס מולר 6, צור שלום",
+    "city": "קריית ביאליק",
+    "glob": "data/raw/osher-ad/005/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 005 (קרית ביאליק, הנס מולר 6, צור שלום, עיר 9500). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "006",
+    "name": "אושר עד כנות",
+    "address": "אדום 24 פארק התעשיות כנות",
+    "city": "כנות",
+    "glob": "data/raw/osher-ad/006/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 006 (כנות, אדום 24 פארק התעשיות כנות, עיר 2006). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "009",
+    "name": "אושר עד אשדוד",
+    "address": "בעלי המלאכה 4",
+    "city": "אשדוד",
+    "glob": "data/raw/osher-ad/009/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 009 (אשדוד, בעלי המלאכה 4, עיר 70). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "011",
+    "name": "אושר עד בני ברק",
+    "address": "הקישון 11",
+    "city": "בני ברק",
+    "glob": "data/raw/osher-ad/011/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 011 (בני ברק, הקישון 11, עיר 6100). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "013",
+    "name": "אושר עד באר שבע",
+    "address": "הקוצר 15 אזור תעשיה עמק שרה",
+    "city": "באר שבע",
+    "glob": "data/raw/osher-ad/013/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 013 (באר שבע, הקוצר 15 אזור תעשיה עמק שרה, עיר 9000). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "014",
+    "name": "אושר עד חדרה",
+    "address": "המסגר 22 אזה\"ת הצפוני",
+    "city": "חדרה",
+    "glob": "data/raw/osher-ad/014/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 014 (חדרה, המסגר 22 אזה\"ת הצפוני, עיר 6500). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "016",
+    "name": "אושר עד בית שמש - גליל",
+    "address": "מורדי הגיטאות 6",
+    "city": "בית שמש",
+    "glob": "data/raw/osher-ad/016/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 016 (בית שמש - גליל, מורדי הגיטאות 6, עיר 2610). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "018",
+    "name": "אושר עד ביתר עילית",
+    "address": "בניין דוד 5",
+    "city": "ביתר עילית",
+    "glob": "data/raw/osher-ad/018/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 018 (ביתר עילית, בניין דוד 5, עיר 3780). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "019",
+    "name": "אושר עד עפולה",
+    "address": "חיים לסקוב",
+    "city": "עפולה",
+    "glob": "data/raw/osher-ad/019/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 019 (עפולה, חיים לסקוב, עיר 7700). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "020",
+    "name": "אושר עד לוד",
+    "address": "בת שבע 1 מתחם טלרד",
+    "city": "לוד",
+    "glob": "data/raw/osher-ad/020/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 020 (לוד, בת שבע 1 מתחם טלרד, עיר 7000). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "022",
+    "name": "אושר עד אשקלון בת הדר",
+    "address": "בת הדר",
+    "city": "אשקלון",
+    "glob": "data/raw/osher-ad/022/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 022 (אשקלון בת הדר, בת הדר, עיר 7100). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "023",
+    "name": "אושר עד נתניה",
+    "address": "שדרות תום לנטוס",
+    "city": "נתניה",
+    "glob": "data/raw/osher-ad/023/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 023 (נתניה, שדרות תום לנטוס, עיר 7400). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "024",
+    "name": "אושר עד תל אביב",
+    "address": "קרמינצקי 3",
+    "city": "תל אביב-יפו",
+    "glob": "data/raw/osher-ad/024/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 024 (תל אביב, קרמינצקי 3, עיר 5000). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "025",
+    "name": "אושר עד ראשון לציון",
+    "address": "אצל 26",
+    "city": "ראשון לציון",
+    "glob": "data/raw/osher-ad/025/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 025 (ראשון לציון, אצל 26, עיר 8300). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "026",
+    "name": "אושר עד תלפיות",
+    "address": "פייר קניג 26 קניון הדר",
+    "city": "ירושלים",
+    "glob": "data/raw/osher-ad/026/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 026 (תלפיות, פייר קניג 26 קניון הדר, עיר 3000). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "028",
+    "name": "אושר עד שמגר",
+    "address": "שמגר 16",
+    "city": "ירושלים",
+    "glob": "data/raw/osher-ad/028/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 028 (שמגר, שמגר 16, עיר 3000). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "029",
+    "name": "אושר עד קרית ים",
+    "address": "גולדה מאיר 2",
+    "city": "קריית ים",
+    "glob": "data/raw/osher-ad/029/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 029 (קרית ים, גולדה מאיר 2, עיר 9600). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "030",
+    "name": "אושר עד חיפה",
+    "address": "דרך בר יהודה 31",
+    "city": "חיפה",
+    "glob": "data/raw/osher-ad/030/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 030 (חיפה, דרך בר יהודה 31, עיר 4000). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "031",
+    "name": "אושר עד כפר סבא",
+    "address": "דרך הים 9",
+    "city": "כפר סבא",
+    "glob": "data/raw/osher-ad/031/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 031 (כפר סבא, דרך הים 9, עיר 6900). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "032",
+    "name": "אושר עד קרית אונו",
+    "address": "שמירה אימבר גדיש 9",
+    "city": "קריית אונו",
+    "glob": "data/raw/osher-ad/032/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 032 (קרית אונו, שמירה אימבר גדיש 9, עיר 2620). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "osher-ad",
+    "store_id": "034",
+    "name": "אושר עד עד הלום",
+    "address": "תרשיש 1, א.ת. עד הלום",
+    "city": "עד הלום",
+    "glob": "data/raw/osher-ad/034/PriceFull*",
+    "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 034 (עד הלום, תרשיש 1, א.ת. עד הלום, עיר 155). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
   }
 ]
