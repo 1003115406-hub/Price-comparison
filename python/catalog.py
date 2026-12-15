@@ -82,7 +82,11 @@ def set_ing(rows, gtin, name, rec, mfg=""):
     old = row[3] or {}
     if old.get("s") == "manual" and rec.get("s") != "manual":
         return
-    row[3] = rec
+    merged = dict(rec)
+    for hf_key in ("h", "hr", "hf"):
+        if hf_key not in merged and hf_key in old:
+            merged[hf_key] = old[hf_key]
+    row[3] = merged
 
 
 def text_record(text, lang, source):
@@ -133,7 +137,50 @@ def merge(file):
     print("updated", updated, "| added", added, "| of", len(entries))
 
 
+def merge_health(file):
+    """Merges pre-computed Almog Health Index ratings (h, hr, hf) from any AI-generated JSON file
+    into existing ingredient records and publishes docs/data/ingredients.json.
+    Accepts a JSON array or {"items": [...]} / {"products": [...]} with keys:
+      gtin/barcode, h/score (1-10), hr/reason (Hebrew explanation), optional hf/flags (list).
+    """
+    data = json.loads(pathlib.Path(file).read_text(encoding="utf-8-sig"))
+    entries = data if isinstance(data, list) else (data.get("products") or data.get("items") or [])
+    rows = load()
+    updated = 0
+    for e in entries:
+        if not isinstance(e, dict):
+            continue
+        g = e.get("gtin") or e.get("barcode") or ""
+        if not str(g).strip().isdigit():
+            continue
+        k = key(g)
+        if k not in rows or not isinstance(rows[k][3], dict) or not rows[k][3].get("t"):
+            continue
+        try:
+            sc = int(round(float(e.get("h") if e.get("h") is not None else e.get("score"))))
+        except (TypeError, ValueError):
+            continue
+        if not (1 <= sc <= 10):
+            continue
+        reason = str(e.get("hr") or e.get("reason") or "").strip()
+        if not reason:
+            continue
+        flags = [str(f).strip() for f in (e.get("hf") or e.get("flags") or []) if str(f).strip()][:4]
+        rec = dict(rows[k][3])
+        rec["h"] = sc
+        rec["hr"] = reason
+        if flags:
+            rec["hf"] = flags
+        else:
+            rec.pop("hf", None)
+        rows[k][3] = rec
+        updated += 1
+    save(rows)
+    print("health updated", updated, "| of", len(entries))
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "add": add(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "merge": merge(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "health": merge_health(sys.argv[2])
     else: print(__doc__)
