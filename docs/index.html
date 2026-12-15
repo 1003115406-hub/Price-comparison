@@ -1418,7 +1418,7 @@ function runSearch(keepLimit){
   const area = document.getElementById('resultsArea');
   if(!STORES.length) return;
   if(!ready()){ area.innerHTML = loadingBox(); syncBasketUI(); return; }
-  if(q && !ING.data && !ING.p && !ING.err) ensureIng().then(()=>{ const t=document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(); });
+  if((q || SELECTED_CAT!==null || SELECTED_TAGS.size || SELECTED_MFG || SELECTED_PROD) && !ING.data && !ING.p && !ING.err) ensureIng().then(()=>{ const t=document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(true); });
   const prodItem = SELECTED_PROD ? (ITEMS.get(SELECTED_PROD) || ALL_ITEMS.find(x=>ean13(x.gtin)===ean13(SELECTED_PROD)) || null) : null;
   renderMfgBar(prodItem);
   syncUrl(q);
