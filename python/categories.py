@@ -286,6 +286,64 @@ def load_overrides() -> dict[str, str | None]:
     return {str(k): v for k, v in raw.items() if not str(k).startswith("_")}
 
 
+
+# Multi-label dietary & attribute tags (an item can match multiple tags in addition to its primary category).
+TAGS = [
+    {
+        "id": "gluten_free",
+        "label": 'ללא גלוטן (לל"ג)',
+        "include": [r'ללא\s*גלוטן|לל"ג|ללג|בלי\s*גלוטן|נטול\s*גלוטן|gluten\s*free'],
+        "exclude": [r'עלול\s*להכיל\s*גלוטן|מכיל\s*גלוטן|לא\s*ללא\s*גלוטן'],
+    },
+    {
+        "id": "sugar_free",
+        "label": "ללא סוכר ותחליפי סוכר",
+        "include": [
+            r'ללא\s*(?:תוספת\s*)?סוכר|בלי\s*סוכר|תחליף\s*סוכר|ממתיק\s*(?:מלאכותי|דיאט)|סוכרזית|סוכרלוז|סטיביה|סטיוויה|אריתריטול|קסליטול|אספרטיים|זירו|דיאט|\bzero\b|\bdiet\b',
+        ],
+        "exclude": [r'שמפו|סבון|קרם|בושם|דאודורנט|מרכך|נוזל\s*כלים|אבקת\s*כביסה|משחת\s*שיניים|מי\s*פה|אקונומיקה|חומר\s*ניקוי|סוללה|טבק|סיגרי'],
+    },
+    {
+        "id": "vegan",
+        "label": "טבעוני",
+        "include": [r'טבעוני|טבעונית|vegan|תחליף\s*(?:גבינה|בשר|חלב)|ביונד\s*מיט|רידיפיין\s*מיט|טופו|סייטן|גבינה\s*צמחית'],
+        "exclude": [r'שמפו|סבון|קרם|בושם|דאודורנט|מרכך|כביסה|כלים'],
+    },
+    {
+        "id": "organic",
+        "label": "אורגני",
+        "include": [r'אורגני|אורגנית|organic'],
+        "exclude": [r'שמפו|סבון|קרם|בושם|דאודורנט|מרכך|כביסה|כלים|טמפון|תחבוש'],
+    },
+    {
+        "id": "protein",
+        "label": "עשיר בחלבון",
+        "include": [r'(?:עשיר|מועשר)\s*בחלבון|חלבון\s*(?:20|25|30)|(?:\bPRO\b|פרו)\s*(?:חלבון|יוגורט|משקה|מעדן|חטיף)|אבקת\s*חלבון'],
+        "exclude": [r'שמפו|סבון|קרם|שיער'],
+    },
+]
+
+def compile_tag_rules():
+    compiled = []
+    for tag in TAGS:
+        inc = [re.compile(p, re.IGNORECASE) for p in tag["include"]]
+        exc = [re.compile(p, re.IGNORECASE) for p in tag.get("exclude", [])]
+        compiled.append((tag["id"], tag["label"], inc, exc))
+    return compiled
+
+
+def tag_mask_for_item(name: str, mfg: str, tag_rules) -> int:
+    clean_name = re.sub(r"^[*+\-.\s]+", "", name or "")
+    text = f"{clean_name} {mfg}".strip()
+    mask = 0
+    for idx, (_tid, _label, inc, exc) in enumerate(tag_rules):
+        if any(r.search(text) for r in exc):
+            continue
+        if any(r.search(text) for r in inc):
+            mask |= (1 << idx)
+    return mask
+
+
 def compile_rules():
     compiled = []
     for cat in CATEGORIES:
@@ -332,8 +390,10 @@ def build(write: bool = True) -> dict:
     items = load_universe()
     overrides = load_overrides()
     rules = compile_rules()
+    tag_rules = compile_tag_rules()
     cat_index = {cat["id"]: idx for idx, cat in enumerate(CATEGORIES)}
     mapping: dict[str, int] = {}
+    tag_mapping: dict[str, int] = {}
     counts: dict[str, int] = {cat["id"]: 0 for cat in CATEGORIES}
     by_cat: dict[str, list[tuple[str, str, str]]] = {cat["id"]: [] for cat in CATEGORIES}
 
@@ -343,10 +403,15 @@ def build(write: bool = True) -> dict:
             mapping[gtin] = cat_index[cid]
             counts[cid] += 1
             by_cat[cid].append((gtin, name, mfg))
+        tmask = tag_mask_for_item(name, mfg, tag_rules)
+        if tmask:
+            tag_mapping[gtin] = tmask
 
     payload = {
         "c": [[cat["id"], cat["label"]] for cat in CATEGORIES],
         "m": mapping,
+        "t": [[tag["id"], tag["label"]] for tag in TAGS],
+        "tm": tag_mapping,
     }
     if write:
         OUT_PATH.parent.mkdir(parents=True, exist_ok=True)

@@ -196,6 +196,9 @@ body.modal-open .basket-bar{display:none}
 .cat-pill.active{background:var(--brand);border-color:var(--brand);color:#fbf5e6}
 .cat-pill .cat-cnt{opacity:.78;font-weight:500;font-size:.74rem;margin-right:3px}
 .cat-pill.active .cat-cnt{opacity:1;color:#fff}
+.cat-pill.tag{border-color:#c9d6b5;background:#f5f8ed;color:#354a1f}
+.cat-pill.tag.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.cat-break{flex-basis:100%;height:0}
 button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:520px){
   .topbar{padding:11px 10px 9px}
@@ -375,8 +378,16 @@ function promoLine(it, sid){
   }).join('');
 }
 const MAX_ACTIVE = 6;   // most branches that can be active at once
-const CATS = {list:[], byGtin:new Map(), loaded:false, p:null};
-let SELECTED_CAT = null;   // index into CATS.list or null
+const DEFAULT_TAGS = [
+  {id:'gluten_free', label:'ללא גלוטן (לל"ג)', inc:/ללא\s*גלוטן|לל"ג|ללג|בלי\s*גלוטן|נטול\s*גלוטן|gluten\s*free/i, exc:/עלול\s*להכיל\s*גלוטן|מכיל\s*גלוטן|לא\s*ללא\s*גלוטן/i},
+  {id:'sugar_free', label:'ללא סוכר ותחליפי סוכר', inc:/ללא\s*(?:תוספת\s*)?סוכר|בלי\s*סוכר|תחליף\s*סוכר|ממתיק\s*(?:מלאכותי|דיאט)|סוכרזית|סוכרלוז|סטיביה|סטיוויה|אריתריטול|קסליטול|אספרטיים|זירו|דיאט|\bzero\b|\bdiet\b/i, exc:/שמפו|סבון|קרם|בושם|דאודורנט|מרכך|נוזל\s*כלים|אבקת\s*כביסה|משחת\s*שיניים|מי\s*פה|אקונומיקה|חומר\s*ניקוי|סוללה|טבק|סיגרי/i},
+  {id:'vegan', label:'טבעוני', inc:/טבעוני|טבעונית|vegan|תחליף\s*(?:גבינה|בשר|חלב)|ביונד\s*מיט|רידיפיין\s*מיט|טופו|סייטן|גבינה\s*צמחית/i, exc:/שמפו|סבון|קרם|בושם|דאודורנט|מרכך|כביסה|כלים/i},
+  {id:'organic', label:'אורגני', inc:/אורגני|אורגנית|organic/i, exc:/שמפו|סבון|קרם|בושם|דאודורנט|מרכך|כביסה|כלים|טמפון|תחבוש/i},
+  {id:'protein', label:'עשיר בחלבון', inc:/(?:עשיר|מועשר)\s*בחלבון|חלבון\s*(?:20|25|30)|(?:\bPRO\b|פרו)\s*(?:חלבון|יוגורט|משקה|מעדן|חטיף)|אבקת\s*חלבון/i, exc:/שמפו|סבון|קרם|שיער/i}
+];
+const CATS = {list:[], byGtin:new Map(), tags:DEFAULT_TAGS.map(t=>({id:t.id,label:t.label})), tagMaskByGtin:new Map(), hasServerTags:false, loaded:false, p:null};
+let SELECTED_CAT = null; SELECTED_TAGS.clear();   // index into CATS.list or null
+const SELECTED_TAGS = new Set(); // indices into CATS.tags
 function ensureCats(){
   if(CATS.loaded) return Promise.resolve();
   if(!CATS.p) CATS.p = fetch('data/categories.json',{cache:'no-cache'})
@@ -386,34 +397,71 @@ function ensureCats(){
       const m = d.m||{};
       CATS.byGtin.clear();
       for(const g in m) CATS.byGtin.set(g, m[g]);
+      if(Array.isArray(d.t) && d.t.length && d.tm){
+        CATS.tags = d.t.map(([id,label])=>({id,label}));
+        CATS.tagMaskByGtin.clear();
+        for(const g in d.tm) CATS.tagMaskByGtin.set(g, d.tm[g]);
+        CATS.hasServerTags = true;
+      }
       CATS.loaded = true;
     }).catch(()=>{ CATS.loaded = true; });
   return CATS.p;
+}
+function itemTagMask(it){
+  if(CATS.hasServerTags) return CATS.tagMaskByGtin.get(it.gtin) || 0;
+  if(it._tmask !== undefined) return it._tmask;
+  const txt = (it.name || '') + ' ' + (it.mfg || '');
+  let mask = 0;
+  for(let i=0;i<DEFAULT_TAGS.length;i++){
+    const t = DEFAULT_TAGS[i];
+    if(t.exc && t.exc.test(txt)) continue;
+    if(t.inc.test(txt)) mask |= (1 << i);
+  }
+  it._tmask = mask;
+  return mask;
 }
 function setCategory(idx){
   SELECTED_CAT = (SELECTED_CAT === idx) ? null : idx;
   runSearch();
 }
-function renderCatBar(counts, totalMatched, hasQuery){
+function toggleTag(idx){
+  if(SELECTED_TAGS.has(idx)) SELECTED_TAGS.delete(idx);
+  else SELECTED_TAGS.add(idx);
+  runSearch();
+}
+function clearCatFilters(){
+  SELECTED_CAT = null;
+  SELECTED_TAGS.clear();
+  runSearch();
+}
+function renderCatBar(counts, totalMatched, hasQuery, tagCounts){
   const bar = document.getElementById('catBar');
   if(!bar) return;
-  if(!CATS.list.length){ bar.className='cat-bar'; bar.innerHTML=''; return; }
+  if(!CATS.list.length && !CATS.tags.length){ bar.className='cat-bar'; bar.innerHTML=''; return; }
   bar.className = 'cat-bar show';
+  const tagsHtml = (list)=> list.length ? `<span class="cat-break"></span><span class="cat-label">תזונה ומאפיינים:</span>` + list.map(t=>
+    `<button type="button" class="cat-pill tag${SELECTED_TAGS.has(t.i)?' active':''}" onclick="toggleTag(${t.i})">${esc(t.label)}${t.cnt!=null?`<span class="cat-cnt">(${t.cnt})</span>`:''}</button>`
+  ).join('') : '';
   if(!hasQuery){
-    const allBtn = SELECTED_CAT!==null ? `<button type="button" class="cat-pill" onclick="setCategory(null)">הכל</button>` : '';
-    bar.innerHTML = `<span class="cat-label">קטגוריות:</span>` + allBtn + CATS.list.map((c,i)=>
+    const allBtn = (SELECTED_CAT!==null || SELECTED_TAGS.size) ? `<button type="button" class="cat-pill" onclick="clearCatFilters()">הכל</button>` : '';
+    const catHtml = CATS.list.length ? `<span class="cat-label">קטגוריות:</span>` + allBtn + CATS.list.map((c,i)=>
       `<button type="button" class="cat-pill${SELECTED_CAT===i?' active':''}" onclick="setCategory(${i})">${esc(c.label)}</button>`
-    ).join('');
+    ).join('') : '';
+    const tagList = CATS.tags.map((t,i)=>({i, label:t.label, cnt: tagCounts ? tagCounts[i] : null}));
+    bar.innerHTML = catHtml + tagsHtml(tagList);
     return;
   }
   const ranked = CATS.list.map((c,i)=>({i, label:c.label, cnt:counts[i]||0}))
     .filter(x=>x.cnt>0 || SELECTED_CAT===x.i)
     .sort((a,b)=>b.cnt-a.cnt || a.i-b.i);
-  if(!ranked.length){ bar.className='cat-bar'; bar.innerHTML=''; return; }
-  bar.innerHTML = `<span class="cat-label">סנן לפי קטגוריה מוצעת:</span>`
+  const rankedTags = CATS.tags.map((t,i)=>({i, label:t.label, cnt:(tagCounts && tagCounts[i])||0}))
+    .filter(x=>x.cnt>0 || SELECTED_TAGS.has(x.i));
+  if(!ranked.length && !rankedTags.length){ bar.className='cat-bar'; bar.innerHTML=''; return; }
+  const catSection = ranked.length ? `<span class="cat-label">סנן לפי קטגוריה מוצעת:</span>`
     + `<button type="button" class="cat-pill${SELECTED_CAT===null?' active':''}" onclick="setCategory(null)">הכל<span class="cat-cnt">(${totalMatched})</span></button>`
     + (totalMatched > counts.reduce((a,b)=>a+b,0) || SELECTED_CAT===-1 ? `<button type="button" class="cat-pill${SELECTED_CAT===-1?' active':''}" onclick="setCategory(-1)">ללא קטגוריה<span class="cat-cnt">(${totalMatched - counts.reduce((a,b)=>a+b,0)})</span></button>` : '')
-    + ranked.map(x=>`<button type="button" class="cat-pill${SELECTED_CAT===x.i?' active':' suggested'}" onclick="setCategory(${x.i})">${esc(x.label)}<span class="cat-cnt">(${x.cnt})</span></button>`).join('');
+    + ranked.map(x=>`<button type="button" class="cat-pill${SELECTED_CAT===x.i?' active':' suggested'}" onclick="setCategory(${x.i})">${esc(x.label)}<span class="cat-cnt">(${x.cnt})</span></button>`).join('') : '';
+  bar.innerHTML = catSection + tagsHtml(rankedTags);
 }
 const STORE_UI = {open:false, q:'', limit:30, city:''};
 const BASKET_KEY = 'price_comp_basket_v1';
@@ -1227,29 +1275,37 @@ function runSearch(keepLimit){
   if(!STORES.length) return;
   if(!ready()){ area.innerHTML = loadingBox(); syncBasketUI(); return; }
   if(q && !ING.data && !ING.p && !ING.err) ensureIng().then(()=>{ const t=document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(); });
-  if(!q && SELECTED_CAT===null){
+  if(!q && SELECTED_CAT===null && !SELECTED_TAGS.size){
     renderCatBar([], 0, false);
     area.innerHTML = `
       <div class="stats-bar">
         ${stores.map(s=>`<div class="store-stat"><div class="store-stat-name">${esc(s.label)}</div><div class="store-stat-meta">${Number(s.item_count).toLocaleString('he-IL')} מחירים</div></div>`).join('')}
       </div>
-      <div class="empty-box">${stores.length ? `הקלד שם מוצר או ברקוד לחיפוש, או בחר קטגוריה / מוצר מהיר למעלה (${stores.length} סניפים נבחרו להשוואה).` : 'בחר סניפים למעלה והקלד שם מוצר או ברקוד.'}</div>
+      <div class="empty-box">${stores.length ? `הקלד שם מוצר או ברקוד לחיפוש, או בחר קטגוריה / תגית תזונה למעלה (${stores.length} סניפים נבחרו להשוואה).` : 'בחר סניפים למעלה והקלד שם מוצר או ברקוד.'}</div>
     `;
     syncBasketUI();
     return;
   }
   const words = q ? q.toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const wordMatch = (it, w)=>{
+    if(it.nameLower.includes(w)) return true;
+    if(w==='ללג' || w==='לל"ג') return it.nameLower.includes('ללא גלוטן') || (itemTagMask(it) & 1) !== 0;
+    return false;
+  };
   const selIds = stores.map(s=>String(s.id));
   const freshStores = stores.filter(s=>!isStaleExcluded(s));
   const freshIds = freshStores.map(s=>String(s.id));
   const freshIdSet = new Set(freshIds);
   let matched = [], allCount = 0;
   const catCounts = new Array(CATS.list.length).fill(0);
+  const tagCounts = new Array(CATS.tags.length).fill(0);
+  let reqMask = 0;
+  for(const ti of SELECTED_TAGS) reqMask |= (1 << ti);
   for(const it of ALL_ITEMS){
     if(words.length){
       if(words.length===1 && /^\d{3,}$/.test(words[0])){
         if(isLocalProduct(it.gtin) || (!it.gtin.includes(words[0]) && !showGtin(it.gtin).includes(words[0]))) continue;
-      } else if(!words.every(w=>it.nameLower.includes(w))){
+      } else if(!words.every(w=>wordMatch(it, w))){
         continue;
       }
     }
@@ -1266,13 +1322,20 @@ function runSearch(keepLimit){
     allCount++;
     const ci = CATS.byGtin.get(it.gtin);
     if(ci !== undefined) catCounts[ci]++;
+    const tmask = itemTagMask(it);
+    if(SELECTED_CAT === null || (SELECTED_CAT === -1 ? ci === undefined : ci === SELECTED_CAT)){
+      if(tmask){
+        for(let ti=0;ti<CATS.tags.length;ti++) if(tmask & (1<<ti)) tagCounts[ti]++;
+      }
+    }
     if(SELECTED_CAT !== null && (SELECTED_CAT === -1 ? ci !== undefined : ci !== SELECTED_CAT)) continue;
+    if(reqMask && (tmask & reqMask) !== reqMask) continue;
     const hasFresh = freshPrices.length > 0;
     const min = hasFresh ? Math.min(...freshPrices) : Math.min(...selPrices);
     const spread = freshPrices.length > 1 ? (Math.max(...freshPrices) - min) : 0;
     matched.push({it, min, spread, storeCount: selPrices.length, freshCount: freshPrices.length, hasFresh});
   }
-  renderCatBar(catCounts, allCount, !!q);
+  renderCatBar(catCounts, allCount, !!q, tagCounts);
 
   if(sort==='price_asc') matched.sort((a,b)=>((a.hasFresh?0:1)-(b.hasFresh?0:1))||(a.min-b.min));
   else if(sort==='name') matched.sort((a,b)=>a.it.name.localeCompare(b.it.name,'he'));
