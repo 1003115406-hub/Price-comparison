@@ -132,7 +132,8 @@ _TRUNC_MAP = {"ליט": "ליטר", "גר": "גרם", "מל": 'מ"ל', "יח": "
 
 
 def fix_name(s):
-    s = re.sub(r"^[\\/]+", "", _clean_text(s))
+    s = re.sub(r"^[\\/*]+\s*", "", _clean_text(s))
+    s = re.sub(r"\*+$", "", s)
     for bad, good in TYPOS.items():
         s = s.replace(bad, good)
     s = _HE_NUM.sub(r"\1 \2", s)

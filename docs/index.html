@@ -126,6 +126,7 @@ body{
 }
 .add-btn:hover:not([disabled]){background:var(--brand-soft)}
 .add-btn.in-basket,.add-btn.in-cart{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff}
+.add-btn.in-basket:hover:not([disabled]),.add-btn.in-cart:hover:not([disabled]){background:var(--brand);border-color:var(--brand);color:#fff}
 .price-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 .price-row{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -194,6 +195,7 @@ body.modal-open .basket-bar{display:none}
 .cat-pill.suggested{border-color:#d9b36a;background:#fbf0d2;color:#7a4a12}
 .cat-pill.active{background:var(--brand);border-color:var(--brand);color:#fbf5e6}
 .cat-pill .cat-cnt{opacity:.78;font-weight:500;font-size:.74rem;margin-right:3px}
+.cat-pill.active .cat-cnt{opacity:1;color:#fff}
 button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:520px){
   .topbar{padding:11px 10px 9px}
@@ -250,7 +252,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
 
 
 .card-main{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1}
-.prod-thumb{width:52px;height:52px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line);flex-shrink:0;padding:2px}
+.prod-thumb{width:52px;height:52px;border-radius:10px;object-fit:contain;background:#f4ebd7;border:1px solid var(--line);flex-shrink:0;padding:2px}
 .prod-thumb-ph{width:52px;height:52px;border-radius:10px;background:#f4ebd7;border:1px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:var(--muted)}
 .map-loading-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#e8e2d2;z-index:2}
 .ing-row-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:#f7f0e0;border:1px solid transparent;cursor:pointer;margin-bottom:6px;font-family:inherit;color:var(--ink);text-align:start}
@@ -273,7 +275,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
   </div>
 </header>
 
-<div class="tabs" role="tablist" aria-label="תצוגות"><button type="button" class="tab active" role="tab" aria-selected="true" data-view="search">חיפוש מוצרים</button><button type="button" class="tab" role="tab" aria-selected="false" data-view="compare">השוואת סניפים</button><button type="button" class="tab" role="tab" aria-selected="false" data-view="ing">רכיבים</button><button type="button" class="tab" role="tab" aria-selected="false" data-view="map">מפת סניפים</button></div>
+<div class="tabs" role="tablist" aria-label="תצוגות"><button type="button" class="tab active" id="tab-search" role="tab" aria-selected="true" aria-controls="resultsArea" data-view="search">חיפוש מוצרים</button><button type="button" class="tab" id="tab-compare" role="tab" aria-selected="false" aria-controls="compareView" data-view="compare">השוואת סניפים</button><button type="button" class="tab" id="tab-ing" role="tab" aria-selected="false" aria-controls="ingView" data-view="ing">רכיבים</button><button type="button" class="tab" id="tab-map" role="tab" aria-selected="false" aria-controls="mapView" data-view="map">מפת סניפים</button></div>
 <div class="chips" id="quickChips">
   <button type="button" class="chip" data-q="חלב">חלב</button>
   <button type="button" class="chip" data-q="קולה">קולה</button>
@@ -299,10 +301,10 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
     </select>
   </div>
   <div class="cat-bar" id="catBar"></div>
-  <div id="resultsArea"><div class="empty-box">טוען מחירי סופרמרקטים...</div></div>
-  <div id="compareView" style="display:none"></div>
-  <div id="ingView" style="display:none"></div>
-  <div id="mapView" style="display:none"></div>
+  <div id="resultsArea" role="tabpanel" aria-labelledby="tab-search"><div class="empty-box">טוען מחירי סופרמרקטים...</div></div>
+  <div id="compareView" role="tabpanel" aria-labelledby="tab-compare" style="display:none"></div>
+  <div id="ingView" role="tabpanel" aria-labelledby="tab-ing" style="display:none"></div>
+  <div id="mapView" role="tabpanel" aria-labelledby="tab-map" style="display:none"></div>
 </main>
 
 <div class="basket-bar" id="basketBar">
@@ -422,13 +424,14 @@ function saveBasket(b){ localStorage.setItem(BASKET_KEY, JSON.stringify(b)); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function prodN(n){ return n===1 ? 'מוצר 1' : `${n.toLocaleString('he-IL')} מוצרים`; }
 const NAME_TYPOS = [['חומץ בסלמי ממודנה','חומץ בלסמי ממודנה'],['מרלבורו גולד 10יחידיות','מרלבורו גולד 10 יחידות'],['קרם יידים','קרם ידיים'],['טיק טק וורוד','טיק טק ורוד'],['סאן בנטטו','סאן בנדטו'],['סוכריות ריבות חלב','סוכריות ריבת חלב'],['מבשרת שיניים','מברשת שיניים'],['איחסון','אחסון'],['בייצים','ביצים'],['פרוטיאין','פרוטאין']];
-function fixName(s){ if(!s) return s; for(const [b,g] of NAME_TYPOS) if(s.includes(b)) s=s.split(b).join(g); return s; }
+function fixName(s){ if(!s) return s; s=String(s).replace(/^[\\/*]+\s*/,'').replace(/\*+$/,'').trim(); for(const [b,g] of NAME_TYPOS) if(s.includes(b)) s=s.split(b).join(g); return s; }
 function fmt(a){ return (a/100).toFixed(2) + ' ₪'; }
-function prodThumbHtml(it){
+function prodThumbHtml(it, eager){
   const ip = ingFor(it.gtin);
   const url = ip && ip.img && /^https?:\/\//.test(ip.img) ? ip.img : '';
   if(!url) return '<div class="prod-thumb-ph" aria-hidden="true">🛒</div>';
-  return `<img class="prod-thumb" src="${esc(url)}" alt="${esc(it.name)}" loading="lazy" onerror="this.outerHTML='<div class=\'prod-thumb-ph\' aria-hidden=\'true\'>🛒</div>'">`;
+  const ld = eager ? 'eager' : 'lazy';
+  return `<img class="prod-thumb" src="${esc(url)}" alt="${esc(it.name)}" loading="${ld}" decoding="async" onload="if(!this.naturalWidth)this.outerHTML='<div class=\'prod-thumb-ph\' aria-hidden=\'true\'>🛒</div>'" onerror="this.outerHTML='<div class=\'prod-thumb-ph\' aria-hidden=\'true\'>🛒</div>'">`;
 }
 function fmtDiffBidi(diff, pct){
   return `<bdi dir="ltr">+${fmt(diff)} (+${pct}%)</bdi>`;
@@ -668,7 +671,7 @@ function buildStorePicker(){
       <button type="button" class="more-btn" id="nearBtn" hidden>📍 סניפים לידי</button>
       <p class="card-meta" id="nearNote"></p>
       <select class="sort-select city-filter" id="cityFilter" aria-label="בחירת עיר או אזור"></select>
-      <button type="button" class="more-btn" id="autoPickBtn" hidden></button>
+      <button type="button" class="more-btn" id="autoPickBtn" aria-label="בחר סניפים אוטומטית" hidden></button>
       <input id="storeQ" type="search" placeholder="חפש רשת, עיר או רחוב..." autocomplete="off" aria-label="חיפוש סניף לפי רשת או עיר">
       <p class="results-meta" id="storeMeta"></p>
       <div id="storeList"></div>
@@ -1312,7 +1315,7 @@ function runSearch(keepLimit){
     return;
   }
   const foundTxt = matched.length===1 ? 'נמצא מוצר 1' : `נמצאו ${matched.length.toLocaleString('he-IL')} מוצרים${matched.length>shown.length?` (מציג ${shown.length.toLocaleString('he-IL')})`:''}`;
-  area.innerHTML = `${staleWarn}<p class="results-meta">${foundTxt}</p>${winTxt}${PROMO_NOTE}` + shown.map(({it, min, freshCount})=>{
+  area.innerHTML = `${staleWarn}<p class="results-meta">${foundTxt}</p>${winTxt}${PROMO_NOTE}` + shown.map(({it, min, freshCount}, idx)=>{
     const hasCompare = freshCount > 1;
     const atMin = freshStores.filter(s=>it.prices[String(s.id)]===min).length;
     const warnTxt = hasCompare ? (suspect(it, freshIds) || unitNote(it, freshIds)) : '';
@@ -1337,7 +1340,7 @@ function runSearch(keepLimit){
       <article class="card" data-gtin="${esc(it.gtin)}">
         <div class="card-head">
           <div class="card-main">
-            ${prodThumbHtml(it)}
+            ${prodThumbHtml(it, idx < 6)}
             <div>
               <div class="card-title">${esc(it.name)}</div>
               <div class="card-meta">${it.mfg?esc(it.mfg)+' · ':''}${esc(showGtin(it.gtin))}</div>
@@ -1425,9 +1428,9 @@ function renderCmpList(){
   const box=document.getElementById('cmpList');
   if(!shown.length){ box.innerHTML='<div class="empty-box">אין מוצרים ברשימה.</div>'; return; }
   const hideWin = isStaleExcluded(A) || isStaleExcluded(B);
-  box.innerHTML = `<p class="results-meta">${prodN(l.length)}${l.length>shown.length?` (מציג ${shown.length})`:''}</p>` + shown.map(x=>{
+  box.innerHTML = `<p class="results-meta">${prodN(l.length)}${l.length>shown.length?` (מציג ${shown.length})`:''}</p>` + shown.map((x,idx)=>{
     const row=(s,p,win)=>`<div class="price-row ${win?'win':''}"><span class="store-label">${esc(s.label)}${win?'<span class="win-badge">הכי זול</span>':''}${sizeLine(x.it,String(s.id))}</span><span class="price-val"><span class="price-main"><bdi dir="ltr">${fmt(p)}</bdi></span>${(!hideWin&&!win&&x.d!==0)?`<span class="price-diff">${fmtDiffBidi(Math.abs(x.d), Math.round(Math.abs(x.d)/Math.min(x.pa,x.pb)*100))}</span>`:''}</span></div>${promoLine(x.it,String(s.id))}`;
-    return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div class="card-main">${prodThumbHtml(x.it)}<div><div class="card-title">${esc(x.it.name)}</div><div class="card-meta">${x.it.mfg?esc(x.it.mfg)+' · ':''}${esc(showGtin(x.it.gtin))}</div></div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,!hideWin&&x.d<0)}${row(B,x.pb,!hideWin&&x.d>0)}</div>${(x.sus||unitNote(x.it,[String(A.id),String(B.id)]))?`<div class="warn">⚠ ${x.sus||unitNote(x.it,[String(A.id),String(B.id)])}</div>`:''}</article>`;
+    return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div class="card-main">${prodThumbHtml(x.it, idx < 6)}<div><div class="card-title">${esc(x.it.name)}</div><div class="card-meta">${x.it.mfg?esc(x.it.mfg)+' · ':''}${esc(showGtin(x.it.gtin))}</div></div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,!hideWin&&x.d<0)}${row(B,x.pb,!hideWin&&x.d>0)}</div>${(x.sus||unitNote(x.it,[String(A.id),String(B.id)]))?`<div class="warn">⚠ ${x.sus||unitNote(x.it,[String(A.id),String(B.id)])}</div>`:''}</article>`;
   }).join('') + (l.length>shown.length?`<button type="button" class="more-btn" onclick="cmpMore()">הצג עוד (${Math.min(50, l.length-shown.length)} מתוך ${(l.length-shown.length).toLocaleString('he-IL')} הנותרים)</button>`:'');
   syncBasketUI();
 }
@@ -1583,6 +1586,7 @@ function ensureLeaflet(cb){
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  css.onload = ()=>{ if(MAP.map){ MAP.map.invalidateSize({pan:false}); if(MAP.lastBounds && MAP.lastBounds.length){ if(MAP.lastBounds.length===1) MAP.map.setView(MAP.lastBounds[0],14); else MAP.map.fitBounds(MAP.lastBounds,{padding:[32,32],maxZoom:14}); } } };
   document.head.appendChild(css);
   const sc = document.createElement('script');
   sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
@@ -1643,6 +1647,10 @@ function initLeafletMap(){
     attribution: '&copy; OpenStreetMap'
   }).addTo(MAP.map);
   MAP.layer = window.L.layerGroup().addTo(MAP.map);
+  if(typeof ResizeObserver!=='undefined'){
+    const ro = new ResizeObserver(()=>{ if(MAP.map && box.offsetWidth>0 && box.offsetHeight>0) MAP.map.invalidateSize({pan:false}); });
+    ro.observe(box);
+  }
 }
 function focusMapStore(id){
   const s = STORES.find(x=>String(x.id)===String(id));
@@ -1728,9 +1736,11 @@ function updateMapView(fit){
         MAP.markers.set(id, m);
         bounds.push([s.lat, s.lng]);
       }
+      MAP.lastBounds = fit ? bounds.slice() : MAP.lastBounds;
       if(fit && bounds.length){
-        if(bounds.length === 1) MAP.map.setView(bounds[0], 14);
-        else MAP.map.fitBounds(bounds, {padding:[32,32], maxZoom:14});
+        const doFit = ()=>{ if(!MAP.map) return; MAP.map.invalidateSize({pan:false}); if(bounds.length === 1) MAP.map.setView(bounds[0], 14); else MAP.map.fitBounds(bounds, {padding:[32,32], maxZoom:14}); };
+        doFit();
+        requestAnimationFrame(()=>setTimeout(doFit, 120));
       }
     }
   }
