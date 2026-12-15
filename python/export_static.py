@@ -15,7 +15,7 @@ import matching
 import quality
 
 # display names of the chains in the branch picker (the chain/store_id values come from data/sources.json only)
-CHAIN_LABELS = {"carrefour": "קרפור", "shufersal": "שופרסל", "rami-levy": "רמי לוי", "freshmarket": "פרש מרקט", "mahsanei-hashuk": "מחסני השוק", "netiv-hachesed": "נתיב החסד"}
+CHAIN_LABELS = {"carrefour": "קרפור", "shufersal": "שופרסל", "rami-levy": "רמי לוי", "freshmarket": "פרש מרקט", "mahsanei-hashuk": "מחסני השוק", "netiv-hachesed": "נתיב החסד", "osher-ad": "אושר עד"}
 
 
 def main() -> None:

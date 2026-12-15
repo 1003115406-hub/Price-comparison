@@ -493,5 +493,10 @@
     "lat": 31.237399,
     "lng": 34.791876,
     "quality": "street"
+  },
+  "osher-ad-010": {
+    "lat": 32.106392,
+    "lng": 34.8926,
+    "quality": "rooftop"
   }
 }

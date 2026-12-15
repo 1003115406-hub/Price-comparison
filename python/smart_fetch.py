@@ -63,6 +63,7 @@ JOBS = [
     ("ramilevy-034", "רמי לוי פתח תקווה (034)", "ramilevy/034", [sys.executable, "python/ramilevy_fetch.py", "--store", "034"], False),
     ("ramilevy-039", "רמי לוי אונליין (039)", "ramilevy/039", [sys.executable, "python/ramilevy_fetch.py", "--store", "039"], False),
     ("freshmarket-022", "מחסני להב נתניה (022)", "freshmarket/022", [sys.executable, "python/ramilevy_fetch.py", "--store", "022", "--user", "freshmarket", "--chain-dir", "freshmarket"], False),
+    ("osher-ad-010", "אושר עד פתח תקווה - סגולה (010)", "osher-ad/010", [sys.executable, "python/ramilevy_fetch.py", "--store", "010", "--user", "osherad", "--chain-dir", "osher-ad"], False),
     ("mahsanei-hashuk-263", "מחסני השוק בנימין נתניה (263)", "mahsanei-hashuk/263", [sys.executable, "python/matrixcatalog_fetch.py", "--store", "263"], False),
     ("carrefour-407", "קרפור מרקט חפיף חולון (407)", "carrefour/407", [sys.executable, "python/carrefour_fetch.py", "--store", "407"], False),
     ("netiv-hachesed-042", "נתיב החסד נתניה (042)", "netiv-hachesed/042", [sys.executable, "python/netivhachesed_fetch.py", "--store", "042"], False),
@@ -168,7 +169,7 @@ def prune_old_files(raw_subdir: str, keep: int = 3) -> int:
 def _portal_key(job_id: str) -> str:
     if job_id.startswith("shufersal-"):
         return "shufersal"
-    if job_id.startswith("ramilevy-") or job_id.startswith("freshmarket-"):
+    if job_id.startswith("ramilevy-") or job_id.startswith("freshmarket-") or job_id.startswith("osher-ad-"):
         return "cerberus"
     return "default"
 

@@ -49,6 +49,7 @@ CHAIN_PORTAL = {
     "shufersal": "shufersal",
     "rami-levy": "rami",
     "freshmarket": "freshmarket",
+    "osher-ad": "osher-ad",
     "carrefour": "carrefour",
     "netiv-hachesed": "netiv-hachesed",
     "mahsanei-hashuk": "matrixcatalog",
@@ -141,6 +142,10 @@ def fetch_freshmarket(store):
     return fetch_cerberus("freshmarket", store)
 
 
+def fetch_osherad(store):
+    return fetch_cerberus("osherad", store)
+
+
 def fetch_shufersal(store):
     with _shufersal_sem:
         req = urllib.request.Request(f"{SHUFERSAL}/FileObject/UpdateCategory?catID=4&storeId={store}&sort=Time&sortdir=Desc", headers=UA)
@@ -203,6 +208,7 @@ def fetch_netiv(store):
 FETCH = {
     "rami": fetch_rami,
     "freshmarket": fetch_freshmarket,
+    "osher-ad": fetch_osherad,
     "shufersal": fetch_shufersal,
     "carrefour": fetch_carrefour,
     "matrixcatalog": fetch_matrixcatalog,
