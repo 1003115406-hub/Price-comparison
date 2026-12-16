@@ -217,6 +217,14 @@ FETCH = {
 
 
 # ------------------------------------------------------------------ parsing
+def clean_promo_desc(s):
+    s = " ".join(str(s or "").split())
+    s = re.sub(r"(\d)(ב)(\d)", r"\1 \2-\3", s)
+    s = re.sub(r"([א-ת])(\d)", r"\1 \2", s)
+    s = re.sub(r"(\d)(?![ב]\d)([א-ת])", r"\1 \2", s)
+    return " ".join(s.split())
+
+
 def tx(e, *names):
     for n in names:
         v = e.findtext(n)
@@ -265,7 +273,7 @@ def parse(root, today):
     """-> list of (gtin14, rule dict). Handles both XML layouts (Groups/PromotionItem and flat Item)."""
     out = []
     for p in root.iter("Promotion"):
-        desc = tx(p, "PromotionDescription")
+        desc = clean_promo_desc(tx(p, "PromotionDescription"))
         start = (tx(p, "PromotionStartDate") or tx(p, "PromotionStartDateTime"))[:10]
         end = (tx(p, "PromotionEndDate") or tx(p, "PromotionEndDateTime"))[:10]
         if not desc or not (start <= today <= end):
