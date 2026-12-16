@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>דף מוצר – השוואת מחירים ומדד הבריאות</title>
+<style>
+:root{--bg:#f3ecdd;--card:#fffaf0;--ink:#2e2820;--muted:#7b6f5c;--line:#e2d6bd;--brand:#4b5e2f;--win-bg:#eaf0d4;--win-border:#7a9a45;--win-ink:#33501b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo",system-ui,-apple-system,sans-serif;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 48px}
+.nav{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;font-size:.88rem}
+.nav a{color:var(--brand);font-weight:700;text-decoration:none}
+.nav a:hover{text-decoration:underline}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(74,56,30,.07)}
+h1{margin:0 0 4px;font-size:1.35rem;line-height:1.35}
+.meta{font-size:.84rem;color:var(--muted);margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.95rem;font-weight:800;padding:5px 14px;border-radius:999px;border:1px solid transparent}
+.badge.high{background:var(--win-bg);border-color:var(--win-border);color:var(--win-ink)}
+.badge.mid{background:#fbf0d2;border-color:#e3c36f;color:#7a4a12}
+.badge.low{background:#fbebe4;border-color:#e3b4a4;color:#8a2c17}
+.box{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f7f0e0;border:1px solid var(--line)}
+.box h2{margin:0 0 6px;font-size:1rem}
+.box p{margin:0;font-size:.94rem}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.flag{font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.cta{display:inline-block;margin-top:16px;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:12px;font-size:.92rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="nav" id="nav"></nav>
+  <article class="card" id="app"><p>טוען...</p></article>
+</main>
+<script>
+const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ean13 = g => { g = String(g).replace(/^0+/,''); return g.length<=13 ? g.padStart(13,'0') : g; };
+const m = location.pathname.match(/^(.*)\/p\/(\d+)\.html$/i);
+const base = m ? m[1] + '/' : '/Price-comparison/';
+const gtin = m ? ean13(m[2]) : null;
+document.getElementById('nav').innerHTML =
+  `<a href="${base}index.html">← חזרה להשוואת מחירים</a>` +
+  `<a href="${base}index.html#health">מדד הבריאות של אלמוג</a>` +
+  `<a href="${base}health.html">איך המדד עובד?</a>`;
+
+async function run(){
+  const app = document.getElementById('app');
+  if(!gtin){
+    app.innerHTML = `<h1>הדף לא נמצא</h1><p>הכתובת שחיפשת אינה קיימת.</p><a class="cta" href="${base}index.html">חזרה לעמוד הראשי ←</a>`;
+    return;
+  }
+  try{
+    const [hRes, iRes] = await Promise.all([
+      fetch(base + 'data/health.json', {cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch(base + 'data/ingredients.json', {cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)
+    ]);
+    const hp = hRes && hRes.products ? hRes.products[gtin] : null;
+    let ingItem = null;
+    if(iRes && Array.isArray(iRes.items)){
+      ingItem = iRes.items.find(r => ean13(r[0]) === gtin) || null;
+    }
+    const name = (ingItem && ingItem[1]) || ('מוצר ' + gtin);
+    const mfg = (ingItem && ingItem[2]) || '';
+    const ingText = (ingItem && ingItem[3] && ingItem[3].t) || '';
+    if(!hp && !ingItem){
+      app.innerHTML = `<h1>מוצר ${esc(gtin)}</h1><p>לא נמצאו נתוני מדד או רכיבים לברקוד זה.</p><a class="cta" href="${base}index.html?p=${encodeURIComponent(gtin)}">חיפוש מחירים בסניפים ←</a>`;
+      return;
+    }
+    document.title = `${name} – מדד הבריאות של אלמוג`;
+    let badgeHtml = '';
+    let reasonHtml = '';
+    if(hp){
+      const sc = Math.round(hp.h);
+      const cls = sc >= 8 ? 'high' : sc >= 5 ? 'mid' : 'low';
+      const lbl = sc >= 8 ? 'בריא ואיכותי' : sc >= 5 ? 'מעובד בינוני' : 'אולטרה-מעובד';
+      badgeHtml = `<span class="badge ${cls}">מדד אלמוג: ${sc}/10 · ${lbl}</span>`;
+      const flags = Array.isArray(hp.hf) && hp.hf.length ? `<div class="flags">${hp.hf.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</div>` : '';
+      reasonHtml = hp.hr ? `<section class="box"><h2>הסבר המדד</h2><p>${esc(hp.hr)}</p>${flags}</section>` : '';
+    }
+    const ingHtml = ingText ? `<section class="box"><h2>רכיבים</h2><p dir="auto">${esc(ingText)}</p></section>` : '';
+    app.innerHTML = `<h1>${esc(name)}</h1><div class="meta">ברקוד ${esc(gtin)}${mfg?' · '+esc(mfg):''}</div>${badgeHtml}${reasonHtml}${ingHtml}<a class="cta" href="${base}index.html?p=${encodeURIComponent(gtin)}">השווה מחירים בסניפים ←</a>`;
+  }catch(e){
+    app.innerHTML = `<h1>שגיאה בטעינת המוצר</h1><a class="cta" href="${base}index.html">חזרה לעמוד הראשי ←</a>`;
+  }
+}
+run();
+</script>
+</body>
+</html>
