@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://1003115406-hub.github.io/Price-comparison/sitemap.xml

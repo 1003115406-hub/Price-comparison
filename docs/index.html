@@ -7,7 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
-<title>השוואת מחירים בסופרמרקטים · השוואת סניפים</title>
+<meta name="description" content="מדד הבריאות של אלמוג (1–10) והשוואת מחירים בסופרמרקטים בישראל: דירוג מוצרי מזון לפי רכיבים עם הסבר מפורט לכל מוצר והשוואת מחירים בין סניפים.">
+<meta property="og:title" content="מדד הבריאות של אלמוג · השוואת מחירים בסופרמרקטים">
+<meta property="og:description" content="דירוג מוצרי מזון בסולם 1–10 לפי רכיבים עם הסבר מפורט לכל מוצר והשוואת מחירים בין סניפים.">
+<title>מדד הבריאות של אלמוג · השוואת מחירים בסופרמרקטים</title>
 <style>
 
 :root{
@@ -132,6 +135,14 @@ body{
 .health-scale{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .health-scale-row{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:#f7f0e0;font-size:.86rem;line-height:1.45}
 .health-note{font-size:.8rem;color:var(--muted);margin-top:12px;line-height:1.5;border-top:1px solid var(--line);padding-top:10px}
+.health-hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.health-hero h2{margin:0 0 6px;font-family:var(--font-head);font-size:1.2rem}
+.health-hero p{margin:0 0 10px;font-size:.88rem;line-height:1.5;color:var(--ink)}
+.health-filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.health-pill{border:1px solid var(--line);background:#f7f0e0;color:var(--ink);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:700;font-family:inherit;cursor:pointer}
+.health-pill.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.prod-page-link{font-size:.74rem;color:var(--brand);font-weight:700;text-decoration:none;border-bottom:1px dashed var(--brand)}
+.prod-page-link:hover{text-decoration:underline}
 .add-btn{
   flex-shrink:0;border:1px solid var(--brand);background:var(--card);color:var(--brand);font-family:inherit;
   border-radius:10px;padding:7px 12px;font-size:.82rem;font-weight:700;cursor:pointer;
@@ -293,7 +304,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
 <header class="topbar">
   <div class="topbar-inner">
   <div class="topbar-title">
-    <h1>השוואת מחירים</h1>
+    <h1>מדד הבריאות של אלמוג · השוואת מחירים</h1>
     <span class="topbar-sub" id="countBadge">טוען נתונים...</span>
   </div>
   <div class="search-row" id="searchRow">
@@ -305,7 +316,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
   </div>
 </header>
 
-<div class="tabs" role="tablist" aria-label="תצוגות"><button type="button" class="tab active" id="tab-search" role="tab" aria-selected="true" aria-controls="resultsArea" data-view="search">חיפוש מוצרים</button><button type="button" class="tab" id="tab-compare" role="tab" aria-selected="false" aria-controls="compareView" data-view="compare">השוואת סניפים</button><button type="button" class="tab" id="tab-ing" role="tab" aria-selected="false" aria-controls="ingView" data-view="ing">רכיבים</button><button type="button" class="tab" id="tab-map" role="tab" aria-selected="false" aria-controls="mapView" data-view="map">מפת סניפים</button></div>
+<div class="tabs" role="tablist" aria-label="תצוגות"><button type="button" class="tab active" id="tab-search" role="tab" aria-selected="true" aria-controls="resultsArea" data-view="search">חיפוש מוצרים</button><button type="button" class="tab" id="tab-health" role="tab" aria-selected="false" aria-controls="healthView" data-view="health">מדד אלמוג</button><button type="button" class="tab" id="tab-compare" role="tab" aria-selected="false" aria-controls="compareView" data-view="compare">השוואת סניפים</button><button type="button" class="tab" id="tab-ing" role="tab" aria-selected="false" aria-controls="ingView" data-view="ing">רכיבים</button><button type="button" class="tab" id="tab-map" role="tab" aria-selected="false" aria-controls="mapView" data-view="map">מפת סניפים</button></div>
 <div class="chips" id="quickChips">
   <button type="button" class="chip" data-q="חלב">חלב</button>
   <button type="button" class="chip" data-q="קולה">קולה</button>
@@ -327,7 +338,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
     <select class="sort-select" id="sortSelect" aria-label="מיון">
       <option value="rel">הכי רלוונטי</option><option value="spread">פער מחיר גבוה</option>
       <option value="price_asc">מחיר נמוך לגבוה</option>
-      <option value="name">לפי א-ב</option>
+      <option value="name">לפי א-ב</option><option value="health_desc">מדד הבריאות של אלמוג</option>
     </select>
   </div>
   <div class="mfg-bar" id="mfgBar"></div>
@@ -336,6 +347,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
   <div id="compareView" role="tabpanel" aria-labelledby="tab-compare" style="display:none"></div>
   <div id="ingView" role="tabpanel" aria-labelledby="tab-ing" style="display:none"></div>
   <div id="mapView" role="tabpanel" aria-labelledby="tab-map" style="display:none"></div>
+  <div id="healthView" role="tabpanel" aria-labelledby="tab-health" style="display:none"></div>
 </main>
 
 <div class="basket-bar" id="basketBar">
@@ -1536,6 +1548,7 @@ function runSearch(keepLimit){
 
   if(sort==='price_asc') matched.sort((a,b)=>((a.hasFresh?0:1)-(b.hasFresh?0:1))||(a.min-b.min));
   else if(sort==='name') matched.sort((a,b)=>a.it.name.localeCompare(b.it.name,'he'));
+  else if(sort==='health_desc') matched.sort((a,b)=>{ const ha=healthFor(a.it.gtin), hb=healthFor(b.it.gtin); return (hb?hb.score:0)-(ha?ha.score:0) || a.it.name.localeCompare(b.it.name,'he'); });
   else if(sort==='spread') matched.sort((a,b)=>((b.freshCount>1?1:0)-(a.freshCount>1?1:0))||(b.spread-a.spread)||a.it.name.localeCompare(b.it.name,'he'));
   else {
     const ql = q.toLowerCase();
@@ -1610,7 +1623,7 @@ function runSearch(keepLimit){
         </div>
         <div class="price-list">${rows}</div>
         ${warnTxt?`<div class="warn">⚠ ${warnTxt}</div>`:''}
-        ${(()=>{ const ip = ingFor(it.gtin); const h = healthFor(it.gtin); if(!ip && !h) return ''; const cnt = ip && Array.isArray(ip.i) ? ip.i.length : 0; const hRow = h ? `<div class="health-row">${healthBadgeHtml(h)}${healthInfoBtnHtml('איך המדד עובד?')}</div>` : ''; const hExp = h && h.reason ? healthReasonHtml(h) : ''; const ingTxt = ip ? `<div dir="auto" style="text-align:start">${esc(ip.t)}</div>` : ''; return `${hRow}${ip||hExp?`<details class="ing-box"${SELECTED_PROD?' open':''}><summary>${ip?`רכיבים${cnt?` (${cnt})`:''}`:'פירוט מדד הבריאות'}</summary>${hExp}${ingTxt}</details>`:''}`; })()}
+        ${(()=>{ const ip = ingFor(it.gtin); const h = healthFor(it.gtin); if(!ip && !h) return ''; const cnt = ip && Array.isArray(ip.i) ? ip.i.length : 0; const pUrl = './p/' + encodeURIComponent(ean13(it.gtin)) + '.html'; const hRow = h ? `<div class="health-row">${healthBadgeHtml(h)}${healthInfoBtnHtml('איך המדד עובד?')}<a class="prod-page-link" href="${pUrl}">לדף המוצר ↗</a></div>` : ''; const hExp = h && h.reason ? healthReasonHtml(h) : ''; const ingTxt = ip ? `<details class="ing-box"${SELECTED_PROD?' open':''}><summary>רכיבים${cnt?` (${cnt})`:''}</summary><div dir="auto" style="text-align:start">${esc(ip.t)}</div></details>` : ''; return `${hRow}${hExp}${ingTxt}`; })()}
       </article>`;
   }).join('') + (matched.length>shown.length ? `<button type="button" class="more-btn" onclick="searchMore()">הצג עוד (${Math.min(120, matched.length-shown.length)} מתוך ${(matched.length-shown.length).toLocaleString('he-IL')} הנותרים)</button>` : '');
   watchThumbImages(area);
@@ -1740,6 +1753,73 @@ function healthReasonHtml(h){
   if(!h || !h.reason) return '';
   const fl = h.flags && h.flags.length ? `<div class="health-flags">${h.flags.map(f=>`<span class="health-flag">${esc(f)}</span>`).join('')}</div>` : '';
   return `<div class="health-reason"><b>למה ניתן ציון ${h.score}/10?</b> ${esc(h.reason)}${fl}</div>`;
+}
+
+const HV = {tier:'all', q:'', limit:60, built:false};
+async function renderHealthView(){
+  const el = document.getElementById('healthView');
+  if(!HEALTH.data && !HEALTH.err){
+    el.innerHTML = '<div class="empty-box">טוען נתוני מדד הבריאות של אלמוג...</div>';
+    await Promise.all([ensureHealth(), ensureIng()]);
+  }else if(!ING.data && !ING.err){
+    ensureIng().then(()=>{ if(document.getElementById('healthView').style.display!=='none') drawHealthView(); });
+  }
+  drawHealthView();
+}
+function setHealthTier(t){ HV.tier = t; HV.limit = 60; drawHealthView(); }
+function healthMore(){ HV.limit += 60; drawHealthView(); }
+function drawHealthView(){
+  const el = document.getElementById('healthView');
+  if(!el) return;
+  if(!HV.built){
+    el.innerHTML = `<div class="health-hero">
+      <h2>מדד הבריאות של אלמוג (1–10)</h2>
+      <p>דירוג מוצרי מזון בסולם שבין <b>1</b> (אולטרה-מעובד קיצוני) ל-<b>10</b> (מזון שלם וטבעי לחלוטין), על בסיס רשימת הרכיבים בלבד, עם משפט הסבר לכל מוצר.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="health-info-btn" onclick="openHealthModal()">למדריך הסולם המלא (1–10)</button>
+      </div>
+    </div>
+    <div class="cmp-tools"><input id="hvQ" type="search" placeholder="חפש מוצר מדורג..." aria-label="חיפוש מוצר במדד הבריאות"></div>
+    <div class="health-filters" id="hvFilters"></div>
+    <div id="hvList"></div>`;
+    document.getElementById('hvQ').addEventListener('input', e=>{ HV.q = e.target.value.trim().toLowerCase(); HV.limit = 60; drawHealthList(); });
+    HV.built = true;
+  }
+  drawHealthList();
+}
+function drawHealthList(){
+  const fEl = document.getElementById('hvFilters');
+  const box = document.getElementById('hvList');
+  if(!fEl || !box) return;
+  const tiers = [['all','הכל'],['high','בריא (8–10)'],['mid','בינוני (5–7)'],['low','מעובד (1–4)']];
+  fEl.innerHTML = tiers.map(([k,lbl])=>`<button type="button" class="health-pill${HV.tier===k?' active':''}" onclick="setHealthTier('${k}')">${lbl}</button>`).join('');
+  const all = [];
+  const prods = HEALTH.data || {};
+  for(const [g, hp] of Object.entries(prods)){
+    const s = Number(hp && hp.h);
+    if(!Number.isFinite(s) || s<1 || s>10) continue;
+    if(HV.tier==='high' && s<8) continue;
+    if(HV.tier==='mid' && (s<5 || s>7)) continue;
+    if(HV.tier==='low' && s>4) continue;
+    const ip = ING.data && ING.data.products ? ING.data.products[g] : null;
+    const it = ITEMS.get(g.padStart(14,'0')) || ALL_ITEMS.find(x=>ean13(x.gtin)===g) || null;
+    const name = (it && it.name) || (ip && ip.n) || g;
+    const mfg = (it && it.mfg) || '';
+    if(HV.q && !name.toLowerCase().includes(HV.q) && !(hp.hr||'').toLowerCase().includes(HV.q) && !g.includes(HV.q)) continue;
+    all.push({g, hp, ip, it, name, mfg, s});
+  }
+  all.sort((a,b)=>b.s-a.s || a.name.localeCompare(b.name,'he'));
+  const shown = all.slice(0, HV.limit);
+  const meta = `<p class="results-meta">מציג ${shown.length.toLocaleString('he-IL')} מתוך ${all.length.toLocaleString('he-IL')} מוצרים מדורגים במדד הבריאות של אלמוג.</p>`;
+  const stores = activeStores();
+  box.innerHTML = meta + (shown.length ? shown.map(x=>{
+    const h = {score: Math.round(x.s), reason: x.hp.hr || '', flags: Array.isArray(x.hp.hf) ? x.hp.hf : []};
+    const pUrl = './p/' + encodeURIComponent(x.g) + '.html';
+    const btn = x.it ? `<button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button>` : '';
+    const prices = x.it ? `<div class="price-list">${stores.map(st=>{ const pr = x.it.prices[String(st.id)] ?? null; return pr!==null ? `<div class="price-row"><span class="store-label">${esc(st.label)}</span><span class="price-val"><span class="price-main"><bdi dir="ltr">${fmt(pr)}</bdi></span></span></div>` : ''; }).join('')}</div>` : '';
+    return `<article class="card" ${x.it?`data-gtin="${esc(x.it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${x.it ? prodLinkHtml(x.it.gtin, x.name) : `<a class="card-title-link" href="${pUrl}">${esc(x.name)}</a>`}</div><div class="card-meta">${x.mfg?mfgLinkHtml(x.mfg)+' · ':''}${esc(x.g)}</div><div class="health-row">${healthBadgeHtml(h)}<a class="prod-page-link" href="${pUrl}">לדף המוצר ↗</a></div></div>${btn}</div>${healthReasonHtml(h)}${prices}</article>`;
+  }).join('') : '<div class="empty-box">לא נמצאו מוצרים מדורגים התואמים לסינון.</div>') + (all.length>shown.length ? '<button type="button" class="more-btn" onclick="healthMore()">הצג עוד</button>' : '');
+  syncBasketUI();
 }
 function ingFor(gtin){ return ING.data && ING.data.products ? ING.data.products[ean13(gtin)] : null; }
 async function renderIng(){
@@ -2073,16 +2153,17 @@ function renderMapView(){
 
 function setView(v){
   if(STORE_UI.open){ STORE_UI.open = false; if(typeof renderStorePicker==='function' && document.getElementById('storePanel')) renderStorePicker(); }
-  const cmp = v==='compare', ing = v==='ing', mp = v==='map';
+  const cmp = v==='compare', ing = v==='ing', mp = v==='map', hl = v==='health';
   const tb = document.querySelector('.topbar'); if(tb && tb.classList) tb.classList.toggle('compact', v!=='search');
-  for(const id of ['searchRow','quickChips','storePicker','searchControls','mfgBar','catBar','resultsArea']) document.getElementById(id).style.display = (ing || mp || (cmp && id!=='storePicker'))?'none':'';
+  for(const id of ['searchRow','quickChips','storePicker','searchControls','mfgBar','catBar','resultsArea']) document.getElementById(id).style.display = (ing || mp || hl || (cmp && id!=='storePicker'))?'none':'';
   document.getElementById('compareView').style.display = cmp?'':'none';
   document.getElementById('ingView').style.display = ing?'':'none';
   document.getElementById('mapView').style.display = mp?'':'none';
+  document.getElementById('healthView').style.display = hl?'':'none';
   document.querySelectorAll('.tab').forEach(t=>{ const on=t.dataset.view===v; t.classList.toggle('active',on); t.setAttribute('aria-selected',on?'true':'false'); });
-  try{ history.replaceState(null,'',cmp?'#compare':(ing?'#ingredients':(mp?'#map':location.pathname+location.search))); }catch{}
-  if(cmp||ing||mp) document.title = BASE_DOC_TITLE;
-  if(cmp) renderCompare(); else if(ing) renderIng(); else if(mp) renderMapView(); else runSearch();
+  try{ history.replaceState(null,'',cmp?'#compare':(ing?'#ingredients':(mp?'#map':(hl?'#health':location.pathname+location.search)))); }catch{}
+  if(cmp||ing||mp||hl) document.title = BASE_DOC_TITLE;
+  if(cmp) renderCompare(); else if(ing) renderIng(); else if(mp) renderMapView(); else if(hl) renderHealthView(); else runSearch();
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 
@@ -2117,7 +2198,9 @@ async function init(){
   if(hsh==='#compare') setView('compare');
   else if(hsh==='#ingredients') setView('ing');
   else if(hsh==='#map') setView('map');
+  else if(hsh==='#health') setView('health');
   else runSearch();
+  ensureHealth().then(()=>{ const t=document.querySelector('.tab.active'); if(!t||t.dataset.view==='search') runSearch(); else if(t.dataset.view==='health') drawHealthView(); });
   ensureCats().then(()=>{ const t=document.querySelector('.tab.active'); if(!t||t.dataset.view==='search') runSearch(); });
   loadSelected();
 }
@@ -2181,7 +2264,7 @@ clrBtn.addEventListener('click',()=>{
   saveBasket({}); syncBasketUI(); renderBasketSheet();
 });
 
-if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('hashchange',()=>{ const h=(location.hash||'').toLowerCase().replace(/\/+$/,''); setView(h==='#compare'?'compare':(h==='#ingredients'?'ing':(h==='#map'?'map':'search'))); });
+if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('hashchange',()=>{ const h=(location.hash||'').toLowerCase().replace(/\/+$/,''); setView(h==='#compare'?'compare':(h==='#ingredients'?'ing':(h==='#map'?'map':(h==='#health'?'health':'search')))); });
 init();
 </script>
 </body>
