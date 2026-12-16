@@ -459,6 +459,9 @@ function promoCost(gtin, sid, qty, shelfPrice){
   }
   return best;
 }
+function fixPromoDesc(s){
+  return String(s||'').replace(/(\d)(ב)(\d)/g,'$1 $2-$3').replace(/([א-ת])(\d)/g,'$1 $2').replace(/(\d)(?![ב]\d)([א-ת])/g,'$1 $2').replace(/\s+/g,' ').trim();
+}
 function promoLine(it, sid){
   const live = promoRules(it.gtin, sid).slice(0,3);
   if(!live.length) return '';
@@ -467,7 +470,7 @@ function promoLine(it, sid){
     const unit = r.u ? ` · ${fmt(r.u)} ליחידה${r.q>1?` בקניית ${r.q}`:''}` : '';
     const end = (r.e && r.e < '2030') ? ` · עד ${r.e.slice(8,10)}.${r.e.slice(5,7)}` : '';
     const badge = conds.length ? `<span class="promo-cond-badge">⚠️ מותנה: ${conds.map(esc).join(' · ')}</span> ` : '';
-    return `<div class="promo-row${conds.length?' promo-cond':''}">${badge}🏷 ${esc(r.d)}${unit}${end}</div>`;
+    return `<div class="promo-row${conds.length?' promo-cond':''}">${badge}🏷 ${esc(fixPromoDesc(r.d))}${unit}${end}</div>`;
   }).join('');
 }
 const MAX_ACTIVE = 6;   // most branches that can be active at once
@@ -669,7 +672,7 @@ function saveBasket(b){ localStorage.setItem(BASKET_KEY, JSON.stringify(b)); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function prodN(n){ return n===1 ? 'מוצר 1' : `${n.toLocaleString('he-IL')} מוצרים`; }
 const NAME_TYPOS = [['חומץ בסלמי ממודנה','חומץ בלסמי ממודנה'],['מרלבורו גולד 10יחידיות','מרלבורו גולד 10 יחידות'],['קרם יידים','קרם ידיים'],['טיק טק וורוד','טיק טק ורוד'],['סאן בנטטו','סאן בנדטו'],['סוכריות ריבות חלב','סוכריות ריבת חלב'],['מבשרת שיניים','מברשת שיניים'],['איחסון','אחסון'],['בייצים','ביצים'],['פרוטיאין','פרוטאין']];
-function fixName(s){ if(!s) return s; s=String(s).replace(/^[\\/*]+\s*/,'').replace(/\*+$/,'').trim(); for(const [b,g] of NAME_TYPOS) if(s.includes(b)) s=s.split(b).join(g); return s; }
+function fixName(s){ if(!s) return s; s=String(s).replace(/^[\\/*]+\s*/,'').replace(/\*+$/,'').trim(); for(const [b,g] of NAME_TYPOS) if(s.includes(b)) s=s.split(b).join(g); s=s.replace(/(\d)\s*מייל(?![א-ת])/g,'$1 מ"ל'); return s; }
 function fmt(a){ return (a/100).toFixed(2) + ' ₪'; }
 const BOGUS_MFG = new Set(['קריות זול','כללי','לא ידוע','אחר','לא צוין','ללא']);
 function cleanMfg(s){
@@ -687,13 +690,26 @@ function watchThumbImages(root){
   if(!root || typeof root.querySelectorAll!=='function') return;
   const imgs = root.querySelectorAll('img.prod-thumb');
   if(!imgs.length) return;
+  const ph = '<div class="prod-thumb-ph" aria-hidden="true">🛒</div>';
+  const check = (img)=>{ if(img.isConnected && (!img.complete || !img.naturalWidth)) img.outerHTML = ph; };
+  for(const img of imgs){
+    if(img.complete && !img.naturalWidth){ img.outerHTML = ph; }
+  }
   setTimeout(()=>{
     for(const img of imgs){
-      if(img.isConnected && img.loading==='eager' && (!img.complete || !img.naturalWidth)){
-        img.outerHTML = '<div class="prod-thumb-ph" aria-hidden="true">🛒</div>';
-      }
+      if(img.isConnected && img.loading==='eager') check(img);
     }
   }, 6000);
+  if(typeof IntersectionObserver==='function'){
+    const io = new IntersectionObserver((entries)=>{
+      for(const e of entries){
+        if(!e.isIntersecting) continue;
+        const img = e.target; io.unobserve(img);
+        if(img.loading==='lazy') setTimeout(()=>check(img), 4500);
+      }
+    }, {rootMargin:'200px'});
+    for(const img of imgs) if(img.isConnected && img.loading==='lazy') io.observe(img);
+  }
 }
 function fmtDiffBidi(diff, pct){
   return `<bdi dir="ltr">+${fmt(diff)} (+${pct}%)</bdi>`;
@@ -931,7 +947,7 @@ function autoPickStores(){
 function buildStorePicker(){
   const el = document.getElementById('storePicker');
   el.innerHTML = `<div class="store-chips" id="storeChips"></div>
-    <div class="store-panel" id="storePanel">
+    <div class="store-panel" id="storePanel" role="region" aria-label="בחירת סניפים">
       <button type="button" class="more-btn" id="nearBtn" hidden>📍 סניפים לידי</button>
       <p class="card-meta" id="nearNote"></p>
       <select class="sort-select city-filter" id="cityFilter" aria-label="בחירת עיר או אזור"></select>
@@ -944,7 +960,7 @@ function buildStorePicker(){
     const t = e.target.closest ? e.target.closest('[data-tg],[data-open],[data-more]') : null;
     if(!t) return;
     if(t.dataset.tg !== undefined) toggleStore(t.dataset.tg);
-    else if(t.dataset.open !== undefined){ STORE_UI.open = !STORE_UI.open; renderStorePicker(); }
+    else if(t.dataset.open !== undefined){ const wf = typeof document.activeElement!=='undefined' && document.activeElement===t; STORE_UI.open = !STORE_UI.open; renderStorePicker(); if(wf){ const b=document.querySelector('#storeChips [data-open]'); if(b && b.focus) b.focus(); } if(STORE_UI.open){ const pnl=document.getElementById('storePanel'); if(pnl && pnl.scrollIntoView) pnl.scrollIntoView({block:'nearest'}); } }
     else if(t.dataset.more !== undefined){ STORE_UI.limit += 30; renderStorePicker(); }
   });
   document.getElementById('nearBtn').addEventListener('click', locateMe);
@@ -967,7 +983,7 @@ function renderStorePicker(){
   const chips = STORES.filter(s=>SELECTED_STORES.has(String(s.id))).map(s=>
     `<button type="button" class="store-pill on" data-tg="${esc(String(s.id))}" ${oneOnly?'disabled title="נדרש לפחות סניף אחד פעיל"':`aria-label="הסר ${esc(s.label)}"`}>✓ ${freshness(s).stale?'⚠ ':''}${esc(s.label)}${isOnline(s)?' · אונליין':''}${s.file_date?' · מחירים מ-'+esc(s.file_date):''}${oneOnly?'':' ×'}</button>`).join('');
   document.getElementById('storeChips').innerHTML = chips +
-    `<button type="button" class="store-pill" data-open="1" aria-expanded="${STORE_UI.open?'true':'false'}">${STORE_UI.open?'סגור בחירת סניפים':'+ בחירת סניפים'} (${SELECTED_STORES.size}/${cap})</button>`;
+    `<button type="button" class="store-pill" data-open="1" aria-controls="storePanel" aria-expanded="${STORE_UI.open?'true':'false'}">${STORE_UI.open?'סגור בחירת סניפים':'+ בחירת סניפים'} (${SELECTED_STORES.size}/${cap})</button>`;
   const panel = document.getElementById('storePanel');
   panel.classList.toggle('open', STORE_UI.open);
   if(!STORE_UI.open) return;
@@ -1257,7 +1273,7 @@ function itemSize(it, sid){
   const a = (x && x.f && x.z>0 && x.z<=SZ_MAX[x.f]) ? {fam:x.f, v:x.z} : null;
   const xnm = x && x.n ? nameSize(x) : null;
   const itnm = nameSize(it);
-  if(a && (xnm || itnm)){ const nm = xnm || itnm; return a.fam===nm.fam ? a : nm; }
+  if(a && (xnm || itnm)){ const nm = xnm || itnm; if(a.fam===nm.fam) return a; if((a.fam==='g'||a.fam==='ml') && nm.fam==='u') return a; return nm; }
   if(a) return a;
   if(xnm) return xnm;
   if(sid && it.info){
@@ -1727,6 +1743,7 @@ function renderCmpList(){
     const row=(s,p,win)=>`<div class="price-row ${win?'win':''}"><span class="store-label">${esc(s.label)}${win?'<span class="win-badge">הכי זול</span>':''}${sizeLine(x.it,String(s.id))}</span><span class="price-val"><span class="price-main"><bdi dir="ltr">${fmt(p)}</bdi></span>${(!hideWin&&!win&&x.d!==0)?`<span class="price-diff">${fmtDiffBidi(Math.abs(x.d), Math.round(Math.abs(x.d)/Math.min(x.pa,x.pb)*100))}</span>`:''}</span></div>${promoLine(x.it,String(s.id))}`;
     return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div class="card-main">${prodThumbHtml(x.it, idx < 12)}<div><div class="card-title">${prodLinkHtml(x.it.gtin, x.it.name)}</div><div class="card-meta">${x.it.mfg?mfgLinkHtml(x.it.mfg)+' · ':''}${esc(showGtin(x.it.gtin))}</div></div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,!hideWin&&x.d<0)}${row(B,x.pb,!hideWin&&x.d>0)}</div>${(x.sus||unitNote(x.it,[String(A.id),String(B.id)]))?`<div class="warn">⚠ ${x.sus||unitNote(x.it,[String(A.id),String(B.id)])}</div>`:''}</article>`;
   }).join('') + (l.length>shown.length?`<button type="button" class="more-btn" onclick="cmpMore()">הצג עוד (${Math.min(50, l.length-shown.length)} מתוך ${(l.length-shown.length).toLocaleString('he-IL')} הנותרים)</button>`:'');
+  watchThumbImages(box);
   syncBasketUI();
 }
 
@@ -1952,6 +1969,7 @@ function drawHealthList(){
     if(HV.tier==='low' && s>4) continue;
     const ip = ING.data && ING.data.products ? ING.data.products[g] : null;
     const it = ITEMS.get(g.padStart(14,'0')) || ALL_ITEMS.find(x=>ean13(x.gtin)===g) || null;
+    if(ITEMS.size && !it && !(ip && ip.n) && HV.q !== g) continue;
     const name = (it && it.name) || (ip && ip.n) || g;
     const mfg = (it && it.mfg) || '';
     if(HV.q && !name.toLowerCase().includes(HV.q) && !(hp.hr||'').toLowerCase().includes(HV.q) && !g.includes(HV.q)) continue;

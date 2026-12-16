@@ -136,6 +136,7 @@ def fix_name(s):
     s = re.sub(r"\*+$", "", s)
     for bad, good in TYPOS.items():
         s = s.replace(bad, good)
+    s = re.sub(r"(\d)\s*מייל(?![א-ת])", r'\1 מ"ל', s)
     s = _HE_NUM.sub(r"\1 \2", s)
     s = _NUM_UNIT_HE.sub(r"\1 \2", s)
     s = " ".join(s.split())

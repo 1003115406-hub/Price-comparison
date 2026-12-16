@@ -98,7 +98,7 @@ h1{{margin:0 0 4px;font-size:1.35rem;line-height:1.35}}
 <body>
 <main class="wrap">
   <nav class="nav">
-    <a href="../index.html">← חזרה להשוואת מחירים</a>
+    <a href="../index.html">→ חזרה להשוואת מחירים</a>
     <a href="../index.html#health">מדד הבריאות של אלמוג</a>
     <a href="../health.html">איך המדד עובד?</a>
   </nav>
