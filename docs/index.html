@@ -168,6 +168,8 @@ body{
 .price-na-summary{font-size:.76rem;color:var(--muted);padding:4px 6px 0;line-height:1.45}
 .warn{margin-top:8px;font-size:.76rem;color:#7a4a12;background:#fbf0d2;border:1px solid #e3c36f;border-radius:8px;padding:5px 9px;line-height:1.4}
 .promo-row{margin:-2px 0 8px;padding:5px 10px;font-size:.78rem;color:#8a3f1a;background:var(--accent-soft);border:1px solid #e8bf9f;border-radius:8px;line-height:1.4}
+.promo-row.promo-cond{background:#fff8e6;border:1.5px solid #d9822b;color:#6e3b00}
+.promo-cond-badge{display:inline-block;background:#d9822b;color:#fff;font-weight:700;font-size:.72rem;padding:1px 7px;border-radius:6px;margin-left:6px}
 .promo-note{font-size:.76rem;color:var(--muted);margin:0 0 10px;line-height:1.45}
 .tie-badge{font-size:.7rem;font-weight:700;background:#8a7d66;color:#fff;padding:2px 8px;border-radius:999px}
 .empty-box{background:var(--card);border:1px dashed #cdbd9c;border-radius:var(--radius);padding:24px 16px;text-align:center;color:var(--muted)}
@@ -418,7 +420,7 @@ const LOADED = new Set();   // ids of branches whose price file is merged into I
 const LOADING = new Map();  // id -> Promise of a load in flight
 let LOAD_ERR = false;
 const PROMOS = {};   // branch id -> {gtin14: [rule]} from data/promos/<id>.json (public promotions only; optional)
-const PROMO_NOTE = '<p class="promo-note">מחירי המוצרים והדירוג בחיפוש ובהשוואת הסניפים הם מחירי מדף. מבצעים ציבוריים (בלי מועדון וקופונים) מוצגים בנפרד; בסל מחושבים רק מבצעים מספריים שניתן לחשב בוודאות. מבצעי 1+1 ו-2+1 שמוצגים כטקסט אינם נכללים בסכום. לקרפור אין נתוני מבצעים.</p>';
+const PROMO_NOTE = '<p class="promo-note">מחירי המוצרים והדירוג בחיפוש ובהשוואת הסניפים הם מחירי מדף. מבצעים מוצגים בנפרד; מבצעים מותנים (מועדון, קופון, סכום קנייה מינימלי או ימים מוגבלים) מסומנים באזהרה בולטת ואינם מחושבים אוטומטית בסכום הסל.</p>';
 function promoToday(){ return new Date().toLocaleDateString('sv-SE'); }
 function promoRules(gtin, sid){
   const rules = (PROMOS[String(sid)]||{})[String(gtin).padStart(14,'0')] || [];
@@ -432,6 +434,7 @@ function promoCost(gtin, sid, qty, shelfPrice){
   const shelfTotal = shelfPrice * qty;
   let best = {total:shelfTotal, shelfTotal, saving:0, rule:null};
   for(const r of promoRules(gtin, sid)){
+    if(Array.isArray(r.c) && r.c.length) continue;
     let candidate = null;
     const q = Number(r.q), t = Number(r.t), u = Number(r.u), pc = Number(r.pc);
     if(Number.isInteger(q) && q>=1 && q<=50 && Number.isFinite(t) && t>=0){
@@ -447,12 +450,14 @@ function promoCost(gtin, sid, qty, shelfPrice){
   return best;
 }
 function promoLine(it, sid){
-  const live = promoRules(it.gtin, sid).slice(0,2);
+  const live = promoRules(it.gtin, sid).slice(0,3);
   if(!live.length) return '';
   return live.map(r=>{
+    const conds = Array.isArray(r.c) ? r.c.filter(Boolean) : [];
     const unit = r.u ? ` · ${fmt(r.u)} ליחידה${r.q>1?` בקניית ${r.q}`:''}` : '';
     const end = (r.e && r.e < '2030') ? ` · עד ${r.e.slice(8,10)}.${r.e.slice(5,7)}` : '';
-    return `<div class="promo-row">🏷 ${esc(r.d)}${unit}${end}</div>`;
+    const badge = conds.length ? `<span class="promo-cond-badge">⚠️ מותנה: ${conds.map(esc).join(' · ')}</span> ` : '';
+    return `<div class="promo-row${conds.length?' promo-cond':''}">${badge}🏷 ${esc(r.d)}${unit}${end}</div>`;
   }).join('');
 }
 const MAX_ACTIVE = 6;   // most branches that can be active at once
