@@ -744,15 +744,15 @@ function suspect(it, ids){
 const KNOWN_KEY = 'price_comp_known_v2';
 // ---- loading: one file per branch (docs/data/prices/<chain>-<store>.json), fetched only for selected branches ----
 function ready(){ for(const id of SELECTED_STORES) if(!LOADED.has(id)) return false; return true; }
-function rebuildItems(){
+function rebuildItems(force){
   SIM.ver++;
-  const order = STORES.map(s=>String(s.id));
+  const order = [...SELECTED_STORES];
   for(const it of ITEMS.values()){
-    if(!it._d) continue;
+    if(!force && !it._d) continue;
     it._d = 0; it._tk = null; it._sz = undefined;
     it.nameLower = [it.name, ...order.map(id=>it.info[id]).filter(Boolean).map(x=>x.n||'')].join(' ').toLowerCase();
   }
-  ALL_ITEMS = [...ITEMS.values()].sort((a,b)=> a.name<b.name?-1 : a.name>b.name?1 : a.gtin<b.gtin?-1 : a.gtin>b.gtin?1 : 0);
+  if(!force || !ALL_ITEMS.length) ALL_ITEMS = [...ITEMS.values()].sort((a,b)=> a.name<b.name?-1 : a.name>b.name?1 : a.gtin<b.gtin?-1 : a.gtin>b.gtin?1 : 0);
 }
 async function loadStore(id){
   if(LOADED.has(id)) return;
@@ -798,14 +798,22 @@ function loadingBox(){
 }
 function refresh(){ updateCount(); CMP.shared = null; CMP.built = false; refreshView(); }
 function refreshView(){
-  const t = document.querySelector('.tab.active');
-  const v = t ? t.dataset.view : 'search';
-  if(v==='compare') renderCompare(); else if(v==='ing') renderIng(); else if(v==='map') updateMapView(); else runSearch();
-  syncBasketUI();
+  try{
+    const t = document.querySelector('.tab.active');
+    const v = t ? t.dataset.view : 'search';
+    if(v==='compare') renderCompare(); else if(v==='ing') renderIng(); else if(v==='map') updateMapView(); else runSearch();
+  }catch(e){
+    console.error(e);
+    const area = document.getElementById('resultsArea');
+    if(area && ready()) area.innerHTML = '<div class="empty-box">אירעה שגיאה בטעינת התצוגה. נסו לרענן או לנקות חיפוש.</div>';
+  }finally{
+    syncBasketUI();
+  }
 }
 function selectionChanged(){
   saveSelectedStores(); renderStorePicker();
   CMP.ai = 0; CMP.bi = 1; CMP.autoTab = true;
+  if(ITEMS.size) rebuildItems(true);
   refresh();            // shows the loading state at once when a selected branch is not loaded yet
   loadSelected();
 }
@@ -1023,7 +1031,9 @@ function sizeLine(it, sid){
   const t = [];
   if(x.n) t.push('בסניף: ' + fixName(x.n));
   const z = itemSize(it, sid);
-  if(x.q && (x.u || x.q !== 1)) t.push('כמות: ' + x.q + (x.u ? ' ' + x.u : ' (יחידת מידה לא צוינה)'));
+  const famU = z ? (z.fam==='g'?'גרם':z.fam==='ml'?'מ"ל':z.fam==='m'?'מטר':'יחידות') : '';
+  const dispU = (z && x.u && ((z.fam==='g' && /מ"?ל/.test(x.u)) || (z.fam==='ml' && /גרם|ג'?$/.test(x.u)))) ? famU : x.u;
+  if(x.q && (dispU || x.q !== 1)) t.push('כמות: ' + x.q + (dispU ? ' ' + dispU : ' (יחידת מידה לא צוינה)'));
   const sup = stdUnitPrice(it.prices[sid], z);
   if(sup) t.push(fmt(sup.v) + ' ' + sup.l);
   else if(x.p && x.u) t.push(fmt(x.p) + ' ' + (x.m || 'ליחידת מידה'));
@@ -1526,7 +1536,7 @@ function runSearch(keepLimit){
       <div class="stats-bar">
         ${stores.map(s=>`<div class="store-stat"><div class="store-stat-name">${esc(s.label)}</div><div class="store-stat-meta">${Number(s.item_count).toLocaleString('he-IL')} מחירים</div></div>`).join('')}
       </div>
-      <div class="empty-box">${stores.length ? `הקלד שם מוצר או ברקוד לחיפוש, או בחר קטגוריה / תגית תזונה למעלה (${stores.length} סניפים נבחרו להשוואה).` : 'בחר סניפים למעלה והקלד שם מוצר או ברקוד.'}</div>
+      <div class="empty-box">${stores.length ? `הקלד שם מוצר או ברקוד לחיפוש, או בחר קטגוריה / תגית תזונה למעלה (${stores.length===1 ? 'סניף 1 נבחר להשוואה' : `${stores.length} סניפים נבחרו להשוואה`}).` : 'בחר סניפים למעלה והקלד שם מוצר או ברקוד.'}</div>
     `;
     syncBasketUI();
     return;
