@@ -510,10 +510,10 @@ function renderMfgBar(prodItem){
   let parts = [];
   if(SELECTED_PROD){
     const label = prodItem ? prodItem.name : SELECTED_PROD;
-    parts.push(`<span class="cat-label">מוצר:</span><button type="button" class="mfg-active-pill" onclick="clearProdFilter()" aria-label="חזור לכל המוצרים"><span>${esc(label)}</span><span aria-hidden="true">✕</span></button>`);
+    parts.push(`<span class="cat-label">מוצר:</span><button type="button" class="mfg-active-pill" onclick="clearProdFilter()" aria-label="חזור לכל המוצרים"><span>${esc(label)}</span><span aria-hidden="true">×</span></button>`);
   }
   if(SELECTED_MFG){
-    parts.push(`<span class="cat-label">יצרן:</span><button type="button" class="mfg-active-pill" onclick="clearMfgFilter()" aria-label="נקה סינון יצרן"><span>${esc(SELECTED_MFG)}</span><span aria-hidden="true">✕</span></button>`);
+    parts.push(`<span class="cat-label">יצרן:</span><button type="button" class="mfg-active-pill" onclick="clearMfgFilter()" aria-label="נקה סינון יצרן"><span>${esc(SELECTED_MFG)}</span><span aria-hidden="true">×</span></button>`);
   }
   parts.push(`<button type="button" class="copy-link-btn" onclick="copyCurrentLink(this)">🔗 העתק קישור</button>`);
   bar.innerHTML = parts.join('');
@@ -550,8 +550,6 @@ function selectMfg(mfg){
   if(!mfg) return;
   SELECTED_PROD = null;
   SELECTED_MFG = mfg;
-  SELECTED_CAT = null;
-  SELECTED_TAGS.clear();
   const modalEl = document.getElementById('basketModal');
   if(modalEl && modalEl.classList.contains('open')) setModal(false);
   const activeTab = document.querySelector('.tab.active');
@@ -560,7 +558,7 @@ function selectMfg(mfg){
   } else {
     runSearch();
   }
-  if(typeof window !== 'undefined' && window.scrollTo) window.scrollTo({top: 0, behavior: 'smooth'});
+  if(typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
 }
 function selectProd(gtin){
   if(!gtin) return;
@@ -1579,14 +1577,15 @@ function runSearch(keepLimit){
     const hasFresh = freshPrices.length > 0;
     const min = hasFresh ? Math.min(...freshPrices) : Math.min(...selPrices);
     const spread = freshPrices.length > 1 ? (Math.max(...freshPrices) - min) : 0;
-    matched.push({it, min, spread, storeCount: selPrices.length, freshCount: freshPrices.length, hasFresh});
+    const hasSizeWarn = freshPrices.length > 1 && !!sizeWarn(it, freshIds);
+    matched.push({it, min, spread, storeCount: selPrices.length, freshCount: freshPrices.length, hasFresh, hasSizeWarn});
   }
   renderCatBar(catCounts, allCount, !!q || !!SELECTED_MFG || !!SELECTED_PROD, tagCounts);
 
   if(sort==='price_asc') matched.sort((a,b)=>((a.hasFresh?0:1)-(b.hasFresh?0:1))||(a.min-b.min));
   else if(sort==='name') matched.sort((a,b)=>a.it.name.localeCompare(b.it.name,'he'));
   else if(sort==='health_desc') matched.sort((a,b)=>{ const ha=healthFor(a.it.gtin), hb=healthFor(b.it.gtin); return (hb?hb.score:0)-(ha?ha.score:0) || a.it.name.localeCompare(b.it.name,'he'); });
-  else if(sort==='spread') matched.sort((a,b)=>((b.freshCount>1?1:0)-(a.freshCount>1?1:0))||(b.spread-a.spread)||a.it.name.localeCompare(b.it.name,'he'));
+  else if(sort==='spread') matched.sort((a,b)=>((a.hasSizeWarn?1:0)-(b.hasSizeWarn?1:0))||((b.freshCount>1?1:0)-(a.freshCount>1?1:0))||(b.spread-a.spread)||a.it.name.localeCompare(b.it.name,'he'));
   else {
     const ql = q.toLowerCase();
     const sc = m => {
@@ -1650,7 +1649,7 @@ function runSearch(keepLimit){
       <article class="card" data-gtin="${esc(it.gtin)}">
         <div class="card-head">
           <div class="card-main">
-            ${prodThumbHtml(it, idx < 12)}
+            ${prodThumbHtml(it, idx < 30)}
             <div>
               <div class="card-title">${prodLinkHtml(it.gtin, it.name)}</div>
               <div class="card-meta">${it.mfg?mfgLinkHtml(it.mfg)+' · ':''}${esc(showGtin(it.gtin))}</div>
@@ -1741,7 +1740,7 @@ function renderCmpList(){
   const hideWin = isStaleExcluded(A) || isStaleExcluded(B);
   box.innerHTML = `<p class="results-meta">${prodN(l.length)}${l.length>shown.length?` (מציג ${shown.length})`:''}</p>` + shown.map((x,idx)=>{
     const row=(s,p,win)=>`<div class="price-row ${win?'win':''}"><span class="store-label">${esc(s.label)}${win?'<span class="win-badge">הכי זול</span>':''}${sizeLine(x.it,String(s.id))}</span><span class="price-val"><span class="price-main"><bdi dir="ltr">${fmt(p)}</bdi></span>${(!hideWin&&!win&&x.d!==0)?`<span class="price-diff">${fmtDiffBidi(Math.abs(x.d), Math.round(Math.abs(x.d)/Math.min(x.pa,x.pb)*100))}</span>`:''}</span></div>${promoLine(x.it,String(s.id))}`;
-    return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div class="card-main">${prodThumbHtml(x.it, idx < 12)}<div><div class="card-title">${prodLinkHtml(x.it.gtin, x.it.name)}</div><div class="card-meta">${x.it.mfg?mfgLinkHtml(x.it.mfg)+' · ':''}${esc(showGtin(x.it.gtin))}</div></div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,!hideWin&&x.d<0)}${row(B,x.pb,!hideWin&&x.d>0)}</div>${(x.sus||unitNote(x.it,[String(A.id),String(B.id)]))?`<div class="warn">⚠ ${x.sus||unitNote(x.it,[String(A.id),String(B.id)])}</div>`:''}</article>`;
+    return `<article class="card" data-gtin="${esc(x.it.gtin)}"><div class="card-head"><div class="card-main">${prodThumbHtml(x.it, idx < 30)}<div><div class="card-title">${prodLinkHtml(x.it.gtin, x.it.name)}</div><div class="card-meta">${x.it.mfg?mfgLinkHtml(x.it.mfg)+' · ':''}${esc(showGtin(x.it.gtin))}</div></div></div><button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button></div><div class="price-list">${row(A,x.pa,!hideWin&&x.d<0)}${row(B,x.pb,!hideWin&&x.d>0)}</div>${(x.sus||unitNote(x.it,[String(A.id),String(B.id)]))?`<div class="warn">⚠ ${x.sus||unitNote(x.it,[String(A.id),String(B.id)])}</div>`:''}</article>`;
   }).join('') + (l.length>shown.length?`<button type="button" class="more-btn" onclick="cmpMore()">הצג עוד (${Math.min(50, l.length-shown.length)} מתוך ${(l.length-shown.length).toLocaleString('he-IL')} הנותרים)</button>`:'');
   watchThumbImages(box);
   syncBasketUI();
@@ -1808,6 +1807,7 @@ const HEALTH_SUBTYPES = [
   ['קוסקוס', /קוסקוס/],
   ['אטריות', /אטריות|נודלס/],
   ['גרנולה', /גרנולה/],
+  ['משקה_צמחי', /משקה\s*(?:שיבולת\s*שועל|סויה|שקדים|אורז|קוקוס|אגוזים|לוז)|חלב\s*(?:סויה|שקדים|שיבולת\s*שועל|קוקוס)/],
   ['שיבולת_שועל', /שיבולת\s*שועל|קוואקר/],
   ['דגני_בוקר', /קורנפלקס|דגני\s*בוקר|פצפוצי/],
   ['יוגורט', /יוגורט/],
@@ -1860,6 +1860,8 @@ function healthAltFor(it, h, sids){
   const srcBest = bestPrice(it, sids);
   const minTarget = Math.max(7, h.score + 2);
   simEnsure();
+  let reqMask = 0;
+  for(const ti of SELECTED_TAGS) reqMask |= (1 << ti);
   const srcToks = new Set(simTok(it));
   const sg = simGuard(it);
   let bestCand = null;
@@ -1867,6 +1869,7 @@ function healthAltFor(it, h, sids){
     const c = entry.it;
     if(c.gtin === it.gtin) continue;
     if(entry.h.score < minTarget) continue;
+    if(reqMask && (itemTagMask(c) & reqMask) !== reqMask) continue;
     if(!simCompatible(sg, simGuard(c))) continue;
     // If source has a subtype, strongly prefer exact same subtype
     const sameSub = srcSub ? (entry.sub === srcSub) : false;
