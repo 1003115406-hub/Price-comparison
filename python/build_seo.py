@@ -100,6 +100,7 @@ h1{{margin:0 0 4px;font-size:1.35rem;line-height:1.35}}
   <nav class="nav">
     <a href="../index.html">← חזרה להשוואת מחירים</a>
     <a href="../index.html#health">מדד הבריאות של אלמוג</a>
+    <a href="../health.html">איך המדד עובד?</a>
   </nav>
   <article class="card">
     <h1>{esc(name)}</h1>
@@ -140,7 +141,7 @@ def main() -> int:
                 health_products[g] = {"h": rec["h"], "hr": rec.get("hr", ""), "hf": rec.get("hf", [])}
 
     OUT_P.mkdir(parents=True, exist_ok=True)
-    urls = [f"{base}/", f"{base}/#health"]
+    urls = [f"{base}/", f"{base}/health.html", f"{base}/#health"]
     written = 0
     for g, hp in sorted(health_products.items()):
         try:
