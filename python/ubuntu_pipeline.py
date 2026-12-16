@@ -164,6 +164,10 @@ def main() -> int:
     run_step("build_db", [PY, "python/build_db.py"])
     verify_db()
     run_step("export_static", [PY, "python/export_static.py"])
+    if (ROOT / "python" / "build_seo.py").is_file():
+        rc = run_step("build_seo", [PY, "python/build_seo.py"], check=False)
+        if rc != 0:
+            print("WARNING: build_seo.py exited non-zero; continuing", file=sys.stderr)
 
     if not args.skip_promos:
         rc = run_step("promos", [PY, "python/promos.py", "--workers", str(args.workers)], check=False)
