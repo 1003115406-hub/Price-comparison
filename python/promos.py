@@ -67,7 +67,7 @@ FALLBACK_STORES = {
     "netiv-hachesed-042": ("netiv-hachesed", "042"),
 }
 MAX_ITEMS_PER_PROMO = 3000          # bigger than this is a store-wide promo, not a product promo
-MAX_RULES_PER_GTIN = 3
+MAX_RULES_PER_GTIN = 4
 AUDIENCE_ONLY = re.compile(r"תו זהב|מועדון|חברי|גמלא|סטודנט|עובדי|חייל|קשיש|תושב", re.I)  # benefits for a specific audience, not for everyone
 BASKET_CONDITION = re.compile(r"(קני(?:ה|יה)|קניה)\s*מעל|מעל\s*\d+\s*(?:ש\"?ח|₪)|בקנית\s*מעל|מינימום\s*קניה", re.I)
 
@@ -273,20 +273,34 @@ def parse(root, today):
         ar = p.find("AdditionalRestrictions")
         coupon = (ar.findtext("AdditionalIsCoupon") if ar is not None else None) or tx(p, "AdditionalIsCoupon")
         active = (ar.findtext("AdditionalIsActive") if ar is not None else None)
-        if coupon.strip() == "1" or (active is not None and active.strip() == "0"):
+        if active is not None and active.strip() == "0":
             continue
-        if tx(p, "PromotionDays") or not club_ok(p) or BASKET_CONDITION.search(desc) or AUDIENCE_ONLY.search(desc):
-            continue
+        conds = []
+        if coupon.strip() == "1":
+            conds.append("קופון")
+        if not club_ok(p):
+            conds.append("חברי מועדון בלבד")
+        elif AUDIENCE_ONLY.search(desc):
+            conds.append("קהל יעד / מועדון")
+        if tx(p, "PromotionDays"):
+            conds.append("ימים/שעות מוגדרים")
         groups = p.findall("./Groups/Group")
         entries = []   # (itemcode, minq, price, rate)
         if groups:
-            if any((dec(tx(g, "MinPurchaseAmount")) or 0) > 0 for g in groups):
-                continue
+            min_amts = [dec(tx(g, "MinPurchaseAmount")) or Decimal(0) for g in groups]
+            max_min_amt = max(min_amts) if min_amts else Decimal(0)
+            if max_min_amt > 0:
+                amt_str = str(int(max_min_amt)) if max_min_amt == max_min_amt.to_integral_value() else str(max_min_amt)
+                conds.append(f"קנייה מעל ₪{amt_str}")
+            elif BASKET_CONDITION.search(desc):
+                conds.append("מותנה בסכום קנייה")
             single = len(groups) == 1
             for g in groups:
                 for it in g.findall("./PromotionItems/PromotionItem"):
                     entries.append((tx(it, "ItemCode"), dec(tx(it, "MinQty")), dec(tx(it, "DiscountedPrice")), dec(tx(it, "DiscountRate")), single))
         else:
+            if BASKET_CONDITION.search(desc):
+                conds.append("מותנה בסכום קנייה")
             single = True
             minq, price, rate = dec(tx(p, "MinQty")), dec(tx(p, "DiscountedPrice")), dec(tx(p, "DiscountRate"))
             for it in p.findall("./PromotionItems/Item"):
@@ -297,7 +311,10 @@ def parse(root, today):
             if not (code.isdigit() and 8 <= len(code) <= 14) or set(code) == {"0"}:
                 continue
             fields = classify(desc, minq, price, rate) if single else {}
-            out.append((code.zfill(14), dict({"d": desc[:90], "e": end}, **fields)))
+            rule = dict({"d": desc[:90], "e": end}, **fields)
+            if conds:
+                rule["c"] = conds
+            out.append((code.zfill(14), rule))
     return out
 
 
@@ -327,7 +344,7 @@ def build(site_id, root, today, shelf):
         best.setdefault(gtin, {})[rule["d"]] = rule
     result = {}
     for gtin, rules in best.items():
-        ordered = sorted(rules.values(), key=lambda r: (r.get("u", 10**9), r["d"]))
+        ordered = sorted(rules.values(), key=lambda r: (bool(r.get("c")), r.get("u", 10**9), r["d"]))
         result[gtin] = ordered[:MAX_RULES_PER_GTIN]
     return result
 
