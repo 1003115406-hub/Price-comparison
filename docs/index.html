@@ -233,8 +233,8 @@ body.modal-open .basket-bar{display:none}
 .mfg-bar.show{display:flex}
 .mfg-active-pill{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fbf5e6;border:1px solid var(--brand-dark);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:600;font-family:inherit;cursor:pointer}
 .mfg-active-pill:hover{background:var(--brand-dark)}
-.card-title-link{color:inherit;text-decoration:none}
-.card-title-link:hover{color:var(--brand);text-decoration:underline;text-underline-color:rgba(75,94,47,.45);text-underline-offset:2px}
+.card-title-link,.card-title-ext{color:inherit;text-decoration:none}
+.card-title-link:hover,.card-title-ext:hover{color:var(--brand);text-decoration:underline;text-underline-color:rgba(75,94,47,.45);text-underline-offset:2px}
 .copy-link-btn{display:inline-flex;align-items:center;gap:4px;background:var(--card);color:var(--brand-dark);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:600;font-family:inherit;cursor:pointer}
 .copy-link-btn:hover{background:var(--brand-soft);border-color:var(--brand)}
 button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1823,7 +1823,7 @@ function drawHealthList(){
     const pUrl = './p/' + encodeURIComponent(x.g) + '.html';
     const btn = x.it ? `<button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button>` : '';
     const prices = x.it ? `<div class="price-list">${stores.map(st=>{ const pr = x.it.prices[String(st.id)] ?? null; return pr!==null ? `<div class="price-row"><span class="store-label">${esc(st.label)}</span><span class="price-val"><span class="price-main"><bdi dir="ltr">${fmt(pr)}</bdi></span></span></div>` : ''; }).join('')}</div>` : '';
-    return `<article class="card" ${x.it?`data-gtin="${esc(x.it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${x.it ? prodLinkHtml(x.it.gtin, x.name) : `<a class="card-title-link" href="${pUrl}">${esc(x.name)}</a>`}</div><div class="card-meta">${x.mfg?mfgLinkHtml(x.mfg)+' · ':''}${esc(x.g)}</div><div class="health-row">${healthBadgeHtml(h)}<a class="prod-page-link" href="${pUrl}">לדף המוצר ↗</a></div></div>${btn}</div>${healthReasonHtml(h)}${prices}</article>`;
+    return `<article class="card" ${x.it?`data-gtin="${esc(x.it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${x.it ? prodLinkHtml(x.it.gtin, x.name) : `<a class="card-title-ext" href="${pUrl}">${esc(x.name)}</a>`}</div><div class="card-meta">${x.mfg?mfgLinkHtml(x.mfg)+' · ':''}${esc(x.g)}</div><div class="health-row">${healthBadgeHtml(h)}<a class="prod-page-link" href="${pUrl}">לדף המוצר ↗</a></div></div>${btn}</div>${healthReasonHtml(h)}${prices}</article>`;
   }).join('') : '<div class="empty-box">לא נמצאו מוצרים מדורגים התואמים לסינון.</div>') + (all.length>shown.length ? '<button type="button" class="more-btn" onclick="healthMore()">הצג עוד</button>' : '');
   syncBasketUI();
 }
