@@ -17,16 +17,40 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "data" / "prices.db"
 SCHEMA = ROOT / "schema.sql"
 
+MAX_UNCOMPRESSED_BYTES = 150 * 1024 * 1024  # 150 MB cap against decompression bombs
+
+
+def _read_bounded(stream, limit=None, label="stream"):
+    if limit is None:
+        limit = MAX_UNCOMPRESSED_BYTES
+    chunks, total = [], 0
+    while True:
+        chunk = stream.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit:
+            raise ValueError(f"{label} exceeded {limit} bytes uncompressed limit")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def read_xml(path):
+    import io
     raw = pathlib.Path(path).read_bytes()
     if raw[:4] == b"PK\x03\x04":  # some portal downloads are ZIP archives even when named .gz
-        import io, zipfile
+        import zipfile
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             names = [n for n in z.namelist() if not n.endswith("/")]
             assert len(names) == 1, f"expected one file in zip, found {names}"
-            raw = z.read(names[0])
+            info = z.getinfo(names[0])
+            if info.file_size > MAX_UNCOMPRESSED_BYTES:
+                raise ValueError(f"zip member exceeded {MAX_UNCOMPRESSED_BYTES} bytes uncompressed limit")
+            with z.open(info) as zf:
+                raw = _read_bounded(zf, label=f"zip:{names[0]}")
     if raw[:2] == b"\x1f\x8b":
-        raw = gzip.decompress(raw)
+        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as gf:
+            raw = _read_bounded(gf, label="gzip")
     return ET.fromstring(raw.decode("utf-8-sig"))
 
 def product_key(code, name, chain, store_id):
@@ -58,12 +82,17 @@ def main():
     ap.add_argument("--db", default=str(DB_PATH))
     ap.add_argument("--keep-names", action="store_true",
                     help="do not overwrite the name of a product another store already loaded (for POS-style abbreviated names)")
+    ap.add_argument("--allow-store-mismatch", action="store_true",
+                    help="proceed even if <StoreID> inside the XML differs from --store-id")
     a = ap.parse_args()
 
     root = read_xml(a.file)
     inner = (root.findtext("StoreID") or root.findtext("StoreId") or "").strip()
-    if inner.lstrip("0") != a.store_id.lstrip("0"):
-        print(f"WARNING: <StoreID> inside file is {inner}, you assigned {a.store_id}")
+    if inner and inner.lstrip("0") != a.store_id.lstrip("0"):
+        msg = f"<StoreID> inside file is {inner}, expected {a.store_id}"
+        if not a.allow_store_mismatch:
+            raise SystemExit(f"ERROR: {msg} (pass --allow-store-mismatch to override)")
+        print(f"WARNING: {msg}")
 
     prods, prices, skipped = {}, [], 0
     now = datetime.datetime.now().isoformat(timespec="seconds")

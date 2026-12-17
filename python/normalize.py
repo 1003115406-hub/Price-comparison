@@ -79,9 +79,18 @@ def per_label(m):
     return PER.get(s) or (f"ל-{s}" if s[0].isdigit() else f"ל{s}")
 
 
+_THOUSANDS_RE = re.compile(r"(?<=\d),(?=\d{3}(?:\D|$))")
+
+
+def _clean_number_text(s):
+    """Strip thousands commas (1,000 -> 1000) before turning decimal commas (1,5 -> 1.5) into dots."""
+    s = _THOUSANDS_RE.sub("", str(s or ""))
+    return s.replace(",", ".")
+
+
 def _num(x):
     if isinstance(x, str):
-        x = x.strip().replace(",", ".")
+        x = _clean_number_text(x.strip())
     try:
         v = float(x)
     except (TypeError, ValueError):
@@ -148,11 +157,33 @@ _SIZE_WEIGHT_RE = re.compile(
     r"(?:(\d+(?:\.\d+)?)\s*[*x×]\s*)?(\d+(?:\.\d+)?)\s*"
     r"(קילוגרם|קילו|קג|מיליליטר|מל|ליטר|גרם|גר|ג|ל)(?![א-ת])"
 )
+_NUTRITION_WORDS = r"חלבון|פרוטאין|סוכר|סוכרים|פחמימות|שומן|סיבים|נתרן|מלח|קלוריות|קקל|ויטמין"
 _NUTRITION_AFTER_RE = re.compile(
-    r"^\s*(?:חלבון|פרוטאין|סוכר|סוכרים|פחמימות|שומן|סיבים|נתרן|מלח|קלוריות|קקל|ויטמין)(?![א-ת])"
+    rf"^\s*(?:{_NUTRITION_WORDS})(?![א-ת])"
+)
+_NUTRITION_BEFORE_RE = re.compile(
+    rf"(?:{_NUTRITION_WORDS})\s*(?:של\s+|כ[- ]?)?$"
+)
+_VERBAL_PACK_MAP = (
+    (re.compile(r"(?<![א-ת])(?:זוג|צמד)(?![א-ת])"), 2),
+    (re.compile(r"(?<![א-ת])(?:שלישייה|שלישית|שלישיית|שלשייה|שלשיית)(?![א-ת])"), 3),
+    (re.compile(r"(?<![א-ת])(?:רביעייה|רביעית|רביעיית)(?![א-ת])"), 4),
+    (re.compile(r"(?<![א-ת])(?:חמישייה|חמישית|חמישיית)(?![א-ת])"), 5),
+    (re.compile(r"(?<![א-ת])(?:שישייה|שישית|שישיית)(?![א-ת])"), 6),
+    (re.compile(r"(?<![א-ת])(?:שביעייה|שביעית|שביעיית)(?![א-ת])"), 7),
+    (re.compile(r"(?<![א-ת])(?:שמינייה|שמינית|שמיניית)(?![א-ת])"), 8),
+    (re.compile(r"(?<![א-ת])(?:עשירייה|עשירית|עשיריית)(?![א-ת])"), 10),
+    (re.compile(r"(?<![א-ת])(?:תריסר)(?![א-ת])"), 12),
 )
 _SIZE_UNIT_RE = re.compile(r"(\d+)\s*(?:יחידות|יח|ביצים|ביצי\b)(?![א-ת])")
 _PACK_AFTER_RE = re.compile(r"[*x×]\s*(\d+)\s*(?:יח|יחידות)?(?![א-ת0-9])")
+
+
+def _verbal_pack_count(s):
+    for rx, count in _VERBAL_PACK_MAP:
+        if rx.search(s):
+            return count
+    return 1
 
 
 def size_from_name(name):
@@ -160,10 +191,17 @@ def size_from_name(name):
     s = str(name or "").lower()
     for ch in ('"', "'", "`", "´", "׳", "״", "’", "‘"):
         s = s.replace(ch, "")
-    s = s.replace(",", ".")
+    s = _clean_number_text(s)
+    verbal_pack = _verbal_pack_count(s)
+    candidates = []
     for m in _SIZE_WEIGHT_RE.finditer(s):
         if _NUTRITION_AFTER_RE.match(s[m.end():]):
             continue
+        if not m.group(1) and m.group(3) in ("גרם", "גר", "ג") and _NUTRITION_BEFORE_RE.search(s[:m.start()]):
+            # Skip "חלבון 20 גרם" unless the word is itself the trailing label of a previous nutrition value ("27 גרם חלבון 150 גרם")
+            prev_word = s[:m.start()]
+            if not re.search(rf"\d\s*(?:גרם|גר|ג|מל|מיליליטר|ליטר|ל)\s*(?:{_NUTRITION_WORDS})\s*$", prev_word):
+                continue
         k = float(m.group(1)) if m.group(1) else 1.0
         v_raw = float(m.group(2))
         u = m.group(3)
@@ -181,13 +219,48 @@ def size_from_name(name):
                 pm = _PACK_AFTER_RE.search(s[m.end():m.end() + 12])
                 if pm:
                     k = float(pm.group(1))
+                elif verbal_pack > 1:
+                    k = float(verbal_pack)
             pack = int(k) if k == int(k) and k >= 1 else 1
-            return fam, single, pack, single * k
+            candidates.append((fam, single, pack, single * k))
+    if candidates:
+        return candidates[0]
     mu = _SIZE_UNIT_RE.search(s)
     if mu and int(mu.group(1)) > 0:
         cnt = float(int(mu.group(1)))
         return "u", cnt, 1, cnt
     return None
+
+
+def is_valid_gtin(code):
+    """Validate GS1 Mod-10 check digit for GTIN-8/12/13/14 codes."""
+    s = str(code or "").strip()
+    if not s.isdigit() or len(s) not in (8, 12, 13, 14):
+        return False
+    digits = [int(ch) for ch in s]
+    check = digits[-1]
+    body = digits[:-1]
+    total = 0
+    for idx, d in enumerate(reversed(body)):
+        total += d * (3 if idx % 2 == 0 else 1)
+    expected = (10 - (total % 10)) % 10
+    return check == expected
+
+
+def unit_price_per_base(price_agorot, info):
+    """Canonical unit price in agorot: per 100g/100ml for g/ml, or per 1u/1m for u/m."""
+    if not info or not price_agorot or price_agorot <= 0:
+        return None
+    f, z = info.get("f"), info.get("z")
+    if f not in ("g", "ml", "u", "m") or not z or z <= 0:
+        return None
+    if f == "g":
+        return (price_agorot / z * 100.0, "ל-100 גרם")
+    if f == "ml":
+        return (price_agorot / z * 100.0, 'ל-100 מ"ל')
+    if f == "u":
+        return (price_agorot / z, "ליחידה")
+    return (price_agorot / z, "למטר")
 
 
 def fix_liters(infos):
