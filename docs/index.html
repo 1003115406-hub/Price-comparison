@@ -1257,23 +1257,48 @@ function simEnsure(){
   SIM.built = SIM.ver;
 }
 // pack size read from the product name when the price file has none ("1.5 ל", "500 גרם", "6*1.5 ליטר", "12 יח'")
+const _JS_VERBAL_PACKS = [
+  [/(?<![א-ת])(?:זוג|צמד)(?![א-ת])/, 2],
+  [/(?<![א-ת])(?:שלישייה|שלישית|שלישיית|שלשייה|שלשיית)(?![א-ת])/, 3],
+  [/(?<![א-ת])(?:רביעייה|רביעית|רביעיית)(?![א-ת])/, 4],
+  [/(?<![א-ת])(?:חמישייה|חמישית|חמישיית)(?![א-ת])/, 5],
+  [/(?<![א-ת])(?:שישייה|שישית|שישיית)(?![א-ת])/, 6],
+  [/(?<![א-ת])(?:שביעייה|שביעית|שביעיית)(?![א-ת])/, 7],
+  [/(?<![א-ת])(?:שמינייה|שמינית|שמיניית)(?![א-ת])/, 8],
+  [/(?<![א-ת])(?:עשירייה|עשירית|עשיריית)(?![א-ת])/, 10],
+  [/(?<![א-ת])(?:תריסר)(?![א-ת])/, 12],
+];
 function sizeFromName(name){
   const r = sizeRaw(name); if(!r || (r.fam!=='ml' && r.fam!=='g') || r.v>2000 || /\d\s*[*x×]\s*\d/.test(name)) return r;
-  const k = /רב(י)?עיי?[הת]/.test(name) ? 4 : (/שישיי?[הת]/.test(name) ? 6 : 1);
+  const s = String(name||'');
+  let k = 1;
+  for(const [rx, cnt] of _JS_VERBAL_PACKS){ if(rx.test(s)){ k = cnt; break; } }
   return {fam:r.fam, v:r.v*k};
 }
+function _jsCleanNumText(s){
+  return String(s||'').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').replace(/,/g,'.');
+}
 function sizeRaw(name){
-  const s = String(name||'').toLowerCase().replace(/["'`´׳״’‘]/g,'').replace(/,/g,'.');
-  let m = s.match(/(?:(\d+(?:\.\d+)?)\s*[*x×]\s*)?(\d+(?:\.\d+)?)\s*(קילוגרם|קילו|קג|מיליליטר|מל|ליטר|גרם|גר|ג|ל)(?![א-ת])/);
-  if(m){   // "6*1.5 ליטר" and "330*6 מ"ל": the product of the two numbers, in the unit that follows
+  const s = _jsCleanNumText(String(name||'').toLowerCase().replace(/["'`´׳״’‘]/g,''));
+  const nutWords = 'חלבון|פרוטאין|סוכר|סוכרים|פחמימות|שומן|סיבים|נתרן|מלח|קלוריות|קקל|ויטמין';
+  const nutAfter = new RegExp('^\\s*(?:' + nutWords + ')(?![א-ת])');
+  const nutBefore = new RegExp('(?:' + nutWords + ')\\s*(?:של\\s+|כ[- ]?)?$');
+  const prevNutPair = new RegExp('\\d\\s*(?:גרם|גר|ג|מל|מיליליטר|ליטר|ל)\\s*(?:' + nutWords + ')\\s*$');
+  const rx = /(?:(\d+(?:\.\d+)?)\s*[*x×]\s*)?(\d+(?:\.\d+)?)\s*(קילוגרם|קילו|קג|מיליליטר|מל|ליטר|גרם|גר|ג|ל)(?![א-ת])/g;
+  let m;
+  while((m = rx.exec(s)) !== null){
+    const after = s.slice(m.index + m[0].length);
+    const before = s.slice(0, m.index);
+    if(nutAfter.test(after)) continue;
+    if(!m[1] && (m[3]==='גרם'||m[3]==='גר'||m[3]==='ג') && nutBefore.test(before) && !prevNutPair.test(before)) continue;
     const k = m[1] ? Number(m[1]) : 1, v = Number(m[2]) * k, u = m[3];
-    if(!(v>0)) return null;
+    if(!(v>0)) continue;
     if(u==='קילוגרם'||u==='קילו'||u==='קג') return {fam:'g', v:v*1000};
     if(u==='מיליליטר'||u==='מל') return {fam:'ml', v};
     if(u==='ליטר'||u==='ל') return {fam:'ml', v:v*1000};
     return {fam:'g', v};
   }
-  m = s.match(/(\d+)\s*(?:יחידות|יח)(?![א-ת])/);
+  m = s.match(/(\d+)\s*(?:יחידות|יח|ביצים|ביצי\b)(?![א-ת])/);
   return m && Number(m[1])>0 ? {fam:'u', v:Number(m[1])} : null;
 }
 const SZ_MAX = {g:50000, ml:50000, u:1000, m:1000};   // larger values are data errors (e.g. grams filed as litres, "3000 ק"ג")
@@ -1647,8 +1672,8 @@ function runSearch(keepLimit){
       const p = it.prices[String(s.id)] ?? null;
       if(p===null){ naStores.push(s); return ''; }
       const stExcl = isStaleExcluded(s);
-      const isWin = !stExcl && p===min && hasCompare && atMin<freshCount;
-      const isTie = !stExcl && p===min && hasCompare && atMin===freshCount;
+      const isWin = !stExcl && !warnTxt && p===min && hasCompare && atMin<freshCount;
+      const isTie = !stExcl && !warnTxt && p===min && hasCompare && atMin===freshCount;
       const diff = (!stExcl && hasCompare && p>min) ? (p-min) : 0;
       return `
         <div class="price-row ${isWin?'win':''}">
@@ -1868,6 +1893,7 @@ function healthAltFor(it, h, sids){
   if(!it || !h || h.score > 6 || !HEALTH.data || !sids || !sids.length) return null;
   const srcCat = CATS.byGtin.get(it.gtin);
   const srcSub = healthSubtype(it.name);
+  if(srcCat === undefined && !srcSub) return null;
   const pool = getHealthAltPool(srcCat);
   if(!pool.length) return null;
   const srcSids = sids.filter(id => it.prices[id] != null);
@@ -1895,12 +1921,12 @@ function healthAltFor(it, h, sids){
     if(!bp) continue;
     let tokOverlap = 0;
     for(const t of simTok(c)){ if(srcToks.has(t)) tokOverlap++; }
-    // If no subtype matched (generic category), require at least 1 shared meaningful token
-    if(!srcSub && tokOverlap === 0) continue;
+    // If no subtype matched (generic category), require at least 2 shared meaningful tokens
+    if(!srcSub && tokOverlap < 2) continue;
     const cip = ingFor(c.gtin);
     const ingLen = cip && Array.isArray(cip.i) && cip.i.length ? cip.i.length : 15;
     // Score candidate: health score + same store + simplicity (fewer ingredients) + token overlap - tiny price tie-breaker
-    const rank = entry.h.score * 10 + (inSameStore ? 6 : 0) + Math.max(0, 12 - ingLen) * 0.4 + Math.min(tokOverlap, 3) * 1.5 - bp.price * 0.02;
+    const rank = entry.h.score * 10 + (inSameStore ? 6 : 0) + Math.max(0, 12 - ingLen) * 0.4 + Math.min(tokOverlap, 3) * 1.5 - Math.min(bp.price / 100, 100) * 0.02;
     if(!bestCand || rank > bestCand.rank){
       bestCand = {it:c, h:entry.h, best:bp, inSameStore, ingLen, cip, rank};
     }
