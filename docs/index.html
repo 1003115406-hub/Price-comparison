@@ -530,6 +530,11 @@ function syncUrl(qVal){
     else {
       if(SELECTED_MFG) sp.set('mfg', SELECTED_MFG);
       if(qVal) sp.set('q', qVal);
+      if(SELECTED_CAT !== null) sp.set('cat', String(SELECTED_CAT));
+      const sortEl = document.getElementById('sortSelect');
+      if(sortEl && sortEl.value && sortEl.value !== 'relevance') sp.set('sort', sortEl.value);
+      const commonEl = document.getElementById('commonOnly');
+      if(commonEl && commonEl.checked) sp.set('common', '1');
     }
     const qs = sp.toString();
     const target = location.pathname + (qs ? '?' + qs : '');
@@ -1541,10 +1546,20 @@ function runSearch(keepLimit){
     syncBasketUI();
     return;
   }
+  const SEARCH_ALIASES = {
+    coca:['קוקה'], cola:['קולה'], pepsi:['פפסי'], zero:['זירו'], sprite:['ספרייט'], fanta:['פאנטה'],
+    milk:['חלב'], water:['מים'], bread:['לחם'], cheese:['גבינה'], sugar:['סוכר'],
+    protein:['פרוטאין','חלבון'], coffee:['קפה'], tea:['תה'], juice:['מיץ'], oil:['שמן'],
+    tnuva:['תנובה'], osem:['אסם'], strauss:['שטראוס'], danone:['דנונה'], elite:['עלית'],
+    heinz:['היינץ'], nescafe:['נסקפה'], schweppes:['שוופס'], pringles:['פרינגלס'],
+  };
   const words = q ? q.toLowerCase().split(/\s+/).filter(Boolean) : [];
   const wordMatch = (it, w)=>{
-    if(it.nameLower.includes(w)) return true;
+    const mfgLow = it.mfg ? it.mfg.toLowerCase() : '';
+    if(it.nameLower.includes(w) || (mfgLow && mfgLow.includes(w))) return true;
     if(w==='ללג' || w==='לל"ג') return it.nameLower.includes('ללא גלוטן') || (itemTagMask(it) & 1) !== 0;
+    const al = SEARCH_ALIASES[w];
+    if(al){ for(const a of al){ if(it.nameLower.includes(a) || (mfgLow && mfgLow.includes(a))) return true; } }
     return false;
   };
   const selIds = stores.map(s=>String(s.id));
@@ -2388,11 +2403,21 @@ async function init(){
   try{
     const sp = new URLSearchParams(location.search);
     const qp = sp.get('p'), qmfg = sp.get('mfg'), qq = sp.get('q');
+    const qcat = sp.get('cat'), qsort = sp.get('sort'), qcommon = sp.get('common');
     if(qp && qp.trim()) SELECTED_PROD = qp.trim();
     else if(qmfg && qmfg.trim()) SELECTED_MFG = qmfg.trim();
     if(qq && qq.trim() && !SELECTED_PROD){
       const qEl = document.getElementById('qInput');
       if(qEl){ qEl.value = qq.trim(); LAST_SEARCH_Q = qq.trim(); }
+    }
+    if(qcat !== null && /^-?\d+$/.test(qcat)) SELECTED_CAT = Number(qcat);
+    if(qsort){
+      const sEl = document.getElementById('sortSelect');
+      if(sEl && [...sEl.options].some(o=>o.value===qsort)) sEl.value = qsort;
+    }
+    if(qcommon === '1'){
+      const cEl = document.getElementById('commonOnly');
+      if(cEl) cEl.checked = true;
     }
   }catch{}
   const hsh = (location.hash||'').toLowerCase().replace(/\/+$/,'');
