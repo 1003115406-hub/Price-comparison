@@ -319,6 +319,8 @@ def parse(root, today):
             if not (code.isdigit() and 8 <= len(code) <= 14) or set(code) == {"0"}:
                 continue
             fields = classify(desc, minq, price, rate) if single else {}
+            if "קופון" in conds and not fields and not re.search(r"\d+(?:\.\d+)?\s*(?:%|₪|ש\"ח|שח|ב-?\d)", desc):
+                continue
             rule = dict({"d": desc[:90], "e": end}, **fields)
             if conds:
                 rule["c"] = conds
