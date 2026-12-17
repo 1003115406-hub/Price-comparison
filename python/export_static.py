@@ -233,8 +233,12 @@ def write_split(stores, grouped):
     out = catalog.DATA_DIR
     pdir = out / "prices"
     pdir.mkdir(parents=True, exist_ok=True)
-    for f in pdir.glob("*.json"):
-        f.unlink()
+    stage_dir = out / "prices.tmp"
+    if stage_dir.exists():
+        for old_f in stage_dir.glob("*"):
+            old_f.unlink()
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    written_names = set()
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     meta = []
@@ -295,11 +299,23 @@ def write_split(stores, grouped):
                 lst.append([catalog.key(g), name, mfg, e[3][pk], info])
         lst.sort(key=lambda r: (r[1], r[0]))
         fn = f"{sid}.json"
-        (pdir / fn).write_text('{"s":%s,"rows":[\n%s\n]}\n' % (dump(sid), ",\n".join(dump(r) for r in lst)), encoding="utf-8")
+        (stage_dir / fn).write_text('{"s":%s,"rows":[\n%s\n]}\n' % (dump(sid), ",\n".join(dump(r) for r in lst)), encoding="utf-8")
+        written_names.add(fn)
         m = {k: v for k, v in s.items() if k != "id"}
         m["item_count"] = len(lst)
         meta.append({"id": sid, **m, "chain_label": CHAIN_LABELS.get(s["chain"], s["chain"]), "file": f"prices/{fn}"})
-    (out / "stores.json").write_text(dump({"generated_at": now, "stores": meta}) + "\n", encoding="utf-8")
+    for fn in written_names:
+        os.replace(stage_dir / fn, pdir / fn)
+    for stale in pdir.glob("*.json"):
+        if stale.name not in written_names:
+            stale.unlink()
+    try:
+        stage_dir.rmdir()
+    except OSError:
+        pass
+    stores_tmp = out / "stores.json.tmp"
+    stores_tmp.write_text(dump({"generated_at": now, "stores": meta}) + "\n", encoding="utf-8")
+    os.replace(stores_tmp, out / "stores.json")
     print(f"Split export: {len(meta)} stores")
 
 

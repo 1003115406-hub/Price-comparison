@@ -115,17 +115,20 @@ def verify_pages_data() -> None:
     print(f"Pages data verified: {len(stores)} stores, {total:,} prices")
 
 
-def run_node_tests() -> None:
+def run_node_tests(allow_skip: bool = False) -> None:
     node = shutil.which("node")
     if not node:
-        print("\n==> [node-tests] SKIPPED (node not installed on this machine)")
-        return
+        if allow_skip:
+            print("\n==> [node-tests] SKIPPED (--allow-skip-node)")
+            return
+        raise RuntimeError("node is not installed; refusing to silently skip UI/logic checks")
     checks = [
         [node, "tests/page_harness.js", "docs/index.html", "docs", "/tmp/page-harness.json"],
         [node, "tests/store_ui_check.js", "docs/index.html", "docs"],
         [node, "tests/store_picker_check.js", "docs/index.html", "docs"],
         [node, "tests/categories_check.js", "docs/index.html", "docs"],
         [node, "tests/promos_check.js", "docs/index.html", "docs"],
+        [node, "tests/similar_check.js", "docs/index.html", "docs"],
     ]
     for cmd in checks:
         run_step(pathlib.Path(cmd[1]).name, cmd)

@@ -52,14 +52,14 @@ def render_product_page(gtin: str, name: str, mfg: str, ing_text: str, score: in
     ing_html = f'<section class="box"><h2>רכיבים</h2><p dir="auto">{esc(ing_text)}</p></section>' if ing_text else ""
     mfg_html = f" · {esc(mfg)}" if mfg else ""
 
-    ld = json.dumps({
+    ld = _safe_json_ld({
         "@context": "https://schema.org",
         "@type": "Product",
         "name": name,
         "gtin13": gtin,
         "brand": {"@type": "Brand", "name": mfg} if mfg else None,
         "description": desc,
-    }, ensure_ascii=False)
+    })
 
     return f"""<!doctype html>
 <html lang="he" dir="rtl">
@@ -119,6 +119,16 @@ h1{{margin:0 0 4px;font-size:1.35rem;line-height:1.35}}
 </body>
 </html>
 """
+
+
+def _safe_json_ld(obj) -> str:
+    """Serialize JSON-LD safely for embedding inside a <script> tag."""
+    return (
+        json.dumps(obj, ensure_ascii=False)
+        .replace("</", "<\\/")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
 
 
 def main() -> int:
