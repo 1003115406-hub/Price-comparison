@@ -14,10 +14,14 @@ import re
 
 import catalog
 import matching
+import normalize
 
 MAX_DROP = 0.30
 MAX_COVERAGE_DROP = 0.15
-MAX_SANE_PRICE_AGOROT = 500_000   # 5,000 ₪
+MAX_SANE_PRICE_AGOROT = 500_000            # 5,000 ₪ shelf price
+MAX_SANE_UNIT_100_AGOROT = 25_000          # 250 ₪ per 100g / 100ml
+MAX_SANE_UNIT_EACH_AGOROT = 150_000        # 1,500 ₪ per unit / meter
+MAX_SIZE_DISAGREE_RATIO = 2.5
 STALE_DAYS = 3
 
 
@@ -48,7 +52,7 @@ def build_report(stores, grouped, qreport, previous=None, today=None):
     errors, warnings, rows = [], [], []
     for s in stores:
         sid, pk = f"{s['chain']}-{s['store_id']}", str(s["id"])
-        n = with_unit = local = produce = bad_price = 0
+        n = with_unit = local = produce = bad_price = bad_unit = 0
         for g, e in grouped.items():
             if pk not in e[3]:
                 continue
@@ -56,22 +60,31 @@ def build_report(stores, grouped, qreport, previous=None, today=None):
             is_produce = g.startswith(matching.PRODUCE_PREFIX)
             produce += is_produce
             local += g.startswith("LOCAL:") and not is_produce
-            if e[4].get(pk, {}).get("f"):
+            info = e[4].get(pk, {})
+            if info.get("f"):
                 with_unit += 1
             price = e[3][pk]
             if price <= 0 or price > MAX_SANE_PRICE_AGOROT:
                 bad_price += 1
+            up = normalize.unit_price_per_base(price, info) if price > 0 else None
+            if up is not None:
+                val = up[0]
+                limit = MAX_SANE_UNIT_100_AGOROT if info.get("f") in ("g", "ml") else MAX_SANE_UNIT_EACH_AGOROT
+                if val > limit:
+                    bad_unit += 1
         cov = round(with_unit / n, 3) if n else 0
         age = None
         m = re.match(r"(\d\d)\.(\d\d)\.(\d{4})", s.get("file_date") or "")
         if m:
             age = (today - datetime.date(int(m[3]), int(m[2]), int(m[1]))).days
         rows.append({"id": sid, "items": n, "local_items": local, "produce_items": produce, "unit_coverage": cov,
-                     "file_date": s.get("file_date"), "age_days": age})
+                     "bad_unit_prices": bad_unit, "file_date": s.get("file_date"), "age_days": age})
         if n == 0:
             errors.append(f"{sid}: no items")
         if bad_price:
             (errors if bad_price > max(5, n * 0.005) else warnings).append(f"{sid}: {bad_price} rows with a price <= 0 or above 5,000 ₪")
+        if bad_unit:
+            (errors if bad_unit > max(5, n * 0.005) else warnings).append(f"{sid}: {bad_unit} rows with an absurd unit price")
         prev_n = previous["items"].get(sid)
         if prev_n and n < prev_n * (1 - MAX_DROP):
             errors.append(f"{sid}: item count fell from {prev_n} to {n}")
@@ -82,11 +95,28 @@ def build_report(stores, grouped, qreport, previous=None, today=None):
             warnings.append(f"{sid}: price file is {age} days old")
         if cov < 0.5:
             warnings.append(f"{sid}: only {cov:.0%} of items have a unit/size, size warnings are limited")
+    size_disagreements = 0
+    for g, e in grouped.items():
+        if g.startswith("LOCAL:"):
+            continue
+        fam_vals = {}
+        for pk, inf in e[4].items():
+            f, z = inf.get("f"), inf.get("z")
+            if f in ("g", "ml", "u", "m") and z and z > 0:
+                fam_vals.setdefault(f, []).append((pk, float(z)))
+        for f, items in fam_vals.items():
+            if len(items) < 2:
+                continue
+            zs = [z for _, z in items]
+            if max(zs) / min(zs) > MAX_SIZE_DISAGREE_RATIO:
+                size_disagreements += 1
+    if size_disagreements:
+        warnings.append(f"{size_disagreements} GTINs have cross-branch size ratio > {MAX_SIZE_DISAGREE_RATIO}x")
     merged = qreport.get("produce_groups_merged", 0)
     if previous.get("produce") and merged < previous["produce"] * 0.5:
         errors.append(f"produce matcher merged {merged} groups, previously {previous['produce']}")
     return {"generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "stores": rows, **qreport, "warnings": warnings, "errors": errors}
+            "stores": rows, "size_disagreements": size_disagreements, **qreport, "warnings": warnings, "errors": errors}
 
 
 def write_report(stores, grouped, qreport, previous=None, strict=True):
