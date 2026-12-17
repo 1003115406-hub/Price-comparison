@@ -5,7 +5,7 @@ record: {"t": text, "i": [canonical names], "l": lang, "s": source}  or  {"x": s
 Records with s="manual" are never overwritten by other sources. Products with ingredients but no price are kept.
 Prices are not stored here: they live in docs/data/prices/*.json (written by export_static.py).
 Add hand-collected ingredients:  python python/catalog.py add FILE.json"""
-import datetime, json, pathlib, sys
+import datetime, hashlib, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ingredients_lib import ingredients
 import normalize
@@ -75,17 +75,39 @@ def publish(rows, uni=None, out=OUT):
     return len(items), queried
 
 
+def ingredients_hash(rec):
+    """Stable SHA-1 prefix of a record's canonical ingredient list (or raw text)."""
+    if not isinstance(rec, dict):
+        return ""
+    items = rec.get("i")
+    if isinstance(items, list) and items:
+        basis = "|".join(str(x).strip().lower() for x in items if str(x).strip())
+    else:
+        basis = " ".join(str(rec.get("t") or "").strip().lower().split())
+    if not basis:
+        return ""
+    return hashlib.sha1(basis.encode("utf-8")).hexdigest()[:12]
+
+
 def set_ing(rows, gtin, name, rec, mfg=""):
-    """Puts an ingredient record on the row of this barcode. Manual text is never overwritten."""
+    """Puts an ingredient record on the row of this barcode. Manual text is never overwritten.
+
+    Health ratings (h, hr, hf) are kept ONLY when the ingredients hash matches (h_src),
+    preventing stale explanations from sticking to updated ingredient text.
+    """
     k = key(gtin)
     row = rows.setdefault(k, [k, name or k, mfg or "", None])
     old = row[3] or {}
     if old.get("s") == "manual" and rec.get("s") != "manual":
         return
     merged = dict(rec)
-    for hf_key in ("h", "hr", "hf"):
-        if hf_key not in merged and hf_key in old:
-            merged[hf_key] = old[hf_key]
+    old_hash = ingredients_hash(old)
+    new_hash = ingredients_hash(merged)
+    same_ingredients = bool(new_hash and old_hash == new_hash)
+    if same_ingredients:
+        for hf_key in ("h", "hr", "hf", "h_src"):
+            if hf_key not in merged and hf_key in old:
+                merged[hf_key] = old[hf_key]
     row[3] = merged
 
 
@@ -169,6 +191,7 @@ def merge_health(file):
         rec = dict(rows[k][3])
         rec["h"] = sc
         rec["hr"] = reason
+        rec["h_src"] = ingredients_hash(rec)
         if flags:
             rec["hf"] = flags
         else:
