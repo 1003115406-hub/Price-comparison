@@ -268,12 +268,14 @@ def write_split(stores, grouped):
             for cm in mfg_pool:
                 freq[cm] = freq.get(cm, 0) + 1
             best_name_low = best_name.lower()
+            mfg_keys = list(freq.keys())
             best_mfg = max(
-                freq.keys(),
+                mfg_keys,
                 key=lambda cm: (
-                    1 if cm.lower() in best_name_low else 0,
+                    1 if re.search(r"(?<![א-תa-z0-9])" + re.escape(cm.lower()) + r"(?![א-תa-z0-9])", best_name_low) else 0,
+                    0 if any(other != cm and other.startswith(cm) for other in mfg_keys) else 1,
                     freq[cm],
-                    -len(cm),
+                    len(cm),
                 ),
             )
         canon_cache[g] = (best_name, best_mfg)
