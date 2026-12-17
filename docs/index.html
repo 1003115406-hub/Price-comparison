@@ -1934,7 +1934,7 @@ function healthAltHtml(it, h, sids){
   const diffTxt = alt.priceDiff !== null
     ? (Math.abs(alt.priceDiff) < 1 ? `באותו מחיר${unitSuffix}` : (alt.priceDiff < 0 ? `זול ב-${fmt(-alt.priceDiff)}${unitSuffix}` : `יקר ב-${fmt(alt.priceDiff)}${unitSuffix}`))
     : '';
-  const ingNote = alt.cip && Array.isArray(alt.cip.i) && alt.cip.i.length && alt.cip.i.length <= 6 ? `${alt.cip.i.length} רכיבים בלבד · ` : '';
+  const ingNote = alt.cip && Array.isArray(alt.cip.i) && alt.cip.i.length && alt.cip.i.length <= 6 ? (alt.cip.i.length === 1 ? 'רכיב 1 בלבד · ' : `${alt.cip.i.length} רכיבים בלבד · `) : '';
   const whyTxt = alt.h.reason ? `${ingNote}${alt.h.reason}` : `${ingNote}רכיבים פשוטים ובריאים יותר`;
   return `<div class="health-alt">
     <div class="health-alt-head">
@@ -2052,9 +2052,10 @@ function drawIng(){
   }
   drawIngList();
 }
-function ingSel(i){ ING.sel = ING.view[i][0]; drawIngList(); }
-function ingBack(){ ING.sel = null; drawIngList(); }
+function ingSel(i){ ING.sel = ING.view[i][0]; ING.prodLimit = 60; drawIngList(); }
+function ingBack(){ ING.sel = null; ING.prodLimit = 60; drawIngList(); }
 function ingMore(){ ING.limit += 80; drawIngList(); }
+function ingProdMore(){ ING.prodLimit = (ING.prodLimit || 60) + 60; drawIngList(); }
 function drawIngList(){
   const box = document.getElementById('ingList');
   const {n, list} = ingCounts();
@@ -2064,8 +2065,10 @@ function drawIngList(){
   if(ING.sel){
     const items = Object.entries(ING.data.products).filter(([g,p])=>(!ING.he||p.l==='he') && p.i.includes(ING.sel));
     const stores = activeStores();
-    box.innerHTML = `<button type="button" class="more-btn" onclick="ingBack()">→ חזרה לדירוג</button><p class="results-meta"><bdi dir="auto"><b>${esc(ING.sel)}</b></bdi> · ${prodN(items.length)}</p>` +
-      items.map(([g,p])=>{
+    const pLim = ING.prodLimit || 60;
+    const shownItems = items.slice(0, pLim);
+    box.innerHTML = `<button type="button" class="more-btn" onclick="ingBack()">→ חזרה לדירוג</button><p class="results-meta"><bdi dir="auto"><b>${esc(ING.sel)}</b></bdi> · ${prodN(items.length)}${items.length > shownItems.length ? ` (מציג ${shownItems.length.toLocaleString('he-IL')})` : ''}</p>` +
+      shownItems.map(([g,p])=>{
         const it = ITEMS.get(p.g);
         const ps = it ? stores.map(s=>it.prices[String(s.id)]).filter(v=>v!=null) : [];
         const freshPs = it ? stores.filter(s=>!isStaleExcluded(s)).map(s=>it.prices[String(s.id)]).filter(v=>v!=null) : [];
@@ -2076,8 +2079,8 @@ function drawIngList(){
           return `<div class="price-row ${pr===null?'na':(isWin?'win':'')}"><span class="store-label">${esc(s.label)}${isWin?'<span class="win-badge">הכי זול</span>':''}</span><span class="price-val"><span class="price-main">${pr===null?'לא נמצא בסניף':`<bdi dir="ltr">${fmt(pr)}</bdi>`}</span></span></div>`;
         }).join('')}</div>` : `<div class="card-meta" style="margin-top:6px">לא נמצא בסניפים שנבחרו</div>`;
         const btn = it && ps.length ? `<button type="button" class="add-btn" onclick="toggleBasketItem('${esc(it.gtin)}')">+ לסל</button>` : '';
-        const cnt = Array.isArray(p.i) ? p.i.length : 0; const h = healthFor(g); const hRow = h ? `<div class="health-row">${healthBadgeHtml(h)}${healthInfoBtnHtml('איך המדד עובד?')}</div>` : ''; const hExp = h && h.reason ? healthReasonHtml(h) : ''; return `<article class="card" ${it?`data-gtin="${esc(it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${it ? prodLinkHtml(it.gtin, p.n) : esc(p.n)}</div><div class="card-meta">${it&&it.mfg?mfgLinkHtml(it.mfg)+' · ':''}${esc(g)}${cnt?` · ${cnt} רכיבים`:''}</div>${hRow}</div>${btn}</div>${rows}${hExp}<div dir="auto" style="font-size:.84rem;margin-top:6px;line-height:1.5;text-align:start">${esc(p.t)}</div></article>`;
-      }).join('');
+        const cnt = Array.isArray(p.i) ? p.i.length : 0; const h = healthFor(g); const hRow = h ? `<div class="health-row">${healthBadgeHtml(h)}${healthInfoBtnHtml('איך המדד עובד?')}</div>` : ''; const hExp = h && h.reason ? healthReasonHtml(h) : ''; return `<article class="card" ${it?`data-gtin="${esc(it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${it ? prodLinkHtml(it.gtin, p.n) : esc(p.n)}</div><div class="card-meta">${it&&it.mfg?mfgLinkHtml(it.mfg)+' · ':''}${esc(g)}${cnt?` · ${cnt===1?'רכיב 1':cnt+' רכיבים'}`:''}</div>${hRow}</div>${btn}</div>${rows}${hExp}<div dir="auto" style="font-size:.84rem;margin-top:6px;line-height:1.5;text-align:start">${esc(p.t)}</div></article>`;
+      }).join('') + (items.length > shownItems.length ? `<button type="button" class="more-btn" onclick="ingProdMore()">הצג עוד (${(items.length - shownItems.length).toLocaleString('he-IL')} נותרים)</button>` : '');
     syncBasketUI();
     return;
   }
@@ -2407,6 +2410,7 @@ async function init(){
 }
 
 let LAST_SEARCH_Q = '';
+let SEARCH_DEBOUNCE_TIMER = null;
 document.getElementById('qInput').addEventListener('input', (e)=>{
   const q = e.target.value.trim();
   if(q && SELECTED_PROD) SELECTED_PROD = null;
@@ -2414,7 +2418,8 @@ document.getElementById('qInput').addEventListener('input', (e)=>{
     SELECTED_CAT = null;
   }
   LAST_SEARCH_Q = q;
-  runSearch();
+  if(SEARCH_DEBOUNCE_TIMER) clearTimeout(SEARCH_DEBOUNCE_TIMER);
+  SEARCH_DEBOUNCE_TIMER = setTimeout(()=>{ SEARCH_DEBOUNCE_TIMER = null; runSearch(); }, 120);
 });
 document.getElementById('commonOnly').addEventListener('change', runSearch);
 document.getElementById('sortSelect').addEventListener('change', runSearch);

@@ -80,6 +80,8 @@ def main():
         gtin = product_key(code, name, a.chain, a.store_id)
         if not gtin or (gtin.startswith("LOCAL:") and price_value <= 0):
             skipped += 1; continue
+        if price_value <= Decimal("0.05") and re.search(r"(?:קופון|הנחת קופון|שובר|מתנה)", name):
+            skipped += 1; continue
         if gtin in prods:
             skipped += 1; continue
         # A name consisting only of ~EAN is a barcode placeholder, not a product name.
