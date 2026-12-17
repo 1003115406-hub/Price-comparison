@@ -1735,7 +1735,7 @@ function renderCompare(){
   const [A,B]=cmpPair(), ia=String(A.id), ib=String(B.id);
   if(!CMP.shared){
     CMP.shared=[];
-    for(const it of ALL_ITEMS){ const pa=it.prices[ia], pb=it.prices[ib]; if(pa==null||pb==null) continue; CMP.shared.push({it,pa,pb,d:pa-pb,sus:suspect(it,[ia,ib])}); }
+    for(const it of ALL_ITEMS){ if(isLocalProduct(it.gtin)) continue; const pa=it.prices[ia], pb=it.prices[ib]; if(pa==null||pb==null) continue; CMP.shared.push({it,pa,pb,d:pa-pb,sus:suspect(it,[ia,ib])}); }
   }
   if(!CMP.built){
     const S=CMP.shared, aC=S.filter(x=>x.d<0), bC=S.filter(x=>x.d>0), eq=S.length-aC.length-bC.length;
@@ -2293,7 +2293,7 @@ function mapPopupHtml(s){
     <div style="margin-bottom:6px">${storeBadges(s)}</div>
     <div style="font-size:.78rem;color:#6b5f4d;margin-bottom:8px">${Number(s.item_count||0).toLocaleString('he-IL')} מוצרים${dist!==null?' · '+esc(fmtDist(dist)):''}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <button type="button" class="add-btn ${on?'in-basket':''}" onclick="toggleStore('${esc(id)}')" ${dis?'disabled':''}>${on?'✓ פעיל · הסר':'+ הוסף להשוואה'}</button>
+      <button type="button" class="add-btn ${on?'in-basket':''}" onclick="toggleStore('${esc(id)}')" ${dis?`disabled title="${on?'נדרש לפחות סניף אחד פעיל':'מקסימום סניפים פעילים — הסר סניף כדי להוסיף'}" aria-label="${on?'נדרש לפחות סניף אחד פעיל':'מקסימום סניפים פעילים — הסר סניף כדי להוסיף'}"`:''}>${on?'✓ פעיל · הסר':'+ הוסף להשוואה'}</button>
       <a class="map-nav-link" href="${navG}" target="_blank" rel="noopener">מפות</a>
       <a class="map-nav-link" href="${navW}" target="_blank" rel="noopener">Waze</a>
     </div>
@@ -2348,12 +2348,13 @@ function updateMapView(fit){
         const id = String(s.id), on = SELECTED_STORES.has(id), st = freshness(s).stale;
         const cls = on ? 'sel' : (st ? 'stale' : 'unsel');
         const txt = on ? '✓' : '●';
+        const pinLabel = `${s.label}${on ? ' (פעיל)' : st ? ' (לא עדכני)' : ''}`;
         const icon = window.L.divIcon({
           className:'map-pin-wrap',
-          html:`<div class="map-pin ${cls}"><span>${txt}</span></div>`,
+          html:`<div class="map-pin ${cls}" role="img" aria-label="${esc(pinLabel)}"><span>${txt}</span></div>`,
           iconSize:[28,28], iconAnchor:[14,28], popupAnchor:[0,-26]
         });
-        const m = window.L.marker([s.lat, s.lng], {icon}).bindPopup(mapPopupHtml(s)).addTo(MAP.layer);
+        const m = window.L.marker([s.lat, s.lng], {icon, title:pinLabel, alt:pinLabel}).bindTooltip(esc(s.label), {direction:'top', offset:[0,-24]}).bindPopup(mapPopupHtml(s)).addTo(MAP.layer);
         MAP.markers.set(id, m);
         bounds.push([s.lat, s.lng]);
       }
@@ -2381,7 +2382,7 @@ function updateMapView(fit){
             <div class="map-card-title">${esc(s.label)}</div>
             <div class="map-card-sub">${esc(storeLine(s))}</div>
           </div>
-          <button type="button" class="add-btn ${on?'in-basket':''}" onclick="event.stopPropagation();toggleStore('${esc(id)}')" ${dis?'disabled':''}>${on?'✓ פעיל':'+ הוסף'}</button>
+          <button type="button" class="add-btn ${on?'in-basket':''}" onclick="event.stopPropagation();toggleStore('${esc(id)}')" ${dis?`disabled title="${on?'נדרש לפחות סניף אחד פעיל':'מקסימום סניפים פעילים — הסר סניף כדי להוסיף'}" aria-label="${on?'נדרש לפחות סניף אחד פעיל':'מקסימום סניפים פעילים — הסר סניף כדי להוסיף'}"`:''}>${on?'✓ פעיל':'+ הוסף'}</button>
         </div>
         <div>${storeBadges(s)}</div>
         <div class="map-card-actions">
