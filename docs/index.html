@@ -313,6 +313,9 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
 .map-loading-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#e8e2d2;z-index:2}
 .ing-row-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:#f7f0e0;border:1px solid transparent;cursor:pointer;margin-bottom:6px;font-family:inherit;color:var(--ink);text-align:start}
 .ing-row-btn:hover{border-color:var(--brand);background:var(--brand-soft)}
+.site-footer{max-width:1100px;margin:28px auto 90px;padding:14px 16px;border-top:1px solid var(--border);font-size:.82rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+.site-footer a{color:var(--brand);text-decoration:underline}
+.map-loading-badge{position:absolute;top:10px;right:10px;z-index:500;background:rgba(255,255,255,.94);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.12);pointer-events:none}
 </style>
 </head>
 <body>
@@ -364,6 +367,14 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
   <div id="mapView" role="tabpanel" aria-labelledby="tab-map" style="display:none"></div>
   <div id="healthView" role="tabpanel" aria-labelledby="tab-health" style="display:none"></div>
 </main>
+
+<footer class="site-footer" aria-label="מידע ומקורות נתונים">
+  <div>מקור המחירים: מאגרי שקיפות המחירים הרשמיים של הרשתות. דירוגי הבריאות מחושבים אוטומטית על פי סדר הרכיבים ואינם ייעוץ רפואי.</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <a href="./health.html">מדריך מדד הבריאות</a>
+    <a href="https://github.com/1003115406-hub/Price-comparison/issues/new" target="_blank" rel="noopener">דיווח על טעות בנתון או דירוג</a>
+  </div>
+</footer>
 
 <div class="basket-bar" id="basketBar">
   <div class="basket-bar-inner">
@@ -477,12 +488,13 @@ function promoLine(it, sid){
   }).join('');
 }
 const MAX_ACTIVE = 6;   // most branches that can be active at once
+const NON_FOOD_RE = /סיגרי|מרלבורו|טבק|ניקוטין|שמפו|סבון|קרם|בושם|דאודורנט|מרכך|כביסה|כלים|טמפון|תחבוש|אקונומיקה|חומר\s*ניקוי|סוללה/i;
 const DEFAULT_TAGS = [
   {id:'gluten_free', label:'ללא גלוטן (לל"ג)', inc:/ללא\s*גלוטן|לל"ג|ללג|בלי\s*גלוטן|נטול\s*גלוטן|gluten\s*free/i, exc:/עלול\s*להכיל\s*גלוטן|מכיל\s*גלוטן|לא\s*ללא\s*גלוטן/i},
   {id:'sugar_free', label:'ללא סוכר ותחליפי סוכר', inc:/ללא\s*(?:תוספת\s*)?סוכר|בלי\s*סוכר|תחליף\s*סוכר|ממתיק\s*(?:מלאכותי|דיאט)|סוכרזית|סוכרלוז|סטיביה|סטיוויה|אריתריטול|קסליטול|אספרטיים|זירו|דיאט|\bzero\b|\bdiet\b/i, exc:/שמפו|סבון|קרם|בושם|דאודורנט|מרכך|נוזל\s*כלים|אבקת\s*כביסה|משחת\s*שיניים|מי\s*פה|אקונומיקה|חומר\s*ניקוי|סוללה|טבק|סיגרי/i},
-  {id:'vegan', label:'טבעוני', inc:/טבעוני|טבעונית|vegan|תחליף\s*(?:גבינה|בשר|חלב)|ביונד\s*מיט|רידיפיין\s*מיט|טופו|סייטן|גבינה\s*צמחית/i, exc:/שמפו|סבון|קרם|בושם|דאודורנט|מרכך|כביסה|כלים/i},
-  {id:'organic', label:'אורגני', inc:/אורגני|אורגנית|organic/i, exc:/שמפו|סבון|קרם|בושם|דאודורנט|מרכך|כביסה|כלים|טמפון|תחבוש/i},
-  {id:'protein', label:'עשיר בחלבון', inc:/(?:עשיר|מועשר)\s*בחלבון|חלבון\s*(?:20|25|30)|(?:\bPRO\b|פרו)\s*(?:חלבון|יוגורט|משקה|מעדן|חטיף)|אבקת\s*חלבון/i, exc:/שמפו|סבון|קרם|שיער/i}
+  {id:'vegan', label:'טבעוני', inc:/טבעוני|טבעונית|vegan|תחליף\s*(?:גבינה|בשר|חלב)|ביונד\s*מיט|רידיפיין\s*מיט|טופו|סייטן|גבינה\s*צמחית/i, exc:NON_FOOD_RE},
+  {id:'organic', label:'אורגני', inc:/אורגני|אורגנית|organic/i, exc:NON_FOOD_RE},
+  {id:'protein', label:'עשיר בחלבון', inc:/(?:עשיר|מועשר)\s*בחלבון|חלבון\s*(?:20|25|30)|(?:\bPRO\b|פרו)\s*(?:חלבון|יוגורט|משקה|מעדן|חטיף)|אבקת\s*חלבון/i, exc:NON_FOOD_RE}
 ];
 const CATS = {list:[], byGtin:new Map(), tags:DEFAULT_TAGS.map(t=>({id:t.id,label:t.label})), tagMaskByGtin:new Map(), hasServerTags:false, loaded:false, p:null};
 let SELECTED_CAT = null;   // index into CATS.list or null
@@ -2048,13 +2060,16 @@ function drawHealthList(){
     const it = ITEMS.get(g.padStart(14,'0')) || ALL_ITEMS.find(x=>ean13(x.gtin)===g) || null;
     if(ITEMS.size && !it && !(ip && ip.n) && HV.q !== g) continue;
     const name = (it && it.name) || (ip && ip.n) || g;
+    if(NON_FOOD_RE.test(name)) continue;
     const mfg = (it && it.mfg) || '';
     if(HV.q && !name.toLowerCase().includes(HV.q) && !(hp.hr||'').toLowerCase().includes(HV.q) && !g.includes(HV.q)) continue;
     all.push({g, hp, ip, it, name, mfg, s});
   }
   all.sort((a,b)=>b.s-a.s || a.name.localeCompare(b.name,'he'));
   const shown = all.slice(0, HV.limit);
-  const meta = `<p class="results-meta">מציג ${shown.length.toLocaleString('he-IL')} מתוך ${all.length.toLocaleString('he-IL')} מוצרים מדורגים במדד הבריאות של אלמוג.</p>`;
+  const ingTotal = ING.data && ING.data.products ? Object.keys(ING.data.products).length : 0;
+  const gapNote = (HV.tier==='all' && !HV.q && ingTotal > all.length) ? ` (מתוך ${ingTotal.toLocaleString('he-IL')} עם רכיבים — היתר ללא ציון תקין או ללא התאמת שם/מחיר)` : '';
+  const meta = `<p class="results-meta">מציג ${shown.length.toLocaleString('he-IL')} מתוך ${all.length.toLocaleString('he-IL')} מוצרים מדורגים במדד הבריאות של אלמוג${gapNote}.</p>`;
   const stores = activeStores();
   box.innerHTML = meta + (shown.length ? shown.map(x=>{
     const h = {score: Math.round(x.s), reason: x.hp.hr || '', flags: Array.isArray(x.hp.hf) ? x.hp.hf : []};
@@ -2262,11 +2277,19 @@ function initLeafletMap(){
   if(!box) return;
   box.innerHTML = '';
   MAP.map = window.L.map(box, {zoomControl:true}).setView([31.8, 34.9], 8);
-  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  const tileLoadEl = document.createElement('div');
+  tileLoadEl.className = 'map-loading-badge';
+  tileLoadEl.textContent = 'טוען מפה...';
+  tileLoadEl.style.display = 'none';
+  box.style.position = 'relative';
+  box.appendChild(tileLoadEl);
+  const tiles = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     keepBuffer: 4,
     attribution: '&copy; OpenStreetMap'
   }).addTo(MAP.map);
+  tiles.on('loading', ()=>{ tileLoadEl.style.display = 'block'; });
+  tiles.on('load', ()=>{ tileLoadEl.style.display = 'none'; });
   MAP.layer = window.L.layerGroup().addTo(MAP.map);
   if(typeof ResizeObserver!=='undefined'){
     const ro = new ResizeObserver(()=>{ if(MAP.map && box.offsetWidth>0 && box.offsetHeight>0) MAP.map.invalidateSize({pan:false}); });
@@ -2327,7 +2350,9 @@ function updateMapView(fit){
   const statusEl = document.getElementById('mapStatus');
   if(statusEl){
     const geoMsg = GEO.err ? ` · ${GEO.err}` : (GEO.pos ? ' · ממוין לפי מרחק ממך' : (wantNear ? ' · לחץ על "📍 לידי" כדי למיין לפי מיקום' : ''));
-    statusEl.textContent = `נמצאו ${list.length} סניפים (${phys.length} מוצגים על המפה)${geoMsg}`;
+    const hiddenCnt = Math.max(0, list.length - phys.length);
+    const hiddenMsg = hiddenCnt ? ` · ${hiddenCnt} אונליין/ללא מיקום במפה` : '';
+    statusEl.textContent = `נמצאו ${list.length} סניפים (${phys.length} מוצגים על המפה${hiddenMsg})${geoMsg}`;
   }
 
   if(MAP.libState==='error'){
