@@ -21,6 +21,7 @@ import gzip
 import html
 import io
 import json
+import os
 import pathlib
 import re
 import sys
@@ -66,8 +67,9 @@ FALLBACK_STORES = {
     "shufersal-300": ("shufersal", "300"),
     "netiv-hachesed-042": ("netiv-hachesed", "042"),
 }
-MAX_ITEMS_PER_PROMO = 3000          # bigger than this is a store-wide promo, not a product promo
+MAX_ITEMS_PER_PROMO = 250           # bigger than this is a store/brand-wide promo, not a product promo
 MAX_RULES_PER_GTIN = 4
+COUPON_TEXT = re.compile(r"קופון|שובר|הנחת\s*קופון", re.I)
 AUDIENCE_ONLY = re.compile(r"תו זהב|מועדון|חברי|גמלא|סטודנט|עובדי|חייל|קשיש|תושב", re.I)  # benefits for a specific audience, not for everyone
 BASKET_CONDITION = re.compile(r"(קני(?:ה|יה)|קניה)\s*מעל|מעל\s*\d+\s*(?:ש\"?ח|₪)|בקנית\s*מעל|מינימום\s*קניה", re.I)
 
@@ -269,8 +271,8 @@ def classify(desc, minq, price, rate):
     return {}
 
 
-def parse(root, today):
-    """-> list of (gtin14, rule dict). Handles both XML layouts (Groups/PromotionItem and flat Item)."""
+def parse(root, today, include_conditional=False):
+    """-> list of (gtin14, rule dict). Skips coupons, club-only, basket-threshold and day-limited promos by default."""
     out = []
     for p in root.iter("Promotion"):
         desc = clean_promo_desc(tx(p, "PromotionDescription"))
@@ -284,7 +286,7 @@ def parse(root, today):
         if active is not None and active.strip() == "0":
             continue
         conds = []
-        if coupon.strip() == "1":
+        if coupon.strip() == "1" or COUPON_TEXT.search(desc):
             conds.append("קופון")
         if not club_ok(p):
             conds.append("חברי מועדון בלבד")
@@ -292,6 +294,8 @@ def parse(root, today):
             conds.append("קהל יעד / מועדון")
         if tx(p, "PromotionDays"):
             conds.append("ימים/שעות מוגדרים")
+        if conds and not include_conditional:
+            continue
         groups = p.findall("./Groups/Group")
         entries = []   # (itemcode, minq, price, rate)
         if groups:
@@ -313,6 +317,8 @@ def parse(root, today):
             minq, price, rate = dec(tx(p, "MinQty")), dec(tx(p, "DiscountedPrice")), dec(tx(p, "DiscountRate"))
             for it in p.findall("./PromotionItems/Item"):
                 entries.append((tx(it, "ItemCode"), minq, price, rate, single))
+        if not include_conditional and any("קנייה מעל" in c or c == "מותנה בסכום קנייה" for c in conds):
+            continue
         if not entries or len(entries) > MAX_ITEMS_PER_PROMO:
             continue
         for code, minq, price, rate, single in entries:
@@ -335,16 +341,16 @@ def shelf_prices(site_id):
     return {str(r[0]).zfill(14): r[3] for r in rows}
 
 
-def build(site_id, root, today, shelf):
+def build(site_id, root, today, shelf, include_conditional=False):
     best = {}
-    for gtin, rule in parse(root, today):
+    for gtin, rule in parse(root, today, include_conditional=include_conditional):
         if gtin not in shelf:
             continue
         price = shelf[gtin]
         if "t" in rule:
             unit = round(rule["t"] / rule["q"])
             if unit >= price:          # not actually cheaper than the shelf price: ignore the numbers
-                rule = {"d": rule["d"], "e": rule["e"]}
+                rule = {k: v for k, v in rule.items() if k in ("d", "e", "c")}
             else:
                 rule["u"] = unit
         elif "pc" in rule:
@@ -374,6 +380,7 @@ def main():
     ap.add_argument("--force", action="store_true", help="re-download promos even if already updated today")
     ap.add_argument("--workers", type=int, default=6, help="max concurrent promo fetches")
     ap.add_argument("--include-disabled", action="store_true", help="include disabled portals")
+    ap.add_argument("--include-conditional", action="store_true", help="include coupon, club-only, basket-threshold and day-limited promos")
     args = ap.parse_args()
     today = today_il()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -410,7 +417,7 @@ def main():
                 with print_lock:
                     print("\n".join(lines), flush=True)
                 return False
-            promos = build(site_id, root, today, shelf)
+            promos = build(site_id, root, today, shelf, include_conditional=args.include_conditional)
             kinds = {"fixed": 0, "percent": 0, "text": 0}
             for rules in promos.values():
                 for r in rules:
@@ -425,8 +432,11 @@ def main():
             payload = {"generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                        "src": name, "today": today, "p": promos}
             if not args.dry:
-                (OUT / f"{site_id}.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-                lines.append(f"[{site_id}] wrote {(OUT / f'{site_id}.json').stat().st_size} bytes")
+                target = OUT / f"{site_id}.json"
+                tmp = OUT / f".{site_id}.json.tmp"
+                tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+                os.replace(tmp, target)
+                lines.append(f"[{site_id}] wrote {target.stat().st_size} bytes")
             with print_lock:
                 print("\n".join(lines), flush=True)
             return True
