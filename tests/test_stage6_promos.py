@@ -59,7 +59,9 @@ class TestPromosFiltering(unittest.TestCase):
         self.assertEqual([g for g, _ in kept], ["07290000000018"])
 
         kept_all = promos.parse(xml, "2026-12-17", include_conditional=True)
-        self.assertEqual(len(kept_all), 6)
+        # Coupons with no numeric discount/price are still dropped even with include_conditional=True
+        self.assertEqual(len(kept_all), 5)
+        self.assertNotIn("07290000000049", [g for g, _ in kept_all])
 
     def test_skips_oversized_promo_list(self):
         items = "".join(f"<Item><ItemCode>{7290000000000 + i}</ItemCode></Item>" for i in range(promos.MAX_ITEMS_PER_PROMO + 1))
