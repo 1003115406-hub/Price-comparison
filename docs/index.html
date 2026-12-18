@@ -225,6 +225,7 @@ body.modal-open .basket-bar{display:none}
 .basket-savings{font-size:.76rem;color:#8a3f1a;margin-top:3px}
 .basket-unc-promo{font-size:.74rem;color:var(--muted);margin-top:2px}
 .bp-nudge{display:block;font-size:.71rem;color:var(--accent);font-weight:600;margin-top:1px}
+.bp-promo-tag{display:inline-block;margin-top:2px;margin-inline-end:4px;font-size:.69rem;font-weight:600;color:#6e4b16;background:#efe0bd;border:1px solid #d9be82;border-radius:6px;padding:1px 6px;line-height:1.35}
 .qty-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .qty-btn{width:30px;height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer}
 .split-card{margin:10px 0 14px;padding:11px 12px;border-radius:12px;border:1px solid var(--brand);background:var(--brand-soft)}
@@ -525,6 +526,20 @@ function isCalcPromoRule(r){
 }
 function hasUncalcPromo(gtin, sid){
   return promoRules(gtin, sid).some(r=>!isCalcPromoRule(r));
+}
+function uncPromoTagsHtml(gtin, sid){
+  const list = promoRules(gtin, sid).filter(r=>!isCalcPromoRule(r));
+  if(!list.length) return '';
+  const tags = list.slice(0,2).map(r=>{
+    const conds = Array.isArray(r.c) ? r.c.filter(Boolean) : [];
+    const desc = fixPromoDesc(r.d || '');
+    const raw = desc || (conds.length ? conds.join(' · ') : 'מבצע נוסף');
+    const shortTxt = raw.length>46 ? raw.slice(0,45).trim() + '…' : raw;
+    const prefix = conds.length ? 'מותנה: ' : 'מבצע: ';
+    return `<span class="bp-promo-tag">${prefix}${esc(shortTxt)}</span>`;
+  });
+  const more = list.length>2 ? `<span class="bp-promo-tag">+${list.length-2}</span>` : '';
+  return `<span style="display:block">${tags.join('')}${more}</span>`;
 }
 function promoNudge(gtin, sid, qty, shelfPrice){
   qty = Math.max(1, Math.floor(Number(qty)||1));
@@ -1521,7 +1536,8 @@ function renderBasketSheet(){
       const rawP = (nowP.get(it.gtin)||{})[String(r.s.id)];
       const ng = !r.stale && rawP!=null ? promoNudge(it.gtin, String(r.s.id), qty, rawP) : null;
       const ngTxt = ng ? `<span class="bp-nudge">הוסף ${ng.need} למבצע ${ng.q} ב-${fmt(ng.t)}</span>` : '';
-      return `<div class="basket-price-row${isMin?' cheapest':''}"><span>${esc(r.s.label)}${isMin?' · הזול ביותר':''}${r.stale?' · ישן':''}${ngTxt}</span><span class="bp-price"><bdi dir="ltr">${fmt(r.c.total)}</bdi>${saveTxt}</span></div>`;
+      const upTag = uncPromoTagsHtml(it.gtin, String(r.s.id));
+      return `<div class="basket-price-row${isMin?' cheapest':''}"><span>${esc(r.s.label)}${isMin?' · הזול ביותר':''}${r.stale?' · ישן':''}${ngTxt}${upTag}</span><span class="bp-price"><bdi dir="ltr">${fmt(r.c.total)}</bdi>${saveTxt}</span></div>`;
     }).join('');
     return `
     <div class="basket-item" data-basket-gtin="${esc(it.gtin)}">
