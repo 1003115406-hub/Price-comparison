@@ -613,5 +613,490 @@
     "lat": 31.761254,
     "lng": 34.664017,
     "quality": "street"
+  },
+  "rami-levy-001": {
+    "lat": 31.749941,
+    "lng": 35.209602,
+    "quality": "street"
+  },
+  "rami-levy-002": {
+    "lat": 31.750981,
+    "lng": 35.215774,
+    "quality": "street"
+  },
+  "rami-levy-003": {
+    "lat": 31.811088,
+    "lng": 35.191602,
+    "quality": "street"
+  },
+  "rami-levy-005": {
+    "lat": 31.751335,
+    "lng": 35.209654,
+    "quality": "street"
+  },
+  "rami-levy-006": {
+    "lat": 31.802886,
+    "lng": 35.252617,
+    "quality": "city"
+  },
+  "rami-levy-007": {
+    "lat": 31.792913,
+    "lng": 35.14457,
+    "quality": "street"
+  },
+  "rami-levy-008": {
+    "lat": 32.326629,
+    "lng": 34.857538,
+    "quality": "city"
+  },
+  "rami-levy-009": {
+    "lat": 31.773949,
+    "lng": 34.666455,
+    "quality": "street"
+  },
+  "rami-levy-010": {
+    "lat": 31.920561,
+    "lng": 35.017319,
+    "quality": "city"
+  },
+  "rami-levy-011": {
+    "lat": 32.607559,
+    "lng": 35.289086,
+    "quality": "city"
+  },
+  "rami-levy-012": {
+    "lat": 31.716315,
+    "lng": 35.120091,
+    "quality": "city"
+  },
+  "rami-levy-013": {
+    "lat": 31.786034,
+    "lng": 35.18737,
+    "quality": "street"
+  },
+  "rami-levy-014": {
+    "lat": 32.784673,
+    "lng": 35.497462,
+    "quality": "street"
+  },
+  "rami-levy-015": {
+    "lat": 32.767193,
+    "lng": 35.05084,
+    "quality": "street"
+  },
+  "rami-levy-016": {
+    "lat": 32.101521,
+    "lng": 34.830848,
+    "quality": "rooftop"
+  },
+  "rami-levy-017": {
+    "lat": 32.108915,
+    "lng": 34.953474,
+    "quality": "rooftop"
+  },
+  "rami-levy-019": {
+    "lat": 32.818155,
+    "lng": 35.05546,
+    "quality": "street"
+  },
+  "rami-levy-020": {
+    "lat": 32.56939,
+    "lng": 34.9335,
+    "quality": "rooftop"
+  },
+  "rami-levy-022": {
+    "lat": 31.787767,
+    "lng": 35.18567,
+    "quality": "street"
+  },
+  "rami-levy-023": {
+    "lat": 32.054582,
+    "lng": 34.790191,
+    "quality": "city"
+  },
+  "rami-levy-024": {
+    "lat": 32.291251,
+    "lng": 34.862056,
+    "quality": "street"
+  },
+  "rami-levy-025": {
+    "lat": 31.908574,
+    "lng": 35.00693,
+    "quality": "city"
+  },
+  "rami-levy-026": {
+    "lat": 31.81367,
+    "lng": 34.660386,
+    "quality": "street"
+  },
+  "rami-levy-027": {
+    "lat": 31.232901,
+    "lng": 34.797124,
+    "quality": "rooftop"
+  },
+  "rami-levy-028": {
+    "lat": 32.895957,
+    "lng": 35.090836,
+    "quality": "rooftop"
+  },
+  "rami-levy-029": {
+    "lat": 32.489529,
+    "lng": 34.973448,
+    "quality": "street"
+  },
+  "rami-levy-030": {
+    "lat": 32.273649,
+    "lng": 34.919607,
+    "quality": "street"
+  },
+  "rami-levy-031": {
+    "lat": 31.417088,
+    "lng": 34.615536,
+    "quality": "rooftop"
+  },
+  "rami-levy-032": {
+    "lat": 33.032904,
+    "lng": 35.103586,
+    "quality": "rooftop"
+  },
+  "rami-levy-033": {
+    "lat": 32.177347,
+    "lng": 34.907459,
+    "quality": "city"
+  },
+  "rami-levy-035": {
+    "lat": 31.633915,
+    "lng": 34.558541,
+    "quality": "street"
+  },
+  "rami-levy-036": {
+    "lat": 32.923471,
+    "lng": 35.307969,
+    "quality": "rooftop"
+  },
+  "rami-levy-037": {
+    "lat": 32.312866,
+    "lng": 34.870255,
+    "quality": "street"
+  },
+  "rami-levy-038": {
+    "lat": 33.216918,
+    "lng": 35.587546,
+    "quality": "rooftop"
+  },
+  "rami-levy-040": {
+    "lat": 31.885742,
+    "lng": 34.73404,
+    "quality": "rooftop"
+  },
+  "rami-levy-041": {
+    "lat": 31.89555,
+    "lng": 34.790255,
+    "quality": "street"
+  },
+  "rami-levy-042": {
+    "lat": 31.945408,
+    "lng": 34.89163,
+    "quality": "rooftop"
+  },
+  "rami-levy-043": {
+    "lat": 31.98478,
+    "lng": 34.769275,
+    "quality": "rooftop"
+  },
+  "rami-levy-044": {
+    "lat": 32.443736,
+    "lng": 34.894271,
+    "quality": "street"
+  },
+  "rami-levy-045": {
+    "lat": 32.005564,
+    "lng": 34.747903,
+    "quality": "street"
+  },
+  "rami-levy-046": {
+    "lat": 32.194163,
+    "lng": 34.880735,
+    "quality": "street"
+  },
+  "rami-levy-048": {
+    "lat": 31.778847,
+    "lng": 35.225786,
+    "quality": "city"
+  },
+  "rami-levy-049": {
+    "lat": 31.755974,
+    "lng": 34.984105,
+    "quality": "street"
+  },
+  "rami-levy-050": {
+    "lat": 32.024538,
+    "lng": 34.798808,
+    "quality": "street"
+  },
+  "rami-levy-053": {
+    "lat": 31.790105,
+    "lng": 35.203287,
+    "quality": "city"
+  },
+  "rami-levy-054": {
+    "lat": 31.60393,
+    "lng": 34.772292,
+    "quality": "rooftop"
+  },
+  "rami-levy-055": {
+    "lat": 32.118723,
+    "lng": 34.829821,
+    "quality": "street"
+  },
+  "rami-levy-056": {
+    "lat": 31.665319,
+    "lng": 34.565044,
+    "quality": "city"
+  },
+  "rami-levy-057": {
+    "lat": 32.790375,
+    "lng": 34.965126,
+    "quality": "street"
+  },
+  "rami-levy-058": {
+    "lat": 32.433634,
+    "lng": 34.924936,
+    "quality": "rooftop"
+  },
+  "rami-levy-059": {
+    "lat": 31.926305,
+    "lng": 34.877153,
+    "quality": "rooftop"
+  },
+  "rami-levy-061": {
+    "lat": 31.62902,
+    "lng": 34.772428,
+    "quality": "street"
+  },
+  "rami-levy-062": {
+    "lat": 32.841996,
+    "lng": 35.067021,
+    "quality": "street"
+  },
+  "rami-levy-063": {
+    "lat": 31.238529,
+    "lng": 34.795441,
+    "quality": "street"
+  },
+  "rami-levy-064": {
+    "lat": 32.576556,
+    "lng": 34.946148,
+    "quality": "rooftop"
+  },
+  "rami-levy-066": {
+    "lat": 32.701998,
+    "lng": 35.270315,
+    "quality": "street"
+  },
+  "rami-levy-068": {
+    "lat": 32.328618,
+    "lng": 34.856625,
+    "quality": "city"
+  },
+  "rami-levy-069": {
+    "lat": 31.29659,
+    "lng": 34.618234,
+    "quality": "street"
+  },
+  "rami-levy-070": {
+    "lat": 31.526474,
+    "lng": 34.59697,
+    "quality": "city"
+  },
+  "rami-levy-071": {
+    "lat": 31.708791,
+    "lng": 34.993573,
+    "quality": "rooftop"
+  },
+  "rami-levy-074": {
+    "lat": 31.749858,
+    "lng": 35.209484,
+    "quality": "rooftop"
+  },
+  "rami-levy-203": {
+    "lat": 29.569155,
+    "lng": 34.961579,
+    "quality": "street"
+  },
+  "rami-levy-700": {
+    "lat": 31.833383,
+    "lng": 35.234467,
+    "quality": "street"
+  },
+  "rami-levy-703": {
+    "lat": 31.778847,
+    "lng": 35.225786,
+    "quality": "city"
+  },
+  "rami-levy-704": {
+    "lat": 31.746214,
+    "lng": 34.988683,
+    "quality": "city"
+  },
+  "rami-levy-705": {
+    "lat": 31.778847,
+    "lng": 35.225786,
+    "quality": "city"
+  },
+  "rami-levy-706": {
+    "lat": 31.74996,
+    "lng": 35.23722,
+    "quality": "street"
+  },
+  "rami-levy-708": {
+    "lat": 32.027004,
+    "lng": 34.86299,
+    "quality": "city"
+  },
+  "rami-levy-709": {
+    "lat": 31.797731,
+    "lng": 34.652992,
+    "quality": "city"
+  },
+  "rami-levy-710": {
+    "lat": 31.669706,
+    "lng": 34.582267,
+    "quality": "rooftop"
+  },
+  "rami-levy-711": {
+    "lat": 31.254568,
+    "lng": 34.797575,
+    "quality": "street"
+  },
+  "rami-levy-712": {
+    "lat": 32.073974,
+    "lng": 34.853446,
+    "quality": "street"
+  },
+  "rami-levy-713": {
+    "lat": 32.075097,
+    "lng": 34.818441,
+    "quality": "rooftop"
+  },
+  "rami-levy-714": {
+    "lat": 32.160894,
+    "lng": 34.904076,
+    "quality": "street"
+  },
+  "rami-levy-715": {
+    "lat": 32.166966,
+    "lng": 34.846379,
+    "quality": "street"
+  },
+  "rami-levy-716": {
+    "lat": 32.437329,
+    "lng": 34.918949,
+    "quality": "street"
+  },
+  "rami-levy-717": {
+    "lat": 32.455507,
+    "lng": 34.905234,
+    "quality": "rooftop"
+  },
+  "rami-levy-718": {
+    "lat": 32.022349,
+    "lng": 34.778351,
+    "quality": "rooftop"
+  },
+  "rami-levy-719": {
+    "lat": 32.173907,
+    "lng": 34.907892,
+    "quality": "rooftop"
+  },
+  "rami-levy-720": {
+    "lat": 32.308881,
+    "lng": 34.878056,
+    "quality": "street"
+  },
+  "rami-levy-721": {
+    "lat": 32.338844,
+    "lng": 34.859302,
+    "quality": "street"
+  },
+  "rami-levy-722": {
+    "lat": 32.619884,
+    "lng": 35.28916,
+    "quality": "street"
+  },
+  "rami-levy-723": {
+    "lat": 32.306272,
+    "lng": 34.907972,
+    "quality": "street"
+  },
+  "rami-levy-724": {
+    "lat": 32.09332,
+    "lng": 34.865512,
+    "quality": "rooftop"
+  },
+  "rami-levy-725": {
+    "lat": 32.091241,
+    "lng": 34.887119,
+    "quality": "rooftop"
+  },
+  "rami-levy-726": {
+    "lat": 32.075897,
+    "lng": 34.885085,
+    "quality": "rooftop"
+  },
+  "rami-levy-727": {
+    "lat": 32.825021,
+    "lng": 35.079888,
+    "quality": "street"
+  },
+  "rami-levy-728": {
+    "lat": 32.084594,
+    "lng": 34.968493,
+    "quality": "street"
+  },
+  "rami-levy-729": {
+    "lat": 31.975695,
+    "lng": 34.774175,
+    "quality": "rooftop"
+  },
+  "rami-levy-730": {
+    "lat": 31.963361,
+    "lng": 34.801426,
+    "quality": "rooftop"
+  },
+  "rami-levy-731": {
+    "lat": 32.085712,
+    "lng": 34.810324,
+    "quality": "street"
+  },
+  "rami-levy-732": {
+    "lat": 32.182593,
+    "lng": 34.865522,
+    "quality": "street"
+  },
+  "rami-levy-733": {
+    "lat": 32.076338,
+    "lng": 34.76788,
+    "quality": "street"
+  },
+  "rami-levy-734": {
+    "lat": 32.07898,
+    "lng": 34.774362,
+    "quality": "street"
+  },
+  "rami-levy-735": {
+    "lat": 32.069111,
+    "lng": 34.786789,
+    "quality": "rooftop"
+  },
+  "rami-levy-736": {
+    "lat": 32.054677,
+    "lng": 34.772314,
+    "quality": "street"
+  },
+  "rami-levy-737": {
+    "lat": 32.087443,
+    "lng": 34.773391,
+    "quality": "street"
   }
 }
