@@ -300,6 +300,13 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
 .map-pin.sel{background:var(--brand)}
 .map-pin.unsel{background:var(--accent)}
 .map-pin.stale{background:#8c8273}
+.map-pin-logo{position:relative;width:36px;height:36px;border-radius:50%;background:#fff;border:2.5px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:3px;box-sizing:border-box}
+.map-pin-logo.sel{border:3px solid var(--brand);box-shadow:0 0 0 2px #fff,0 3px 10px rgba(0,0,0,.4)}
+.map-pin-logo.stale{border-color:#8c8273;opacity:.72}
+.map-pin-logo img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.map-pin-logo .pin-fb{font-size:11px;font-weight:800;color:var(--accent);line-height:1}
+.map-pin-logo.sel .pin-fb{color:var(--brand)}
+.map-pin-logo .pin-chk{position:absolute;top:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:var(--brand);color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;line-height:1}
 .map-user-dot{width:14px;height:14px;border-radius:50%;background:#1e6de8;border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(30,109,232,.25)}
 .leaflet-popup-content{font-family:var(--font);direction:rtl;text-align:right;margin:10px 12px;min-width:190px}
 
@@ -2374,10 +2381,23 @@ function updateMapView(fit){
         const cls = on ? 'sel' : (st ? 'stale' : 'unsel');
         const txt = on ? '✓' : '●';
         const pinLabel = `${s.label}${on ? ' (פעיל)' : st ? ' (לא עדכני)' : ''}`;
+        const CHAIN_LOGOS = {
+          'shufersal':'./img/chains/shufersal.svg',
+          'rami-levy':'./img/chains/rami-levy.png',
+          'osher-ad':'./img/chains/osher-ad.png',
+          'mahsanei-hashuk':'./img/chains/mahsanei-hashuk.png',
+          'carrefour':'./img/chains/carrefour.png',
+          'freshmarket':'./img/chains/freshmarket.png',
+          'netiv-hachesed':'./img/chains/netiv-hachesed.png'
+        };
+        const logoUrl = CHAIN_LOGOS[String(s.chain||'')] || '';
+        const pinHtml = logoUrl
+          ? `<div class="map-pin-logo ${cls}" role="img" aria-label="${esc(pinLabel)}"><img src="${esc(logoUrl)}" alt="" loading="lazy" onerror="this.remove();this.parentNode.insertAdjacentHTML('beforeend','<span class=pin-fb>${txt}</span>')">${on?'<span class="pin-chk">✓</span>':''}</div>`
+          : `<div class="map-pin ${cls}" role="img" aria-label="${esc(pinLabel)}"><span>${txt}</span></div>`;
         const icon = window.L.divIcon({
           className:'map-pin-wrap',
-          html:`<div class="map-pin ${cls}" role="img" aria-label="${esc(pinLabel)}"><span>${txt}</span></div>`,
-          iconSize:[28,28], iconAnchor:[14,28], popupAnchor:[0,-26]
+          html:pinHtml,
+          iconSize:logoUrl?[36,36]:[28,28], iconAnchor:logoUrl?[18,18]:[14,28], popupAnchor:[0,logoUrl?-20:-26]
         });
         const m = window.L.marker([s.lat, s.lng], {icon, title:pinLabel, alt:pinLabel}).bindTooltip(esc(s.label), {direction:'top', offset:[0,-24]}).bindPopup(mapPopupHtml(s)).addTo(MAP.layer);
         MAP.markers.set(id, m);
