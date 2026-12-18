@@ -233,7 +233,7 @@ body.modal-open .basket-bar{display:none}
 .alt-health{margin-top:3px}
 .basket-savings{font-size:.76rem;color:#8a3f1a;margin-top:3px}
 .basket-unc-promo{font-size:.74rem;color:var(--muted);margin-top:2px}
-.bp-nudge{display:block;font-size:.71rem;color:var(--accent);font-weight:600;margin-top:1px}
+.bp-nudge-btn{display:inline-block;margin-top:2px;padding:1px 7px;border:1px solid var(--accent);border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:.71rem;font-weight:700;font-family:inherit;cursor:pointer;line-height:1.35}
 .bp-promo-tag{display:inline-block;margin-top:2px;margin-inline-end:4px;font-size:.69rem;font-weight:600;color:#6e4b16;background:#efe0bd;border:1px solid #d9be82;border-radius:6px;padding:1px 6px;line-height:1.35}
 .qty-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .qty-btn{width:30px;height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer}
@@ -1241,13 +1241,25 @@ function buildBasketShareUrl(){
   try{
     if(typeof location==='undefined' || !location.origin || location.origin==='null') return '';
     const enc = items.map(it=>encodeURIComponent(it.gtin)+':'+(Math.max(1,Math.min(99,Math.floor(it.qty||1))))).join(',');
-    return location.origin + location.pathname + '#basket=' + enc;
+    const stIds = activeStores().map(s=>encodeURIComponent(String(s.id))).join(',');
+    return location.origin + location.pathname + '#basket=' + enc + (stIds ? '&stores=' + stIds : '');
   }catch{ return ''; }
 }
 function importBasketFromHash(){
   if(typeof location==='undefined' || !location.hash || !location.hash.startsWith('#basket=')) return false;
-  const raw = location.hash.slice('#basket='.length);
-  const parts = raw.split(',').filter(Boolean);
+  const body = location.hash.slice('#basket='.length);
+  const [rawBasket, ...rest] = body.split('&');
+  const storesParam = rest.find(x=>x.startsWith('stores='));
+  if(storesParam && typeof STORES!=='undefined' && Array.isArray(STORES) && STORES.length){
+    const want = storesParam.slice('stores='.length).split(',').map(s=>decodeURIComponent(s||'').trim()).filter(Boolean);
+    const known = new Set(STORES.map(s=>String(s.id)));
+    const valid = want.filter(id=>known.has(id)).slice(0, MAX_ACTIVE);
+    if(valid.length && typeof SELECTED_STORES!=='undefined'){
+      SELECTED_STORES = new Set(valid);
+      try{ localStorage.setItem(STORES_KEY, JSON.stringify([...SELECTED_STORES])); }catch{}
+    }
+  }
+  const parts = (rawBasket||'').split(',').filter(Boolean);
   if(!parts.length) return false;
   const b = loadBasket();
   let added = 0;
@@ -1619,7 +1631,7 @@ function renderBasketSheet(){
       const saveTxt = r.c.saving>0 ? ` <span class="bp-save">(במקום ${fmt(r.c.shelfTotal)})</span>` : '';
       const rawP = (nowP.get(it.gtin)||{})[String(r.s.id)];
       const ng = !r.stale && rawP!=null ? promoNudge(it.gtin, String(r.s.id), qty, rawP) : null;
-      const ngTxt = ng ? `<span class="bp-nudge">הוסף ${ng.need} למבצע ${ng.q} ב-${fmt(ng.t)}</span>` : '';
+      const ngTxt = ng ? `<button type="button" class="bp-nudge-btn" onclick="changeQty('${esc(it.gtin)}',${ng.need})">+ הוסף ${ng.need} למבצע ${ng.q} ב-${fmt(ng.t)}</button>` : '';
       const upTag = uncPromoTagsHtml(it.gtin, String(r.s.id));
       return `<div class="basket-price-row${isMin?' cheapest':''}"><span>${esc(r.s.label)}${isMin?' · הזול ביותר':''}${r.stale?' · ישן':''}${ngTxt}${upTag}</span><span class="bp-price"><bdi dir="ltr">${fmt(r.c.total)}</bdi>${saveTxt}</span></div>`;
     }).join('');
@@ -1917,20 +1929,26 @@ function altPanel(src){
   const sb = bestPrice(src, sids), sup = unitPrice(src, sids);
   const basket = loadBasket();
   const all = altList(src).filter(r=>!basket[r.it.gtin]);
+  const srcHealth = healthFor(src.gtin);
+  const srcHScore = srcHealth && Number.isFinite(srcHealth.score) ? srcHealth.score : null;
   const list = ALT.mode==='cheap'
     ? all.filter(r=>r.pct!=null && r.pct<-0.005 && r.score>=SIM_CHEAP && r.ratio!=null && r.ratio<=SIM_CHEAP_RATIO).sort((a,b)=>a.pct-b.pct || b.score-a.score)
-    : all;
+    : ALT.mode==='health'
+      ? all.map(r=>({r, ah:healthFor(r.it.gtin)})).filter(x=>x.ah && Number.isFinite(x.ah.score) && (srcHScore!=null ? x.ah.score>srcHScore : x.ah.score>=7)).sort((a,b)=>b.ah.score-a.ah.score || b.r.score-a.r.score).map(x=>x.r)
+      : all;
   const shown = list.slice(0, ALT.limit);
   const head = `<div class="alt-head">חלופות ל${esc(src.name)}</div>
     <div class="alt-meta" style="margin:-4px 0 8px">בסל: ${sb?esc(storeLabelOf(sb.sid))+' '+fmt(sb.price):''}${sup?' · '+fmt(sup.v)+' '+upLabel(sup.fam):' · גודל האריזה לא ידוע, אין השוואה ליחידת מידה'}</div>
-    <div class="alt-modes"><button type="button" class="${ALT.mode==='sim'?'on':''}" onclick="setAltMode('sim')">הכי דומים</button><button type="button" class="${ALT.mode==='cheap'?'on':''}" onclick="setAltMode('cheap')">זולים יותר ליחידת מידה</button></div>`;
+    <div class="alt-modes"><button type="button" class="${ALT.mode==='sim'?'on':''}" onclick="setAltMode('sim')">הכי דומים</button><button type="button" class="${ALT.mode==='cheap'?'on':''}" onclick="setAltMode('cheap')">זולים יותר ליחידת מידה</button><button type="button" class="${ALT.mode==='health'?'on':''}" onclick="setAltMode('health')">בריאים יותר</button></div>`;
   const sgi = simGuard(src).baby;
   const note = sgi && sgi.kind==='formula' ? '<div class="alt-meta" style="margin:0 0 8px">מוצגים רק תחליפי חלב מאותו שלב ומאותו סוג. לפני החלפת תחליף חלב מומלץ להתייעץ עם טיפת חלב או רופא ילדים.</div>' : '';
   if(!shown.length){
     const babyUnknown = sgi && sgi.stage===null;
     return `<div class="alt-panel">${head}${note}<div class="empty-box" style="padding:14px 10px">${babyUnknown ? 'לא ידוע שלב המוצר, ולכן לא מוצעות חלופות.' : ALT.mode==='cheap'
       ? (sup ? 'לא נמצאו חלופות קרובות וזולות יותר ליחידת מידה.' : 'אין גודל מוכר למוצר שבסל, ולכן אי אפשר לחפש חלופה זולה ליחידת מידה.')
-      : 'לא נמצאו חלופות דומות בסניפים שנבחרו.'}</div></div>`;
+      : ALT.mode==='health'
+        ? 'לא נמצאו חלופות בריאות יותר לפי מדד אלמוג בסניפים שנבחרו.'
+        : 'לא נמצאו חלופות דומות בסניפים שנבחרו.'}</div></div>`;
   }
   const rows = shown.map(r=>{
     const it = r.it, inB = Boolean(basket[it.gtin]);
@@ -2977,8 +2995,7 @@ clrBtn.addEventListener('click',()=>{
 
 if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('storage',e=>{ if(e.key===BASKET_KEY || e.key===null){ _basketMem=null; syncBasketUI(); if(modal && modal.classList.contains('open')) renderBasketSheet(); } });
 if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('hashchange',()=>{ if((location.hash||'').startsWith('#basket=')){ importBasketFromHash(); return; } const h=(location.hash||'').toLowerCase().replace(/\/+$/,''); setView(h==='#compare'?'compare':(h==='#ingredients'?'ing':(h==='#map'?'map':(h==='#health'?'health':'search')))); });
-init();
-importBasketFromHash();
+init().finally(()=>{ if(importBasketFromHash()) return; if(modal && modal.classList.contains('open')) renderBasketSheet(); });
 </script>
 </body>
 </html>
