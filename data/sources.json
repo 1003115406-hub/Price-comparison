@@ -6,7 +6,8 @@
     "address": "הרצל 28",
     "city": "פתח תקווה",
     "glob": "data/raw/carrefour/407/PriceFull*.gz",
-    "note": "שיוך לסניף 407 לפי בחירת הסניף באתר ואישור המשתמש. בקובץ שהועלה מופיע XML StoreID=117; הטעינה תחת 407 היא override מפורש של שיוך המקור, ולא אימות של StoreID פנימי."
+    "note": "שיוך לסניף 407 לפי בחירת הסניף באתר ואישור המשתמש. בקובץ שהועלה מופיע XML StoreID=117; הטעינה תחת 407 היא override מפורש של שיוך המקור, ולא אימות של StoreID פנימי.",
+    "allow_store_mismatch": true
   },
   {
     "chain": "shufersal",

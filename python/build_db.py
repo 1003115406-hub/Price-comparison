@@ -25,7 +25,7 @@ def main():
                 print("SKIP (no file yet):", s["glob"]); continue
             subprocess.run([sys.executable, str(ROOT / "python" / "load_portal_file.py"), f,
                             "--chain", s["chain"], "--store-id", s["store_id"], "--name", s["name"],
-                            "--address", s["address"], "--city", s["city"], "--db", str(tmp_db)] + (["--keep-names"] if s.get("keep_names") else []), check=True)
+                            "--address", s["address"], "--city", s["city"], "--db", str(tmp_db)] + (["--keep-names"] if s.get("keep_names") else []) + (["--allow-store-mismatch"] if s.get("allow_store_mismatch") else []), check=True)
             loaded += 1
         if loaded == 0:
             raise RuntimeError("No source files loaded; refusing to replace prices.db")
