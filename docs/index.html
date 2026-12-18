@@ -223,6 +223,8 @@ body.modal-open .basket-bar{display:none}
 .basket-undo.show{display:flex}
 .basket-undo button{border:1px solid #c9bb9d;background:transparent;color:#fbf5e6;border-radius:8px;padding:4px 10px;font-size:.78rem;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
 .basket-savings{font-size:.76rem;color:#8a3f1a;margin-top:3px}
+.basket-unc-promo{font-size:.74rem;color:var(--muted);margin-top:2px}
+.bp-nudge{display:block;font-size:.71rem;color:var(--accent);font-weight:600;margin-top:1px}
 .qty-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .qty-btn{width:30px;height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer}
 .split-card{margin:10px 0 14px;padding:11px 12px;border-radius:12px;border:1px solid var(--brand);background:var(--brand-soft)}
@@ -511,6 +513,32 @@ function promoCost(gtin, sid, qty, shelfPrice){
     }
     if(candidate!==null && candidate<best.total){
       best = {total:candidate, shelfTotal, saving:shelfTotal-candidate, rule:r};
+    }
+  }
+  return best;
+}
+function isCalcPromoRule(r){
+  if(Array.isArray(r.c) && r.c.length) return false;
+  const q = Number(r.q), t = Number(r.t), u = Number(r.u), pc = Number(r.pc);
+  return (Number.isInteger(q) && q>=1 && q<=50 && Number.isFinite(t) && t>=0)
+      || (Number.isFinite(pc) && pc>0 && pc<=100 && Number.isFinite(u) && u>=0);
+}
+function hasUncalcPromo(gtin, sid){
+  return promoRules(gtin, sid).some(r=>!isCalcPromoRule(r));
+}
+function promoNudge(gtin, sid, qty, shelfPrice){
+  qty = Math.max(1, Math.floor(Number(qty)||1));
+  shelfPrice = Math.max(0, Math.round(Number(shelfPrice)||0));
+  let best = null;
+  for(const r of promoRules(gtin, sid)){
+    if(Array.isArray(r.c) && r.c.length) continue;
+    const q = Number(r.q), t = Number(r.t);
+    if(Number.isInteger(q) && q>qty && q<=12 && Number.isFinite(t) && t>=0 && t < shelfPrice*q){
+      const rem = qty % q;
+      const need = rem ? q - rem : 0;
+      if(need > 0 && (!best || need < best.need)){
+        best = {need, q, t};
+      }
     }
   }
   return best;
@@ -1175,6 +1203,7 @@ function toggleBasketItem(gtin){
   }
   saveBasket(b);
   syncBasketUI();
+  if(modal && modal.classList.contains('open')) renderBasketSheet();
 }
 function changeQty(gtin, d){
   const b = loadBasket();
@@ -1202,10 +1231,11 @@ function computeStoreTotals(basket){
   return stores.map(s=>{
     const avail = items.filter(it=>price(it,s)!=null);
     const missingItems = items.filter(it=>price(it,s)==null);
+    const uncPromoCount = avail.filter(it=>hasUncalcPromo(it.gtin, String(s.id))).length;
     const all=sum(avail,s), common=sum(shared,s);
     return {id:s.id, label:s.label, stale:isStaleExcluded(s), total:all.total, shelfTotal:all.shelf, savings:all.savings,
             avail:avail.length, count:items.length, common:common.total, commonShelf:common.shelf,
-            commonSavings:common.savings, shared:shared.length, missing:missingItems.length, missingItems};
+            commonSavings:common.savings, shared:shared.length, missing:missingItems.length, missingItems, uncPromoCount};
   });
 }
 function computeBestSplit(basket){
@@ -1430,6 +1460,7 @@ function renderBasketSheet(){
         <div style="font-size:.76rem;color:var(--muted)">${t.count===1?`${t.avail} מתוך 1 זמין`:`${t.avail} מתוך ${t.count} מוצרים זמינים`}</div>
         ${missingHtml(t)}
         ${t.savings>0?`<div class="basket-savings">מחיר מדף ${fmt(t.shelfTotal)} · חיסכון ממבצעים ${fmt(t.savings)}</div>`:''}
+        ${t.uncPromoCount>0?`<div class="basket-unc-promo">${t.uncPromoCount===1?'מוצר 1 עם מבצע שלא נכנס לסכום (מותנה/טקסט)':`${t.uncPromoCount} מוצרים עם מבצע שלא נכנס לסכום (מותנה/טקסט)`}</div>`:''}
         ${(totals.length>1 && sh>0 && sh<t.avail)?`<div style="font-size:.76rem;color:var(--muted)">${sh===1?'על המוצר המשותף':`על ${sh} המשותפים`}: ${fmt(t.common)}${t.commonSavings>0?` (חיסכון ${fmt(t.commonSavings)})`:''}</div>`:''}
       </div>
       <div style="text-align:left;flex-shrink:0">
@@ -1487,7 +1518,10 @@ function renderBasketSheet(){
       }
       const isMin = minTotal!=null && !r.stale && r.c.total===minTotal;
       const saveTxt = r.c.saving>0 ? ` <span class="bp-save">(במקום ${fmt(r.c.shelfTotal)})</span>` : '';
-      return `<div class="basket-price-row${isMin?' cheapest':''}"><span>${esc(r.s.label)}${isMin?' · הזול ביותר':''}${r.stale?' · ישן':''}</span><span class="bp-price"><bdi dir="ltr">${fmt(r.c.total)}</bdi>${saveTxt}</span></div>`;
+      const rawP = (nowP.get(it.gtin)||{})[String(r.s.id)];
+      const ng = !r.stale && rawP!=null ? promoNudge(it.gtin, String(r.s.id), qty, rawP) : null;
+      const ngTxt = ng ? `<span class="bp-nudge">הוסף ${ng.need} למבצע ${ng.q} ב-${fmt(ng.t)}</span>` : '';
+      return `<div class="basket-price-row${isMin?' cheapest':''}"><span>${esc(r.s.label)}${isMin?' · הזול ביותר':''}${r.stale?' · ישן':''}${ngTxt}</span><span class="bp-price"><bdi dir="ltr">${fmt(r.c.total)}</bdi>${saveTxt}</span></div>`;
     }).join('');
     return `
     <div class="basket-item" data-basket-gtin="${esc(it.gtin)}">
