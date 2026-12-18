@@ -225,7 +225,20 @@ body.modal-open .basket-bar{display:none}
 .basket-savings{font-size:.76rem;color:#8a3f1a;margin-top:3px}
 .qty-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .qty-btn{width:30px;height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer}
-.clear-basket-btn{margin-top:12px;width:100%;padding:10px;border:1px solid #e3b4a4;background:#fbebe4;color:var(--diff-ink);border-radius:12px;font-weight:700;font-family:inherit;cursor:pointer}
+.split-card{margin:10px 0 14px;padding:11px 12px;border-radius:12px;border:1px solid var(--brand);background:var(--brand-soft)}
+.split-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.split-title{font-weight:800;font-size:.9rem;color:var(--brand-dark)}
+.split-badge{font-size:.72rem;font-weight:700;background:var(--brand);color:#fff;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.split-groups{display:flex;flex-direction:column;gap:6px}
+.split-group{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:.82rem}
+.split-group-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.split-group-items{margin-top:4px;font-size:.75rem;color:var(--muted);line-height:1.45}
+.split-group details summary{cursor:pointer;font-size:.75rem;color:var(--brand-dark);font-weight:700;margin-top:3px}
+.split-missing{margin-top:6px;font-size:.75rem;color:var(--diff-ink)}
+.basket-share-row{display:flex;gap:8px;margin-top:12px}
+.share-wa-btn{flex:1;padding:10px 12px;border:0;background:var(--brand);color:#fff;border-radius:12px;font-weight:700;font-size:.88rem;font-family:inherit;cursor:pointer}
+.copy-list-btn{padding:10px 14px;border:1px solid var(--line);background:#f7f0e0;color:var(--ink);border-radius:12px;font-weight:700;font-size:.84rem;font-family:inherit;cursor:pointer;white-space:nowrap}
+.clear-basket-btn{margin-top:8px;width:100%;padding:10px;border:1px solid #e3b4a4;background:#fbebe4;color:var(--diff-ink);border-radius:12px;font-weight:700;font-family:inherit;cursor:pointer}
 .alt-link{border:0;background:none;color:var(--accent);font-weight:700;font-size:.8rem;font-family:inherit;padding:2px 0;cursor:pointer}
 .alt-panel{background:#f7f0e0;border:1px solid var(--line);border-radius:14px;padding:10px;margin:2px 0 10px}
 .alt-head{font-size:.84rem;font-weight:700;margin-bottom:8px}
@@ -418,7 +431,12 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
     <div class="sheet-body">
       <div class="basket-undo" id="basketUndo" role="status" aria-live="polite"></div>
       <div class="basket-totals" id="basketTotals"></div>
+      <div id="basketSplit"></div>
       <div id="basketItemsList"></div>
+      <div class="basket-share-row" id="basketShareRow" style="display:none">
+        <button type="button" class="share-wa-btn" id="shareWaBtn" onclick="shareBasketWhatsApp()">שתף רשימה בוואטסאפ</button>
+        <button type="button" class="copy-list-btn" id="copyListBtn" onclick="copyBasketList()">העתק</button>
+      </div>
       <button type="button" class="clear-basket-btn" id="clearBasketBtn">נקה את כל הסל</button>
     </div>
   </div>
@@ -1190,6 +1208,101 @@ function computeStoreTotals(basket){
             commonSavings:common.savings, shared:shared.length, missing:missingItems.length, missingItems};
   });
 }
+function computeBestSplit(basket){
+  const items = Object.values(basket);
+  const elig = activeStores().filter(s=>!isStaleExcluded(s));
+  if(items.length<2 || elig.length<2) return null;
+  const now = new Map(ALL_ITEMS.map(x=>[x.gtin,x.prices]));
+  const costAt = (it,s)=>{
+    const p = (now.get(it.gtin)||{})[String(s.id)];
+    if(p==null) return null;
+    return promoCost(it.gtin,String(s.id),it.qty||1,p);
+  };
+  let best = null;
+  for(let i=0;i<elig.length;i++){
+    for(let j=i+1;j<elig.length;j++){
+      const sA = elig[i], sB = elig[j];
+      const gA = [], gB = [], missing = [];
+      let totA = 0, totB = 0;
+      for(const it of items){
+        const cA = costAt(it,sA), cB = costAt(it,sB);
+        if(!cA && !cB){ missing.push(it); continue; }
+        if(cA && (!cB || cA.total < cB.total || (cA.total===cB.total && gA.length<=gB.length))){
+          gA.push({it, c:cA}); totA += cA.total;
+        }else{
+          gB.push({it, c:cB}); totB += cB.total;
+        }
+      }
+      if(!gA.length || !gB.length) continue;
+      const covered = gA.length + gB.length;
+      const total = totA + totB;
+      if(!best || covered > best.covered || (covered===best.covered && total < best.total)){
+        best = {
+          covered, total, missing,
+          groups: [
+            {store:sA, items:gA, subtotal:totA},
+            {store:sB, items:gB, subtotal:totB}
+          ].sort((a,b)=>b.items.length-a.items.length)
+        };
+      }
+    }
+  }
+  if(!best) return null;
+  const singles = computeStoreTotals(basket).filter(t=>!t.stale);
+  singles.sort((a,b)=>b.avail-a.avail || a.total-b.total);
+  const bestSingle = singles[0];
+  if(!bestSingle) return null;
+  const extraCovered = best.covered - bestSingle.avail;
+  const saving = best.covered===bestSingle.avail ? bestSingle.total - best.total : 0;
+  if(extraCovered > 0 || saving > 0){
+    return {...best, bestSingle, extraCovered, saving};
+  }
+  return null;
+}
+function buildBasketShareText(){
+  const b = loadBasket();
+  const items = Object.values(b);
+  if(!items.length) return '';
+  const nm = it => (ITEMS.get(it.gtin)||{}).name || it.name || showGtin(it.gtin);
+  const lines = [`רשימת קניות (${prodN(items.length)}):`, ''];
+  for(const it of items){
+    lines.push(`• ${nm(it)}${(it.qty||1)>1?` × ${it.qty}`:''}`);
+  }
+  if(ready()){
+    const totals = computeStoreTotals(b).filter(t=>!t.stale).sort((a,b)=>a.missing-b.missing || a.total-b.total);
+    if(totals.length){
+      const top = totals[0];
+      lines.push('');
+      lines.push(`הכי זול בסניף אחד: ${top.label} — ${fmt(top.total)}${top.missing>0?` (${top.avail}/${top.count} זמינים)`:''}`);
+    }
+    const split = computeBestSplit(b);
+    if(split){
+      const [g1,g2] = split.groups;
+      lines.push(`פיצול מומלץ (2 סניפים): ${g1.store.label} (${fmt(g1.subtotal)}) + ${g2.store.label} (${fmt(g2.subtotal)}) = ${fmt(split.total)}${split.saving>0?` · חיסכון ${fmt(split.saving)}`:''}`);
+    }
+  }
+  try{ if(typeof location!=='undefined' && location.origin && location.origin!=='null') lines.push('', location.origin + location.pathname); }catch{}
+  return lines.join('\n');
+}
+function shareBasketWhatsApp(){
+  const text = buildBasketShareText();
+  if(!text) return;
+  if(navigator.share){
+    navigator.share({title:'רשימת קניות', text}).catch(()=>{});
+    return;
+  }
+  const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+function copyBasketList(){
+  const text = buildBasketShareText();
+  if(!text) return;
+  const btn = document.getElementById('copyListBtn');
+  const done = ()=>{ if(!btn) return; btn.textContent='הועתק!'; setTimeout(()=>{ btn.textContent='העתק'; }, 1800); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>{});
+  }
+}
 function cheapest(totals){
   const elig = totals.filter(t=>!t.stale);
   if(elig.length<2) return null;
@@ -1258,12 +1371,14 @@ function renderBasketSheet(){
   const b = loadBasket();
   const items = Object.values(b);
   const tEl = document.getElementById('basketTotals');
+  const sEl = document.getElementById('basketSplit');
   const lEl = document.getElementById('basketItemsList');
   const cb = document.getElementById('clearBasketBtn'); if(cb) cb.disabled = !items.length;
   if(cb) cb.style.display = items.length ? '' : 'none';
+  const sr = document.getElementById('basketShareRow'); if(sr) sr.style.display = items.length ? 'flex' : 'none';
   renderBasketUndo();
-  if(!items.length){ tEl.innerHTML='<div class="empty-box">הסל ריק.</div>'; lEl.innerHTML=''; return; }
-  if(!ready()){ tEl.innerHTML='<div class="empty-box">טוען מחירי סניפים...</div>'; lEl.innerHTML=''; return; }
+  if(!items.length){ tEl.innerHTML='<div class="empty-box">הסל ריק.</div>'; if(sEl) sEl.innerHTML=''; lEl.innerHTML=''; return; }
+  if(!ready()){ tEl.innerHTML='<div class="empty-box">טוען מחירי סניפים...</div>'; if(sEl) sEl.innerHTML=''; lEl.innerHTML=''; return; }
   const totals = computeStoreTotals(b).sort((a,b)=>(a.stale?1:0)-(b.stale?1:0) || a.missing-b.missing || a.total-b.total || a.common-b.common);
   const elig = totals.filter(t=>!t.stale);
   const full = elig.filter(t=>!t.missing).sort((a,b)=>a.total-b.total);
@@ -1323,6 +1438,34 @@ function renderBasketSheet(){
       </div>
     </div>
   `).join('');
+  if(sEl){
+    const split = computeBestSplit(b);
+    if(split){
+      const badge = split.extraCovered>0
+        ? `מכסה ${split.extraCovered===1?'מוצר 1':`${split.extraCovered} מוצרים`} יותר`
+        : `חוסך עוד ${fmt(split.saving)}`;
+      const groupsHtml = split.groups.map(g=>{
+        const itemNames = g.items.map(x=>`${esc((ITEMS.get(x.it.gtin)||{}).name || x.it.name || showGtin(x.it.gtin))}${(x.it.qty||1)>1?` × ${x.it.qty}`:''}`).join(', ');
+        return `<div class="split-group">
+          <div class="split-group-top"><strong>${esc(g.store.label)}</strong><span><bdi dir="ltr">${fmt(g.subtotal)}</bdi> (${prodN(g.items.length)})</span></div>
+          <details><summary>הצג פריטים לקנייה כאן</summary><div class="split-group-items">${itemNames}</div></details>
+        </div>`;
+      }).join('');
+      const missNote = split.missing.length
+        ? `<div class="split-missing">לא זמינים באף אחד משני הסניפים: ${split.missing.map(m=>esc((ITEMS.get(m.gtin)||{}).name || m.name || showGtin(m.gtin))).join(', ')}</div>`
+        : '';
+      sEl.innerHTML = `<div class="split-card">
+        <div class="split-head">
+          <span class="split-title">פיצול חכם בין 2 סניפים · <bdi dir="ltr">${fmt(split.total)}</bdi></span>
+          <span class="split-badge">${badge}</span>
+        </div>
+        <div class="split-groups">${groupsHtml}</div>
+        ${missNote}
+      </div>`;
+    }else{
+      sEl.innerHTML = '';
+    }
+  }
   const nowP = new Map(ALL_ITEMS.map(x=>[x.gtin,x.prices]));
   const storesNow = activeStores();
   lEl.innerHTML = items.map(it=>{
