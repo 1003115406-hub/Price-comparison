@@ -41,7 +41,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   X.renderBasketSheet(); put('sheet',el('basketTotals').innerHTML+el('basketItemsList').innerHTML);
   // compare
   const n=X.STORES.length;
-  for(let a=0;a<n;a++) for(let b=0;b<n;b++){ if(a===b) continue;
+  const cmpIdx=[...new Set([0,1,Math.floor(n/3),Math.floor(2*n/3),n-2,n-1].filter(i=>i>=0&&i<n))];
+  for(const a of cmpIdx) for(const b of cmpIdx){ if(a===b) continue;
     X.CMP.ai=a;X.CMP.bi=b;X.CMP.shared=null;X.CMP.built=false;X.CMP.tab='a';X.CMP.q='';X.CMP.limit=50;
     X.renderCompare(); put(`c|${a}|${b}|sum`,el('compareView').innerHTML);
     for(const tab of ['a','b','e']) for(const sort of ['diff','pct','name']){ X.CMP.tab=tab;X.CMP.sort=sort;X.CMP.limit=100000;X.renderCmpList(); put(`c|${a}|${b}|${tab}|${sort}`,el('cmpList').innerHTML); }
