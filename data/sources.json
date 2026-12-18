@@ -1189,5 +1189,878 @@
     "city": "עד הלום",
     "glob": "data/raw/osher-ad/034/PriceFull*",
     "note": "פורטל url.publishedprices.co.il (משתמש osherad, סיסמה ריקה), סניף 034 (עד הלום, תרשיש 1, א.ת. עד הלום, עיר 155). המזהה והכתובת נלקחו מקובץ Stores7290103152017-000-20261215-080500.xml."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "001",
+    "name": "רמי לוי תלפיות",
+    "address": "האומן,15",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/001/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 001 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "002",
+    "name": "רמי לוי בזק מחסני מזון",
+    "address": "יד חרוצים 18",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/002/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 002 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "003",
+    "name": "רמי לוי רמות",
+    "address": "90 דרך החורש",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/003/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 003 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "005",
+    "name": "רמי לוי רב מכר",
+    "address": "הפרסה 3",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/005/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 005 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "006",
+    "name": "רמי לוי מישור אדומים",
+    "address": "איתם 1",
+    "city": "מעלה אדומים",
+    "glob": "data/raw/ramilevy/006/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 006 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "007",
+    "name": "רמי לוי מבשרת",
+    "address": "שדרות החוצבים 10",
+    "city": "מבשרת ציון",
+    "glob": "data/raw/ramilevy/007/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 007 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "008",
+    "name": "רמי לוי שער בנימין",
+    "address": "מרכז מסחרי מטה בנמין",
+    "city": "שער בנימין",
+    "glob": "data/raw/ramilevy/008/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 008 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "009",
+    "name": "רמי לוי קסיטנה",
+    "address": "א.ת באר טוביה",
+    "city": "באר טוביה",
+    "glob": "data/raw/ramilevy/009/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 009 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "010",
+    "name": "רמי לוי מודיעין חדש",
+    "address": "א.ת שילת",
+    "city": "שילת",
+    "glob": "data/raw/ramilevy/010/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 010 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "011",
+    "name": "רמי לוי עפולה",
+    "address": "יהושוע  חנקין 14",
+    "city": "עפולה",
+    "glob": "data/raw/ramilevy/011/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 011 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "012",
+    "name": "רמי לוי ביתר עלית",
+    "address": "החוזה מלובלין 2",
+    "city": "ביתר עילית",
+    "glob": "data/raw/ramilevy/012/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 012 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "013",
+    "name": "רמי לוי גבעת שאול",
+    "address": "בית הדפוס 13",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/013/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 013 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "014",
+    "name": "רמי לוי טבריה",
+    "address": "המברג 1",
+    "city": "טבריה",
+    "glob": "data/raw/ramilevy/014/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 014 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "015",
+    "name": "רמי לוי נשר",
+    "address": "דרך השלום 13",
+    "city": "נשר",
+    "glob": "data/raw/ramilevy/015/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 015 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "016",
+    "name": "רמי לוי רמת גן איילון",
+    "address": "מבצע קדש 68",
+    "city": "בני ברק",
+    "glob": "data/raw/ramilevy/016/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 016 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "017",
+    "name": "רמי לוי ראש העין",
+    "address": "הזית 10",
+    "city": "ראש העין",
+    "glob": "data/raw/ramilevy/017/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 017 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "019",
+    "name": "רמי לוי אדמרליטי",
+    "address": "חלוצי התעשיה 73",
+    "city": "חיפה",
+    "glob": "data/raw/ramilevy/019/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 019 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "020",
+    "name": "רמי לוי זכרון יעקב",
+    "address": "קניון זכרון הנשיא 35",
+    "city": "זכרון יעקב",
+    "glob": "data/raw/ramilevy/020/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 020 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "022",
+    "name": "רמי לוי כנפי נשרים",
+    "address": "כנפי נשרים 26",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/022/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 022 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "023",
+    "name": "רמי לוי גוש עציון",
+    "address": "צומת גוש עציון",
+    "city": "גוש עציון",
+    "glob": "data/raw/ramilevy/023/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 023 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "024",
+    "name": "רמי לוי נתניה פולג",
+    "address": "המחקר 3",
+    "city": "נתניה",
+    "glob": "data/raw/ramilevy/024/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 024 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "025",
+    "name": "רמי לוי מודעין ישפרו",
+    "address": "החרט 1 מרכז עינב ישפרו",
+    "city": "מודיעין-מכבים-רעות",
+    "glob": "data/raw/ramilevy/025/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 025 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "026",
+    "name": "רמי לוי אשדוד",
+    "address": "היהלומים 8",
+    "city": "אשדוד",
+    "glob": "data/raw/ramilevy/026/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 026 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "027",
+    "name": "רמי לוי באר שבע",
+    "address": "הע\"ל 7 עמק שרה",
+    "city": "באר שבע",
+    "glob": "data/raw/ramilevy/027/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 027 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "028",
+    "name": "רמי לוי עכו",
+    "address": "בוליטמור 2 עין המפרץ",
+    "city": "עכו",
+    "glob": "data/raw/ramilevy/028/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 028 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "029",
+    "name": "רמי לוי פרדס חנה ביג",
+    "address": "תדהר 1",
+    "city": "פרדס חנה-כרכור",
+    "glob": "data/raw/ramilevy/029/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 029 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "030",
+    "name": "רמי לוי קדימה",
+    "address": "הזרם 2",
+    "city": "קדימה-צורן",
+    "glob": "data/raw/ramilevy/030/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 030 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "031",
+    "name": "רמי לוי נתיבות",
+    "address": "צומת בית הגדי",
+    "city": "נתיבות",
+    "glob": "data/raw/ramilevy/031/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 031 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "032",
+    "name": "רמי לוי נהריה",
+    "address": "היוצרים א.ת צפוני",
+    "city": "נהריה",
+    "glob": "data/raw/ramilevy/032/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 032 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "033",
+    "name": "רמי לוי כפר סבא",
+    "address": "גלגלי פלדה 2",
+    "city": "כפר סבא",
+    "glob": "data/raw/ramilevy/033/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 033 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "035",
+    "name": "רמי לוי אשקלון",
+    "address": "המתכנן 8",
+    "city": "אשקלון",
+    "glob": "data/raw/ramilevy/035/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 035 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "036",
+    "name": "רמי לוי כרמיאל",
+    "address": "היוצרים 7",
+    "city": "כרמיאל",
+    "glob": "data/raw/ramilevy/036/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 036 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "037",
+    "name": "רמי לוי נתניה צפון (אורזים)",
+    "address": "האורזים 8",
+    "city": "נתניה",
+    "glob": "data/raw/ramilevy/037/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 037 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "038",
+    "name": "רמי לוי קרית שמונה",
+    "address": "איזור תעשיה צפוני קרית שמונה",
+    "city": "קרית שמונה",
+    "glob": "data/raw/ramilevy/038/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 038 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "040",
+    "name": "רמי לוי יבנה",
+    "address": "הקישון 9 קניון G",
+    "city": "יבנה",
+    "glob": "data/raw/ramilevy/040/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 040 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "041",
+    "name": "רמי לוי רחובות",
+    "address": "מוטי קינד 1",
+    "city": "רחובות",
+    "glob": "data/raw/ramilevy/041/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 041 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "042",
+    "name": "רמי לוי לוד",
+    "address": "שד הציונות 1",
+    "city": "לוד",
+    "glob": "data/raw/ramilevy/042/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 042 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "043",
+    "name": "רמי לוי ראשון לציון",
+    "address": "שד משה דיין מתחם סינימה",
+    "city": "ראשון לציון",
+    "glob": "data/raw/ramilevy/043/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 043 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "044",
+    "name": "רמי לוי חדרה",
+    "address": "השלום 1",
+    "city": "חדרה",
+    "glob": "data/raw/ramilevy/044/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 044 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "045",
+    "name": "רמי לוי בת ים",
+    "address": "העמל 20",
+    "city": "בת ים",
+    "glob": "data/raw/ramilevy/045/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 045 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "046",
+    "name": "רמי לוי רעננה",
+    "address": "החרושת 12",
+    "city": "רעננה",
+    "glob": "data/raw/ramilevy/046/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 046 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "048",
+    "name": "רמי לוי עטרות",
+    "address": "קניון עטרות",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/048/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 048 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "049",
+    "name": "רמי לוי בית שמש",
+    "address": "יגאל אלון 4",
+    "city": "בית שמש",
+    "glob": "data/raw/ramilevy/049/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 049 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "050",
+    "name": "רמי לוי חולון",
+    "address": "תמנע 6",
+    "city": "חולון",
+    "glob": "data/raw/ramilevy/050/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 050 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "053",
+    "name": "רמי לוי אריאל",
+    "address": "הבנאי 6",
+    "city": "אריאל",
+    "glob": "data/raw/ramilevy/053/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 053 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "054",
+    "name": "רמי לוי קרית גת",
+    "address": "דרך הדרום 3 מרכז ביג",
+    "city": "קרית גת",
+    "glob": "data/raw/ramilevy/054/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 054 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "055",
+    "name": "רמי לוי רמת החייל",
+    "address": "דבורה הנביאה 127",
+    "city": "תל אביב-יפו",
+    "glob": "data/raw/ramilevy/055/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 055 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "056",
+    "name": "רמי לוי אשקלון צפון",
+    "address": "צהל 99",
+    "city": "אשקלון",
+    "glob": "data/raw/ramilevy/056/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 056 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "057",
+    "name": "רמי לוי עזריאלי חיפה",
+    "address": "משה פלימן 4",
+    "city": "חיפה",
+    "glob": "data/raw/ramilevy/057/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 057 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "058",
+    "name": "רמי לוי חדרה ויוה",
+    "address": "תרנ\"א 20",
+    "city": "חדרה",
+    "glob": "data/raw/ramilevy/058/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 058 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "059",
+    "name": "רמי לוי רמלה",
+    "address": "שדרות הרצל 91",
+    "city": "רמלה",
+    "glob": "data/raw/ramilevy/059/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 059 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "061",
+    "name": "רמי לוי כרמי גת",
+    "address": "כרמי גת",
+    "city": "קרית גת",
+    "glob": "data/raw/ramilevy/061/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 061 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "062",
+    "name": "רמי לוי צק פוסט",
+    "address": "בר יהודה ישראל 111",
+    "city": "חיפה",
+    "glob": "data/raw/ramilevy/062/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 062 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "063",
+    "name": "רמי לוי ביג באר שבע החדש",
+    "address": "דרך חברון 21",
+    "city": "באר שבע",
+    "glob": "data/raw/ramilevy/063/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 063 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "064",
+    "name": "רמי לוי אור עקיבא",
+    "address": "הכרמל 1",
+    "city": "חיפה",
+    "glob": "data/raw/ramilevy/064/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 064 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "066",
+    "name": "רמי לוי מגדל העמק",
+    "address": "כפר החורש",
+    "city": "מגדל העמק",
+    "glob": "data/raw/ramilevy/066/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 066 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "068",
+    "name": "רמי לוי יהלום נתניה",
+    "address": "",
+    "city": "נתניה",
+    "glob": "data/raw/ramilevy/068/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 068 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "069",
+    "name": "רמי לוי אופקים",
+    "address": "מנחם בגין 2",
+    "city": "אופקים",
+    "glob": "data/raw/ramilevy/069/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 069 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "070",
+    "name": "רמי לוי שדרות",
+    "address": "המשעול הל\"ה 4",
+    "city": "שדרות",
+    "glob": "data/raw/ramilevy/070/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 070 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "071",
+    "name": "רמי לוי רמת בית שמש",
+    "address": "שדרות נהר הירקון 38",
+    "city": "בית שמש",
+    "glob": "data/raw/ramilevy/071/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 071 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "074",
+    "name": "רמי לוי בית שאן",
+    "address": "",
+    "city": "בית שאן",
+    "glob": "data/raw/ramilevy/074/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 074 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "203",
+    "name": "רמי לוי אילת",
+    "address": "הזגג 11",
+    "city": "אילת",
+    "glob": "data/raw/ramilevy/203/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 203 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "700",
+    "name": "רמי לוי - בית הפירות פסגת זאב",
+    "address": "שדרות משה דיין 32",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/700/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 700 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "703",
+    "name": "רמי לוי - בית הפירות פת",
+    "address": "שדרות דב יוסף",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/703/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 703 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "704",
+    "name": "רמי לוי - בית הפירות בית שמש",
+    "address": "מרכז מסחרי נוימן",
+    "city": "בית שמש",
+    "glob": "data/raw/ramilevy/704/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 704 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "705",
+    "name": "רמי לוי - בית הפירות קריית יוב",
+    "address": "1 אורוגוואי",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/705/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 705 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "706",
+    "name": "רמי לוי - ב.הפירות ארמון הנציב",
+    "address": "עולי הגרדום 1",
+    "city": "ירושלים",
+    "glob": "data/raw/ramilevy/706/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 706 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "708",
+    "name": "רמי לוי עזריאלי אור יהודה",
+    "address": "קניון עזריאלי אור יהודה מינוס 1",
+    "city": "אור יהודה",
+    "glob": "data/raw/ramilevy/708/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 708 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "709",
+    "name": "רמי לוי שבט לוי אשדוד",
+    "address": "שבט לוי 14 רובע יב",
+    "city": "אשדוד",
+    "glob": "data/raw/ramilevy/709/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 709 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "710",
+    "name": "רמי לוי אלי כהן אשקלון",
+    "address": "אלי כהן 43",
+    "city": "אשקלון",
+    "glob": "data/raw/ramilevy/710/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 710 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "711",
+    "name": "רמי לוי רגר באר שבע",
+    "address": "יעקב כהן 12",
+    "city": "באר שבע",
+    "glob": "data/raw/ramilevy/711/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 711 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "712",
+    "name": "רמי לוי מנחם בגין גבעת שמואל",
+    "address": "מנחם בגין 23",
+    "city": "גבעת שמואל",
+    "glob": "data/raw/ramilevy/712/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 712 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "713",
+    "name": "רמי לוי בן גוריון גבעתיים",
+    "address": "בן גוריון 182",
+    "city": "גבעתיים",
+    "glob": "data/raw/ramilevy/713/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 713 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "714",
+    "name": "רמי לוי מגדיאל הוד השרון",
+    "address": "מגדיאל 57",
+    "city": "הוד השרון",
+    "glob": "data/raw/ramilevy/714/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 714 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "715",
+    "name": "רמי לוי סוקולוב הרצליה",
+    "address": "סוקולוב 56",
+    "city": "הרצליה",
+    "glob": "data/raw/ramilevy/715/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 715 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "716",
+    "name": "רמי לוי הרצל חדרה",
+    "address": "הרצל 27",
+    "city": "חדרה",
+    "glob": "data/raw/ramilevy/716/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 716 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "717",
+    "name": "רמי לוי הנשיא חדרה",
+    "address": "הנשיא 2",
+    "city": "חדרה",
+    "glob": "data/raw/ramilevy/717/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 717 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "718",
+    "name": "רמי לוי שוויצריה סוקולוב",
+    "address": "סוקולוב 84",
+    "city": "חולון",
+    "glob": "data/raw/ramilevy/718/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 718 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "719",
+    "name": "רמי לוי רוטשילד כפר סבא",
+    "address": "רוטשילד 39",
+    "city": "כפר סבא",
+    "glob": "data/raw/ramilevy/719/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 719 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "720",
+    "name": "רמי לוי הרטום נתניה",
+    "address": "הרטום 40",
+    "city": "נתניה",
+    "glob": "data/raw/ramilevy/720/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 720 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "721",
+    "name": "רמי לוי שוויצריה ויצמן נתניה",
+    "address": "וייצמן 14",
+    "city": "נתניה",
+    "glob": "data/raw/ramilevy/721/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 721 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "722",
+    "name": "רמי לוי חטיבה תשע עפולה",
+    "address": "חטיבה תשע 34",
+    "city": "עפולה",
+    "glob": "data/raw/ramilevy/722/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 722 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "723",
+    "name": "רמי לוי הארז פרדסיה",
+    "address": "הארז 32",
+    "city": "פרדסיה",
+    "glob": "data/raw/ramilevy/723/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 723 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "724",
+    "name": "רמי לוי קניון אבנת פתח תקווה",
+    "address": "זבוטינסקי 72",
+    "city": "פתח תקווה",
+    "glob": "data/raw/ramilevy/724/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 724 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "725",
+    "name": "רמי לוי שטמפפר פתח תקווה",
+    "address": "שטמפפר 37",
+    "city": "פתח תקווה",
+    "glob": "data/raw/ramilevy/725/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 725 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "726",
+    "name": "רמי לוי רוטשילד פתח תקווה",
+    "address": "רוטשילד 182",
+    "city": "פתח תקווה",
+    "glob": "data/raw/ramilevy/726/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 726 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "727",
+    "name": "רמי לוי קיריון קרית ביאליק",
+    "address": "דרך עכו 192",
+    "city": "קרית ביאליק",
+    "glob": "data/raw/ramilevy/727/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 727 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "728",
+    "name": "רמי לוי שבזי ראש העין",
+    "address": "שבזי 12",
+    "city": "ראש העין",
+    "glob": "data/raw/ramilevy/728/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 728 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "729",
+    "name": "רמי לוי קניון הבאר",
+    "address": "קניון הבאר",
+    "city": "ראשון לציון",
+    "glob": "data/raw/ramilevy/729/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 729 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "730",
+    "name": "רמי לוי רוטשילד ראשון לציון",
+    "address": "רוטשילד 45",
+    "city": "ראשון לציון",
+    "glob": "data/raw/ramilevy/730/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 730 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "731",
+    "name": "רמי לוי ביאליק רמת גן",
+    "address": "ביאליק 79",
+    "city": "רמת גן",
+    "glob": "data/raw/ramilevy/731/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 731 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "732",
+    "name": "רמי לוי אחוזה רעננה",
+    "address": "אחוזה 83",
+    "city": "רעננה",
+    "glob": "data/raw/ramilevy/732/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 732 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "733",
+    "name": "רמי לוי בן יהודה תל אביב",
+    "address": "בן יהודה 23",
+    "city": "תל אביב-יפו",
+    "glob": "data/raw/ramilevy/733/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 733 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "734",
+    "name": "רמי לוי אסתר המלכה תל אביב",
+    "address": "אסתר המלכה 4",
+    "city": "תל אביב-יפו",
+    "glob": "data/raw/ramilevy/734/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 734 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "735",
+    "name": "רמי לוי החשמונאים תל אביב",
+    "address": "חשמונאים 100",
+    "city": "תל אביב-יפו",
+    "glob": "data/raw/ramilevy/735/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 735 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "736",
+    "name": "רמי לוי שוקן תל אביב",
+    "address": "שוקן 1",
+    "city": "תל אביב-יפו",
+    "glob": "data/raw/ramilevy/736/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 736 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
+  },
+  {
+    "chain": "rami-levy",
+    "store_id": "737",
+    "name": "רמי לוי בן יהודה תל אביב",
+    "address": "בן יהודה 174",
+    "city": "תל אביב-יפו",
+    "glob": "data/raw/ramilevy/737/[Pp]rice[Ff]ull*",
+    "note": "פורטל url.publishedprices.co.il, סניף 737 (נוסף אוטומטית מקובץ Stores של רמי לוי)."
   }
 ]
