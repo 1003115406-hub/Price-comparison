@@ -222,6 +222,10 @@ body.modal-open .basket-bar{display:none}
 .basket-undo{display:none;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin-bottom:10px;border-radius:12px;background:var(--ink);color:#fbf5e6;font-size:.82rem}
 .basket-undo.show{display:flex}
 .basket-undo button{border:1px solid #c9bb9d;background:transparent;color:#fbf5e6;border-radius:8px;padding:4px 10px;font-size:.78rem;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+.basket-health-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:12px;border:1px solid var(--line);background:#f7f0e0;font-size:.82rem}
+.basket-health-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.basket-item-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.9rem;font-weight:600}
+.alt-health{margin-top:3px}
 .basket-savings{font-size:.76rem;color:#8a3f1a;margin-top:3px}
 .basket-unc-promo{font-size:.74rem;color:var(--muted);margin-top:2px}
 .bp-nudge{display:block;font-size:.71rem;color:var(--accent);font-weight:600;margin-top:1px}
@@ -433,6 +437,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
     </div>
     <div class="sheet-body">
       <div class="basket-undo" id="basketUndo" role="status" aria-live="polite"></div>
+      <div id="basketHealth"></div>
       <div class="basket-totals" id="basketTotals"></div>
       <div id="basketSplit"></div>
       <div id="basketItemsList"></div>
@@ -1415,6 +1420,7 @@ function syncBasketUI(){
 function renderBasketSheet(){
   const b = loadBasket();
   const items = Object.values(b);
+  const hEl = document.getElementById('basketHealth');
   const tEl = document.getElementById('basketTotals');
   const sEl = document.getElementById('basketSplit');
   const lEl = document.getElementById('basketItemsList');
@@ -1422,8 +1428,25 @@ function renderBasketSheet(){
   if(cb) cb.style.display = items.length ? '' : 'none';
   const sr = document.getElementById('basketShareRow'); if(sr) sr.style.display = items.length ? 'flex' : 'none';
   renderBasketUndo();
-  if(!items.length){ tEl.innerHTML='<div class="empty-box">הסל ריק.</div>'; if(sEl) sEl.innerHTML=''; lEl.innerHTML=''; return; }
-  if(!ready()){ tEl.innerHTML='<div class="empty-box">טוען מחירי סניפים...</div>'; if(sEl) sEl.innerHTML=''; lEl.innerHTML=''; return; }
+  if(!items.length){ if(hEl) hEl.innerHTML=''; tEl.innerHTML='<div class="empty-box">הסל ריק.</div>'; if(sEl) sEl.innerHTML=''; lEl.innerHTML=''; return; }
+  if(!ready()){ if(hEl) hEl.innerHTML=''; tEl.innerHTML='<div class="empty-box">טוען מחירי סניפים...</div>'; if(sEl) sEl.innerHTML=''; lEl.innerHTML=''; return; }
+  if(hEl){
+    const scored = items.map(it=>healthFor(it.gtin)).filter(h=>h && Number.isFinite(h.score));
+    if(scored.length){
+      const avg = scored.reduce((a,h)=>a+h.score,0) / scored.length;
+      const avgTxt = avg.toFixed(1).replace(/\.0$/,'');
+      const tier = healthTier(Math.round(avg));
+      hEl.innerHTML = `<div class="basket-health-summary">
+        <div class="basket-health-left">
+          <span class="health-badge ${tier}" title="ממוצע מדד הבריאות של אלמוג למוצרים בסל">מדד אלמוג לסל: ${avgTxt}/10</span>
+          <span style="font-size:.76rem;color:var(--muted)">לפי ${scored.length} מתוך ${items.length} מוצרים עם רכיבים</span>
+        </div>
+        ${healthInfoBtnHtml('איך מחושב?')}
+      </div>`;
+    }else{
+      hEl.innerHTML = '';
+    }
+  }
   const totals = computeStoreTotals(b).sort((a,b)=>(a.stale?1:0)-(b.stale?1:0) || a.missing-b.missing || a.total-b.total || a.common-b.common);
   const elig = totals.filter(t=>!t.stale);
   const full = elig.filter(t=>!t.missing).sort((a,b)=>a.total-b.total);
@@ -1543,7 +1566,7 @@ function renderBasketSheet(){
     <div class="basket-item" data-basket-gtin="${esc(it.gtin)}">
       <div class="basket-item-top">
         <div class="basket-item-main">
-          <div style="font-size:.9rem;font-weight:600">${esc((ITEMS.get(it.gtin)||{}).name || it.name || showGtin(it.gtin))} · ${qty} יח'</div>
+          <div class="basket-item-title"><span>${esc((ITEMS.get(it.gtin)||{}).name || it.name || showGtin(it.gtin))} · ${qty} יח'</span>${healthBadgeHtml(healthFor(it.gtin))}</div>
           <div class="basket-price-rows">${priceRowsHtml}</div>
           <div class="basket-item-actions">
             ${src?`<button type="button" class="alt-link" onclick="toggleAlt('${esc(it.gtin)}')">${open?'סגור חלופות ▴':'חלופות דומות ▾'}</button>`:''}
@@ -1862,7 +1885,7 @@ function altPanel(src){
     const metaHtml = metaParts.join(' · ');
     const sn = it.info[r.best.sid] && it.info[r.best.sid].n;
     return `<div class="alt-row">
-      <div><div class="alt-name">${prodLinkHtml(it.gtin, it.name)}</div>${sn&&sn!==it.name?`<div class="alt-meta">בסניף: ${esc(sn)}</div>`:''}<div class="alt-meta">${metaHtml}</div></div>
+      <div><div class="alt-name">${prodLinkHtml(it.gtin, it.name)}</div>${sn&&sn!==it.name?`<div class="alt-meta">בסניף: ${esc(sn)}</div>`:''}<div class="alt-meta">${metaHtml}</div>${(()=>{ const ah = healthFor(it.gtin); return ah ? `<div class="alt-health">${healthBadgeHtml(ah)}</div>` : ''; })()}</div>
       <div class="alt-side">${diff}<div class="alt-acts">
         <button type="button" class="add-btn" onclick="swapBasketItem('${esc(src.gtin)}','${esc(it.gtin)}')">החלף</button>
         ${inB?'<button type="button" class="add-btn in-basket" disabled>✓ בסל</button>':`<button type="button" class="add-btn" onclick="addAltToBasket('${esc(it.gtin)}')">+ לסל</button>`}
