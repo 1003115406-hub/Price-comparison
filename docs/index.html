@@ -205,12 +205,28 @@ body.modal-open .basket-bar{display:none}
 .basket-totals{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .basket-store-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#f7f0e0}
 .basket-store-row.best{background:var(--win-bg);border-color:var(--win-border)}
-.basket-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.basket-item{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.basket-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.basket-item-main{flex:1;min-width:0}
+.basket-price-rows{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.basket-price-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.78rem;padding:3px 8px;border-radius:8px;background:#f7f0e0}
+.basket-price-row.cheapest{background:var(--win-bg);color:var(--win-ink);font-weight:700}
+.basket-price-row.missing{color:var(--muted);background:transparent;padding-inline:2px}
+.basket-price-row .bp-price{white-space:nowrap;text-align:left}
+.basket-price-row .bp-save{font-size:.72rem;font-weight:400;color:#8a3f1a}
+.basket-item-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+.basket-remove-btn{border:0;background:none;color:var(--diff-ink);font-weight:600;font-size:.78rem;font-family:inherit;padding:2px 0;cursor:pointer}
+.basket-partial-tag{font-size:.7rem;font-weight:700;color:var(--diff-ink);margin-top:2px;text-align:left}
+.basket-missing-list{font-size:.75rem;color:var(--diff-ink);margin-top:3px;line-height:1.45}
+.missing-alt-btn{border:0;background:none;color:var(--accent);font-weight:700;font-size:.75rem;font-family:inherit;padding:0;text-decoration:underline;cursor:pointer}
+.basket-undo{display:none;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin-bottom:10px;border-radius:12px;background:var(--ink);color:#fbf5e6;font-size:.82rem}
+.basket-undo.show{display:flex}
+.basket-undo button{border:1px solid #c9bb9d;background:transparent;color:#fbf5e6;border-radius:8px;padding:4px 10px;font-size:.78rem;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
 .basket-savings{font-size:.76rem;color:#8a3f1a;margin-top:3px}
-.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .qty-btn{width:30px;height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer}
 .clear-basket-btn{margin-top:12px;width:100%;padding:10px;border:1px solid #e3b4a4;background:#fbebe4;color:var(--diff-ink);border-radius:12px;font-weight:700;font-family:inherit;cursor:pointer}
-.alt-link{margin-top:4px;border:0;background:none;color:var(--accent);font-weight:700;font-size:.8rem;font-family:inherit;padding:2px 0;cursor:pointer}
+.alt-link{border:0;background:none;color:var(--accent);font-weight:700;font-size:.8rem;font-family:inherit;padding:2px 0;cursor:pointer}
 .alt-panel{background:#f7f0e0;border:1px solid var(--line);border-radius:14px;padding:10px;margin:2px 0 10px}
 .alt-head{font-size:.84rem;font-weight:700;margin-bottom:8px}
 .alt-modes{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
@@ -400,6 +416,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visi
       <button type="button" class="sheet-close" id="closeBasketBtn">סגור</button>
     </div>
     <div class="sheet-body">
+      <div class="basket-undo" id="basketUndo" role="status" aria-live="polite"></div>
       <div class="basket-totals" id="basketTotals"></div>
       <div id="basketItemsList"></div>
       <button type="button" class="clear-basket-btn" id="clearBasketBtn">נקה את כל הסל</button>
@@ -692,8 +709,31 @@ const STORE_UI = {open:false, q:'', limit:30, city:''};
 const BASKET_KEY = 'price_comp_basket_v1';
 const STORES_KEY = 'price_comp_stores_v2';
 
-function loadBasket(){ try{return JSON.parse(localStorage.getItem(BASKET_KEY)||'{}')}catch{return {}} }
-function saveBasket(b){ localStorage.setItem(BASKET_KEY, JSON.stringify(b)); }
+let _basketMem = null;
+function loadBasket(){
+  try{
+    const raw = localStorage.getItem(BASKET_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && typeof parsed==='object' && !Array.isArray(parsed)){ _basketMem = parsed; return parsed; }
+    }
+    return _basketMem ? {..._basketMem} : {};
+  }catch{
+    return _basketMem ? {..._basketMem} : {};
+  }
+}
+function saveBasket(b){
+  const clean = {};
+  if(b && typeof b==='object'){
+    for(const k of Object.keys(b)){
+      const it = b[k];
+      if(!it || !it.gtin) continue;
+      clean[k] = {gtin:it.gtin, name:it.name||'', manufacturer:it.manufacturer||'', qty:Math.max(1, it.qty||1)};
+    }
+  }
+  _basketMem = clean;
+  try{ localStorage.setItem(BASKET_KEY, JSON.stringify(clean)); }catch{}
+}
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function prodN(n){ return n===1 ? 'מוצר 1' : `${n.toLocaleString('he-IL')} מוצרים`; }
 function itemsN(n){ return n===1 ? 'פריט 1' : `${n.toLocaleString('he-IL')} פריטים`; }
@@ -1065,13 +1105,55 @@ function sizeLine(it, sid){
   if(x.w) t.push('מוצר שקיל');
   return t.length ? `<span class="card-meta" style="flex-basis:100%">${esc(t.join(' · '))}</span>` : '';
 }
+let LAST_REMOVED = null;
+function setLastRemoved(item){
+  if(LAST_REMOVED && LAST_REMOVED.timer) clearTimeout(LAST_REMOVED.timer);
+  if(!item){ LAST_REMOVED = null; return; }
+  LAST_REMOVED = {item:{...item}, timer:setTimeout(()=>{ LAST_REMOVED=null; renderBasketUndo(); }, 8000)};
+}
+function renderBasketUndo(){
+  const el = document.getElementById('basketUndo');
+  if(!el) return;
+  if(!LAST_REMOVED){ el.classList.remove('show'); el.innerHTML=''; return; }
+  const it = LAST_REMOVED.item;
+  const nm = (ITEMS.get(it.gtin)||{}).name || it.name || showGtin(it.gtin);
+  el.innerHTML = `<span>הוסר: <strong>${esc(nm)}</strong></span><button type="button" onclick="undoRemoveBasketItem()">בטל</button>`;
+  el.classList.add('show');
+}
+function removeBasketItem(gtin){
+  const b = loadBasket();
+  if(!b[gtin]) return;
+  setLastRemoved(b[gtin]);
+  delete b[gtin];
+  if(ALT.open===gtin) ALT.open = null;
+  saveBasket(b);
+  syncBasketUI();
+  renderBasketSheet();
+}
+function undoRemoveBasketItem(){
+  if(!LAST_REMOVED) return;
+  const it = LAST_REMOVED.item;
+  setLastRemoved(null);
+  const b = loadBasket();
+  b[it.gtin] = {gtin:it.gtin, name:it.name||'', manufacturer:it.manufacturer||'', qty:Math.max(1, it.qty||1)};
+  saveBasket(b);
+  syncBasketUI();
+  renderBasketSheet();
+}
+function jumpToAlt(gtin){
+  if(!ITEMS.get(gtin)) return;
+  ALT.open = gtin; ALT.mode = 'sim'; ALT.limit = 6;
+  renderBasketSheet();
+  const row = document.querySelector(`[data-basket-gtin="${gtin}"]`);
+  if(row && row.scrollIntoView) row.scrollIntoView({behavior:'smooth', block:'center'});
+}
 function toggleBasketItem(gtin){
   const b = loadBasket();
   if(b[gtin]) delete b[gtin];
   else{
     const it = ALL_ITEMS.find(x=>x.gtin===gtin);
     if(!it) return;
-    b[gtin] = {gtin:it.gtin, name:it.name, manufacturer:it.mfg, qty:1, prices:it.prices};
+    b[gtin] = {gtin:it.gtin, name:it.name, manufacturer:it.mfg, qty:1};
   }
   saveBasket(b);
   syncBasketUI();
@@ -1080,7 +1162,7 @@ function changeQty(gtin, d){
   const b = loadBasket();
   if(!b[gtin]) return;
   b[gtin].qty += d;
-  if(b[gtin].qty<=0) delete b[gtin];
+  if(b[gtin].qty<=0){ removeBasketItem(gtin); return; }
   saveBasket(b);
   syncBasketUI();
   renderBasketSheet();
@@ -1088,9 +1170,11 @@ function changeQty(gtin, d){
 function computeStoreTotals(basket){
   const items = Object.values(basket);
   const stores = activeStores();
+  const eligStores = stores.filter(s=>!isStaleExcluded(s));
+  const sharedStores = eligStores.length ? eligStores : stores;
   const now = new Map(ALL_ITEMS.map(x=>[x.gtin,x.prices]));
   const price = (it,s)=>(now.get(it.gtin)||{})[String(s.id)];
-  const shared = items.filter(it=>stores.every(s=>price(it,s)!=null));
+  const shared = items.filter(it=>sharedStores.every(s=>price(it,s)!=null));
   const sum = (list,s)=>list.reduce((acc,it)=>{
     const p=price(it,s); if(p==null) return acc;
     const c=promoCost(it.gtin,String(s.id),it.qty||1,p);
@@ -1099,10 +1183,11 @@ function computeStoreTotals(basket){
   },{total:0,shelf:0,savings:0});
   return stores.map(s=>{
     const avail = items.filter(it=>price(it,s)!=null);
+    const missingItems = items.filter(it=>price(it,s)==null);
     const all=sum(avail,s), common=sum(shared,s);
     return {id:s.id, label:s.label, stale:isStaleExcluded(s), total:all.total, shelfTotal:all.shelf, savings:all.savings,
             avail:avail.length, count:items.length, common:common.total, commonShelf:common.shelf,
-            commonSavings:common.savings, shared:shared.length, missing:items.length-avail.length};
+            commonSavings:common.savings, shared:shared.length, missing:missingItems.length, missingItems};
   });
 }
 function cheapest(totals){
@@ -1176,6 +1261,7 @@ function renderBasketSheet(){
   const lEl = document.getElementById('basketItemsList');
   const cb = document.getElementById('clearBasketBtn'); if(cb) cb.disabled = !items.length;
   if(cb) cb.style.display = items.length ? '' : 'none';
+  renderBasketUndo();
   if(!items.length){ tEl.innerHTML='<div class="empty-box">הסל ריק.</div>'; lEl.innerHTML=''; return; }
   if(!ready()){ tEl.innerHTML='<div class="empty-box">טוען מחירי סניפים...</div>'; lEl.innerHTML=''; return; }
   const totals = computeStoreTotals(b).sort((a,b)=>(a.stale?1:0)-(b.stale?1:0) || a.missing-b.missing || a.total-b.total || a.common-b.common);
@@ -1210,30 +1296,72 @@ function renderBasketSheet(){
   }
   const meta = [metaBase,'הסכומים כוללים מבצעים מספריים שניתנים לחישוב; מבצעי 1+1 ו-2+1 שמוצגים כטקסט בלבד אינם מחושבים.'].filter(Boolean).join(' ');
   const staleWarn = staleBannerHtml(activeStores().filter(s=>freshness(s).stale));
+  const missingHtml = (t)=>{
+    if(!t.missing) return '';
+    const head = t.missing===1 ? 'חסר:' : `חסרים ${t.missing}:`;
+    const parts = t.missingItems.slice(0,3).map(mi=>{
+      const nm = esc((ITEMS.get(mi.gtin)||{}).name || mi.name || showGtin(mi.gtin));
+      return ITEMS.get(mi.gtin)
+        ? `<button type="button" class="missing-alt-btn" onclick="jumpToAlt('${esc(mi.gtin)}')">${nm} (חלופות)</button>`
+        : nm;
+    });
+    const more = t.missing>3 ? ` ועוד ${t.missing-3}` : '';
+    return `<div class="basket-missing-list">${head} ${parts.join(', ')}${more}</div>`;
+  };
   tEl.innerHTML = staleWarn + `<p class="results-meta">${meta}</p>` + totals.map(t=>`
     <div class="basket-store-row ${bestIds.has(t.id)?'best':''}">
-      <div>
+      <div style="flex:1;min-width:0">
         <strong>${esc(t.label)}</strong>${t.stale?' <span class="badge stale">נתונים ישנים</span>':''}${bestIds.has(t.id)?` <span class="win-badge">${badgeTxt}</span>`:''}
         <div style="font-size:.76rem;color:var(--muted)">${t.count===1?`${t.avail} מתוך 1 זמין`:`${t.avail} מתוך ${t.count} מוצרים זמינים`}</div>
-        ${t.missing>0?`<div style="font-size:.76rem;color:var(--diff-ink)">${t.missing===1?'חסר מוצר 1 בסניף':`חסרים ${t.missing} מוצרים בסניף`}</div>`:''}
+        ${missingHtml(t)}
         ${t.savings>0?`<div class="basket-savings">מחיר מדף ${fmt(t.shelfTotal)} · חיסכון ממבצעים ${fmt(t.savings)}</div>`:''}
         ${(totals.length>1 && sh>0 && sh<t.avail)?`<div style="font-size:.76rem;color:var(--muted)">${sh===1?'על המוצר המשותף':`על ${sh} המשותפים`}: ${fmt(t.common)}${t.commonSavings>0?` (חיסכון ${fmt(t.commonSavings)})`:''}</div>`:''}
       </div>
-      <div style="font-size:1.05rem;font-weight:800"><bdi dir="ltr">${fmt(t.total)}</bdi></div>
+      <div style="text-align:left;flex-shrink:0">
+        <div style="font-size:1.05rem;font-weight:800"><bdi dir="ltr">${fmt(t.total)}</bdi></div>
+        ${t.missing>0?'<div class="basket-partial-tag">סכום חלקי</div>':''}
+      </div>
     </div>
   `).join('');
   const nowP = new Map(ALL_ITEMS.map(x=>[x.gtin,x.prices]));
+  const storesNow = activeStores();
   lEl.innerHTML = items.map(it=>{
     const src = ITEMS.get(it.gtin), open = src && ALT.open===it.gtin;
+    const qty = it.qty||1;
+    const rows = storesNow.map(s=>{
+      const p = (nowP.get(it.gtin)||{})[String(s.id)];
+      if(p==null) return {s, missing:true, stale:isStaleExcluded(s)};
+      const c = promoCost(it.gtin,String(s.id),qty,p);
+      return {s, missing:false, stale:isStaleExcluded(s), c};
+    });
+    const availFresh = rows.filter(r=>!r.missing && !r.stale);
+    const availAll = rows.filter(r=>!r.missing);
+    const pool = availFresh.length ? availFresh : availAll;
+    const minTotal = pool.length>=2 ? Math.min(...pool.map(r=>r.c.total)) : null;
+    const priceRowsHtml = rows.map(r=>{
+      if(r.missing){
+        return `<div class="basket-price-row missing"><span>${esc(r.s.label)}</span><span class="bp-price">${ready()?'לא נמצא בסניף':'לא נטען'}</span></div>`;
+      }
+      const isMin = minTotal!=null && !r.stale && r.c.total===minTotal;
+      const saveTxt = r.c.saving>0 ? ` <span class="bp-save">(במקום ${fmt(r.c.shelfTotal)})</span>` : '';
+      return `<div class="basket-price-row${isMin?' cheapest':''}"><span>${esc(r.s.label)}${isMin?' · הזול ביותר':''}${r.stale?' · ישן':''}</span><span class="bp-price"><bdi dir="ltr">${fmt(r.c.total)}</bdi>${saveTxt}</span></div>`;
+    }).join('');
     return `
-    <div class="basket-item">
-      <div><div style="font-size:.9rem;font-weight:600">${esc((ITEMS.get(it.gtin)||{}).name || it.name || showGtin(it.gtin))} · ${it.qty||1} יח'</div>
-      <div style="font-size:.74rem;color:var(--muted)">${activeStores().map(s=>{ const p=(nowP.get(it.gtin)||{})[String(s.id)]; if(p==null) return esc(s.label)+': לא נמצא'; const c=promoCost(it.gtin,String(s.id),it.qty||1,p); return esc(s.label)+': '+fmt(c.total)+(c.saving>0?` (במקום ${fmt(c.shelfTotal)}, חיסכון ${fmt(c.saving)})`:''); }).join(' · ')}</div>
-      ${src?`<button type="button" class="alt-link" onclick="toggleAlt('${esc(it.gtin)}')">${open?'סגור חלופות ▴':'חלופות דומות ▾'}</button>`:''}</div>
-      <div class="qty-ctrl">
-        <button type="button" class="qty-btn" aria-label="הוסף יחידה" onclick="changeQty('${esc(it.gtin)}',1)">+</button>
-        <span>${it.qty||1}</span>
-        <button type="button" class="qty-btn" aria-label="הפחת יחידה" onclick="changeQty('${esc(it.gtin)}',-1)">−</button>
+    <div class="basket-item" data-basket-gtin="${esc(it.gtin)}">
+      <div class="basket-item-top">
+        <div class="basket-item-main">
+          <div style="font-size:.9rem;font-weight:600">${esc((ITEMS.get(it.gtin)||{}).name || it.name || showGtin(it.gtin))} · ${qty} יח'</div>
+          <div class="basket-price-rows">${priceRowsHtml}</div>
+          <div class="basket-item-actions">
+            ${src?`<button type="button" class="alt-link" onclick="toggleAlt('${esc(it.gtin)}')">${open?'סגור חלופות ▴':'חלופות דומות ▾'}</button>`:''}
+            <button type="button" class="basket-remove-btn" aria-label="הסר מהסל" onclick="removeBasketItem('${esc(it.gtin)}')">הסר</button>
+          </div>
+        </div>
+        <div class="qty-ctrl">
+          <button type="button" class="qty-btn" aria-label="הוסף יחידה" onclick="changeQty('${esc(it.gtin)}',1)">+</button>
+          <span>${qty}</span>
+          <button type="button" class="qty-btn" aria-label="הפחת יחידה" onclick="changeQty('${esc(it.gtin)}',-1)">−</button>
+        </div>
       </div>
     </div>${open?altPanel(src):''}`;
   }).join('');
@@ -2570,6 +2698,7 @@ clrBtn.addEventListener('click',()=>{
   saveBasket({}); syncBasketUI(); renderBasketSheet();
 });
 
+if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('storage',e=>{ if(e.key===BASKET_KEY || e.key===null){ _basketMem=null; syncBasketUI(); if(modal && modal.classList.contains('open')) renderBasketSheet(); } });
 if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('hashchange',()=>{ const h=(location.hash||'').toLowerCase().replace(/\/+$/,''); setView(h==='#compare'?'compare':(h==='#ingredients'?'ing':(h==='#map'?'map':(h==='#health'?'health':'search')))); });
 init();
 </script>
