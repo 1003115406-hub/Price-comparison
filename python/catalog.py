@@ -108,6 +108,11 @@ def set_ing(rows, gtin, name, rec, mfg=""):
         for hf_key in ("h", "hr", "hf", "h_src"):
             if hf_key not in merged and hf_key in old:
                 merged[hf_key] = old[hf_key]
+    # Product image is tied to the barcode identity, not the ingredient text:
+    # never drop a known image when a later merge/fetch record has none.
+    for img_key in ("img", "img_src"):
+        if img_key not in merged and old.get(img_key):
+            merged[img_key] = old[img_key]
     row[3] = merged
 
 

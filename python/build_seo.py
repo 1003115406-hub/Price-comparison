@@ -40,7 +40,7 @@ def tier_label(score: int) -> str:
     return "אולטרה-מעובד"
 
 
-def render_product_page(gtin: str, name: str, mfg: str, ing_text: str, score: int, reason: str, flags: list[str]) -> str:
+def render_product_page(gtin: str, name: str, mfg: str, ing_text: str, score: int, reason: str, flags: list[str], img: str = "") -> str:
     cls = tier_class(score)
     t_lbl = tier_label(score)
     esc = html.escape
@@ -51,6 +51,9 @@ def render_product_page(gtin: str, name: str, mfg: str, ing_text: str, score: in
         flags_html = '<div class="flags">' + "".join(f'<span class="flag">{esc(f)}</span>' for f in flags) + "</div>"
     ing_html = f'<section class="box"><h2>רכיבים</h2><p dir="auto">{esc(ing_text)}</p></section>' if ing_text else ""
     mfg_html = f" · {esc(mfg)}" if mfg else ""
+    img = img if isinstance(img, str) and img.startswith(("http://", "https://")) else ""
+    img_html = f'<div class="prod-img"><img src="{esc(img)}" alt="{esc(name)}" loading="lazy"></div>' if img else ""
+    og_img = f'<meta property="og:image" content="{esc(img)}">' if img else ""
 
     ld = _safe_json_ld({
         "@context": "https://schema.org",
@@ -59,6 +62,7 @@ def render_product_page(gtin: str, name: str, mfg: str, ing_text: str, score: in
         "gtin13": gtin,
         "brand": {"@type": "Brand", "name": mfg} if mfg else None,
         "description": desc,
+        "image": img or None,
     })
 
     return f"""<!doctype html>
@@ -69,6 +73,7 @@ def render_product_page(gtin: str, name: str, mfg: str, ing_text: str, score: in
 <meta name="description" content="{esc(desc)}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
+{og_img}
 <title>{esc(title)}</title>
 <script type="application/ld+json">{ld}</script>
 <style>
@@ -92,6 +97,8 @@ h1{{margin:0 0 4px;font-size:1.35rem;line-height:1.35}}
 .flags{{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}}
 .flag{{font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}}
 .cta{{display:inline-block;margin-top:16px;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:12px;font-size:.92rem}}
+.prod-img{{margin:0 0 12px}}
+.prod-img img{{max-width:220px;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#f4ebd7;padding:4px}}
 .note{{margin-top:16px;font-size:.8rem;color:var(--muted)}}
 </style>
 </head>
@@ -103,6 +110,7 @@ h1{{margin:0 0 4px;font-size:1.35rem;line-height:1.35}}
     <a href="../health.html">איך המדד עובד?</a>
   </nav>
   <article class="card">
+    {img_html}
     <h1>{esc(name)}</h1>
     <div class="meta">ברקוד {esc(gtin)}{mfg_html}</div>
     <div><span class="badge {cls}">מדד הבריאות של אלמוג: {score}/10 · {esc(t_lbl)}</span></div>
@@ -168,7 +176,8 @@ def main() -> int:
         name = (r[1] if r else None) or g
         mfg = (r[2] if r else None) or ""
         ing_text = (r[3].get("t", "") if r and isinstance(r[3], dict) else "")
-        page_html = render_product_page(g, name, mfg, ing_text, sc, reason, flags)
+        img = (r[3].get("img", "") if r and isinstance(r[3], dict) else "")
+        page_html = render_product_page(g, name, mfg, ing_text, sc, reason, flags, img)
         (OUT_P / f"{g}.html").write_text(page_html, encoding="utf-8")
         urls.append(f"{base}/p/{g}.html")
         written += 1
