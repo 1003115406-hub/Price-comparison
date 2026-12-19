@@ -893,7 +893,11 @@ function rebuildItems(force){
     it._d = 0; it._tk = null; it._sz = undefined;
     it.nameLower = [it.name, ...order.map(id=>it.info[id]).filter(Boolean).map(x=>x.n||'')].join(' ').toLowerCase();
   }
-  if(!force || !ALL_ITEMS.length) ALL_ITEMS = [...ITEMS.values()].sort((a,b)=> a.name<b.name?-1 : a.name>b.name?1 : a.gtin<b.gtin?-1 : a.gtin>b.gtin?1 : 0);
+  if(!force || !ALL_ITEMS.length){
+    ALL_ITEMS = [...ITEMS.values()].sort((a,b)=> a.name<b.name?-1 : a.name>b.name?1 : a.gtin<b.gtin?-1 : a.gtin>b.gtin?1 : 0);
+    ITEMS_BY_EAN13.clear();
+    for(const it of ALL_ITEMS){ const k = ean13(it.gtin); if(!ITEMS_BY_EAN13.has(k)) ITEMS_BY_EAN13.set(k, it); }
+  }
 }
 const PROMOS_LOADING = new Set();
 const PROMOS_LOADED = new Set();
@@ -2464,19 +2468,25 @@ function healthAltHtml(it, h, sids){
   </div>`;
 }
 
-const HV = {tier:'all', q:'', limit:60, built:false};
+const ITEMS_BY_EAN13 = new Map();
+const HE_COLLATOR = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('he') : null;
+const HV = {tier:'all', q:'', limit:30, built:false};
+let _hvSearchTimer = null;
 async function renderHealthView(){
   const el = document.getElementById('healthView');
   if(!HEALTH.data && !HEALTH.err){
     el.innerHTML = '<div class="empty-box">טוען נתוני מדד הבריאות של אלמוג...</div>';
-    await Promise.all([ensureHealth(), ensureIng()]);
-  }else if(!ING.data && !ING.err){
-    ensureIng().then(()=>{ if(document.getElementById('healthView').style.display!=='none') drawHealthView(); });
+    await ensureHealth();
   }
   drawHealthView();
+  if(!ING.data && !ING.err){
+    scheduleIdle(()=>{
+      ensureIng().then(()=>{ if(document.getElementById('healthView').style.display!=='none') drawHealthView(); });
+    });
+  }
 }
-function setHealthTier(t){ HV.tier = t; HV.limit = 60; drawHealthView(); }
-function healthMore(){ HV.limit += 60; drawHealthView(); }
+function setHealthTier(t){ HV.tier = t; HV.limit = 30; drawHealthView(); }
+function healthMore(){ HV.limit += 30; drawHealthView(); }
 function drawHealthView(){
   const el = document.getElementById('healthView');
   if(!el) return;
@@ -2491,7 +2501,7 @@ function drawHealthView(){
     <div class="cmp-tools"><input id="hvQ" type="search" placeholder="חפש מוצר מדורג..." aria-label="חיפוש מוצר במדד הבריאות"></div>
     <div class="health-filters" id="hvFilters"></div>
     <div id="hvList"></div>`;
-    document.getElementById('hvQ').addEventListener('input', e=>{ HV.q = e.target.value.trim().toLowerCase(); HV.limit = 60; drawHealthList(); });
+    document.getElementById('hvQ').addEventListener('input', e=>{ HV.q = e.target.value.trim().toLowerCase(); HV.limit = 30; if(_hvSearchTimer) clearTimeout(_hvSearchTimer); _hvSearchTimer = setTimeout(()=>{ _hvSearchTimer = null; drawHealthList(); }, 150); });
     HV.built = true;
   }
   drawHealthList();
@@ -2511,7 +2521,7 @@ function drawHealthList(){
     if(HV.tier==='mid' && (s<5 || s>7)) continue;
     if(HV.tier==='low' && s>4) continue;
     const ip = ING.data && ING.data.products ? ING.data.products[g] : null;
-    const it = ITEMS.get(g.padStart(14,'0')) || ALL_ITEMS.find(x=>ean13(x.gtin)===g) || null;
+    const it = ITEMS.get(g.padStart(14,'0')) || ITEMS_BY_EAN13.get(g) || null;
     if(ITEMS.size && !it && !(ip && ip.n) && HV.q !== g) continue;
     const name = (it && it.name) || (ip && ip.n) || g;
     if(NON_FOOD_RE.test(name)) continue;
@@ -2519,18 +2529,19 @@ function drawHealthList(){
     if(HV.q && !name.toLowerCase().includes(HV.q) && !(hp.hr||'').toLowerCase().includes(HV.q) && !g.includes(HV.q)) continue;
     all.push({g, hp, ip, it, name, mfg, s});
   }
-  all.sort((a,b)=>b.s-a.s || a.name.localeCompare(b.name,'he'));
+  all.sort((a,b)=>b.s-a.s || (HE_COLLATOR ? HE_COLLATOR.compare(a.name, b.name) : (a.name<b.name?-1:a.name>b.name?1:0)));
   const shown = all.slice(0, HV.limit);
   const ingTotal = ING.data && ING.data.products ? Object.keys(ING.data.products).length : 0;
   const gapNote = (HV.tier==='all' && !HV.q && ingTotal > all.length) ? ` (מתוך ${ingTotal.toLocaleString('he-IL')} עם רכיבים — היתר ללא ציון תקין או ללא התאמת שם/מחיר)` : '';
   const meta = `<p class="results-meta">מציג ${shown.length.toLocaleString('he-IL')} מתוך ${all.length.toLocaleString('he-IL')} מוצרים מדורגים במדד הבריאות של אלמוג${gapNote}.</p>`;
   const stores = activeStores();
+  const sids = stores.map(s=>String(s.id));
   box.innerHTML = meta + (shown.length ? shown.map(x=>{
     const h = {score: Math.round(x.s), reason: x.hp.hr || '', flags: Array.isArray(x.hp.hf) ? x.hp.hf : []};
     const pUrl = './p/' + encodeURIComponent(x.g) + '.html';
     const btn = x.it ? `<button type="button" class="add-btn" onclick="toggleBasketItem('${esc(x.it.gtin)}')">+ לסל</button>` : '';
     const prices = x.it ? `<div class="price-list">${stores.map(st=>{ const sid = String(st.id); const pr = x.it.prices[sid] ?? null; return pr!==null ? `<div class="price-row"><span class="store-label">${esc(st.label)}${sizeLine(x.it,sid)}</span><span class="price-val"><span class="price-main"><bdi dir="ltr">${fmt(pr)}</bdi></span></span></div>` : ''; }).join('')}</div>` : '';
-    return `<article class="card" ${x.it?`data-gtin="${esc(x.it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${x.it ? prodLinkHtml(x.it.gtin, x.name) : `<a class="card-title-ext" href="${pUrl}">${esc(x.name)}</a>`}</div><div class="card-meta">${x.mfg?mfgLinkHtml(x.mfg)+' · ':''}${esc(x.g)}</div><div class="health-row">${healthBadgeHtml(h)}<a class="prod-page-link" href="${pUrl}">לדף המוצר ↗</a></div></div>${btn}</div>${healthReasonHtml(h)}${x.it?healthAltHtml(x.it,h,stores.map(s=>String(s.id))):''}${prices}</article>`;
+    return `<article class="card" ${x.it?`data-gtin="${esc(x.it.gtin)}"`:''}><div class="card-head"><div><div class="card-title">${x.it ? prodLinkHtml(x.it.gtin, x.name) : `<a class="card-title-ext" href="${pUrl}">${esc(x.name)}</a>`}</div><div class="card-meta">${x.mfg?mfgLinkHtml(x.mfg)+' · ':''}${esc(x.g)}</div><div class="health-row">${healthBadgeHtml(h)}<a class="prod-page-link" href="${pUrl}">לדף המוצר ↗</a></div></div>${btn}</div>${healthReasonHtml(h)}${x.it?healthAltHtml(x.it,h,sids):''}${prices}</article>`;
   }).join('') : '<div class="empty-box">לא נמצאו מוצרים מדורגים התואמים לסינון.</div>') + (all.length>shown.length ? '<button type="button" class="more-btn" onclick="healthMore()">הצג עוד</button>' : '');
   syncBasketUI();
 }
