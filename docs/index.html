@@ -1999,6 +1999,39 @@ function altPanel(src){
   }).join('');
   return `<div class="alt-panel">${head}${note}${rows}${list.length>shown.length?'<button type="button" class="more-btn" style="margin:8px 0 0" onclick="altMore()">הצג עוד</button>':''}</div>`;
 }
+const SEARCH_ALIASES = {
+  coca:['קוקה'], cola:['קולה'], pepsi:['פפסי'], zero:['זירו'], sprite:['ספרייט'], fanta:['פאנטה'],
+  milk:['חלב'], water:['מים'], bread:['לחם'], cheese:['גבינה'], sugar:['סוכר'],
+  protein:['פרוטאין','חלבון'], coffee:['קפה'], tea:['תה'], juice:['מיץ'], oil:['שמן'],
+  tnuva:['תנובה'], osem:['אסם'], strauss:['שטראוס'], danone:['דנונה'], elite:['עלית'],
+  heinz:['היינץ'], nescafe:['נסקפה'], schweppes:['שוופס'], pringles:['פרינגלס'],
+};
+function parseSearchWords(q){
+  return q ? String(q).toLowerCase().split(/\s+/).filter(Boolean) : [];
+}
+function matchSearchWord(w, nameLow, mfgLow, extraLow, tagMask){
+  if(nameLow && nameLow.includes(w)) return true;
+  if(mfgLow && mfgLow.includes(w)) return true;
+  if(extraLow && extraLow.includes(w)) return true;
+  if(w==='ללג' || w==='לל"ג') return (nameLow && nameLow.includes('ללא גלוטן')) || ((tagMask || 0) & 1) !== 0;
+  const al = SEARCH_ALIASES[w];
+  if(al){
+    for(const a of al){
+      if((nameLow && nameLow.includes(a)) || (mfgLow && mfgLow.includes(a)) || (extraLow && extraLow.includes(a))) return true;
+    }
+  }
+  return false;
+}
+function matchesProductQuery(words, gtin, nameLow, mfgLow, extraLow, tagMask){
+  if(!words.length) return true;
+  if(words.length===1 && /^\d{3,}$/.test(words[0])){
+    return !isLocalProduct(gtin) && (String(gtin).includes(words[0]) || showGtin(gtin).includes(words[0]));
+  }
+  for(const w of words){
+    if(!matchSearchWord(w, nameLow, mfgLow, extraLow, tagMask)) return false;
+  }
+  return true;
+}
 let SEARCH_LIMIT = 40;
 function searchMore(){ SEARCH_LIMIT += 40; runSearch(true); }
 function hasWholeWord(txt, w){
@@ -2042,22 +2075,7 @@ function runSearch(keepLimit){
     syncBasketUI();
     return;
   }
-  const SEARCH_ALIASES = {
-    coca:['קוקה'], cola:['קולה'], pepsi:['פפסי'], zero:['זירו'], sprite:['ספרייט'], fanta:['פאנטה'],
-    milk:['חלב'], water:['מים'], bread:['לחם'], cheese:['גבינה'], sugar:['סוכר'],
-    protein:['פרוטאין','חלבון'], coffee:['קפה'], tea:['תה'], juice:['מיץ'], oil:['שמן'],
-    tnuva:['תנובה'], osem:['אסם'], strauss:['שטראוס'], danone:['דנונה'], elite:['עלית'],
-    heinz:['היינץ'], nescafe:['נסקפה'], schweppes:['שוופס'], pringles:['פרינגלס'],
-  };
-  const words = q ? q.toLowerCase().split(/\s+/).filter(Boolean) : [];
-  const wordMatch = (it, w)=>{
-    const mfgLow = it.mfg ? it.mfg.toLowerCase() : '';
-    if(it.nameLower.includes(w) || (mfgLow && mfgLow.includes(w))) return true;
-    if(w==='ללג' || w==='לל"ג') return it.nameLower.includes('ללא גלוטן') || (itemTagMask(it) & 1) !== 0;
-    const al = SEARCH_ALIASES[w];
-    if(al){ for(const a of al){ if(it.nameLower.includes(a) || (mfgLow && mfgLow.includes(a))) return true; } }
-    return false;
-  };
+  const words = parseSearchWords(q);
   const selIds = stores.map(s=>String(s.id));
   const freshStores = stores.filter(s=>!isStaleExcluded(s));
   const freshIds = freshStores.map(s=>String(s.id));
@@ -2071,13 +2089,7 @@ function runSearch(keepLimit){
   for(const it of ALL_ITEMS){
     if(selProdEan && it.gtin !== SELECTED_PROD && ean13(it.gtin) !== selProdEan) continue;
     if(SELECTED_MFG && it.mfg !== SELECTED_MFG) continue;
-    if(words.length){
-      if(words.length===1 && /^\d{3,}$/.test(words[0])){
-        if(isLocalProduct(it.gtin) || (!it.gtin.includes(words[0]) && !showGtin(it.gtin).includes(words[0]))) continue;
-      } else if(!words.every(w=>wordMatch(it, w))){
-        continue;
-      }
-    }
+    if(words.length && !matchesProductQuery(words, it.gtin, it.nameLower, it.mfg ? it.mfg.toLowerCase() : '', '', itemTagMask(it))) continue;
     const selPrices = [], freshPrices = [];
     for(const sid of selIds){
       const p = it.prices[sid];
@@ -2514,6 +2526,7 @@ function drawHealthList(){
   fEl.innerHTML = tiers.map(([k,lbl])=>`<button type="button" class="health-pill${HV.tier===k?' active':''}" onclick="setHealthTier('${k}')">${lbl}</button>`).join('');
   const all = [];
   const prods = HEALTH.data || {};
+  const hvWords = parseSearchWords(HV.q);
   for(const [g, hp] of Object.entries(prods)){
     const s = Number(hp && hp.h);
     if(!Number.isFinite(s) || s<1 || s>10) continue;
@@ -2526,7 +2539,14 @@ function drawHealthList(){
     const name = (it && it.name) || (ip && ip.n) || g;
     if(NON_FOOD_RE.test(name)) continue;
     const mfg = (it && it.mfg) || '';
-    if(HV.q && !name.toLowerCase().includes(HV.q) && !(hp.hr||'').toLowerCase().includes(HV.q) && !g.includes(HV.q)) continue;
+    if(hvWords.length){
+      const nameLow = (it && it.nameLower) ? it.nameLower : name.toLowerCase();
+      const mfgLow = mfg ? mfg.toLowerCase() : '';
+      const hrLow = hp.hr ? String(hp.hr).toLowerCase() : '';
+      const tagMask = it ? itemTagMask(it) : 0;
+      const gMatch = (hvWords.length===1 && /^\d{3,}$/.test(hvWords[0]) && g.includes(hvWords[0]));
+      if(!gMatch && !matchesProductQuery(hvWords, it ? it.gtin : g, nameLow, mfgLow, hrLow, tagMask)) continue;
+    }
     all.push({g, hp, ip, it, name, mfg, s});
   }
   all.sort((a,b)=>b.s-a.s || (HE_COLLATOR ? HE_COLLATOR.compare(a.name, b.name) : (a.name<b.name?-1:a.name>b.name?1:0)));
