@@ -895,21 +895,33 @@ function rebuildItems(force){
   }
   if(!force || !ALL_ITEMS.length) ALL_ITEMS = [...ITEMS.values()].sort((a,b)=> a.name<b.name?-1 : a.name>b.name?1 : a.gtin<b.gtin?-1 : a.gtin>b.gtin?1 : 0);
 }
+const PROMOS_LOADING = new Set();
+const PROMOS_LOADED = new Set();
 let _promoRefreshTimer = null;
+function scheduleIdle(fn){
+  if(typeof requestIdleCallback === 'function') requestIdleCallback(fn, {timeout: 1200});
+  else setTimeout(fn, 150);
+}
 function schedulePromoRefresh(){
   if(_promoRefreshTimer) return;
-  _promoRefreshTimer = setTimeout(()=>{ _promoRefreshTimer = null; if(ready()) refresh(); }, 80);
+  _promoRefreshTimer = setTimeout(()=>{ _promoRefreshTimer = null; if(ready()) refresh(); }, 100);
+}
+function loadPromosLazy(ids){
+  for(const id of ids){
+    if(PROMOS_LOADED.has(id) || PROMOS_LOADING.has(id)) continue;
+    PROMOS_LOADING.add(id);
+    fetch(dataUrl('data/promos/'+id+'.json'), dataFetchOpts())
+      .then(r=>r.ok?r.json():null)
+      .then(pd=>{ PROMOS_LOADED.add(id); if(pd && pd.p){ PROMOS[id] = pd.p; schedulePromoRefresh(); } })
+      .catch(()=>{})
+      .finally(()=>{ PROMOS_LOADING.delete(id); });
+  }
 }
 async function loadStore(id, deferRebuild){
   if(LOADED.has(id)) return;
   if(LOADING.has(id)) return LOADING.get(id);
   const s = STORES.find(x=>String(x.id)===id);
   const job = (async()=>{
-    // truly optional: never blocks price loading or first render
-    fetch(dataUrl('data/promos/'+id+'.json'), dataFetchOpts())
-      .then(r=>r.ok?r.json():null)
-      .then(pd=>{ if(pd && pd.p){ PROMOS[id] = pd.p; schedulePromoRefresh(); } })
-      .catch(()=>{});
     const res = await fetch(dataUrl('data/'+s.file), dataFetchOpts());
     if(!res.ok) throw new Error('HTTP '+res.status);
     const d = await res.json();
@@ -937,7 +949,7 @@ function loadSelected(){
   const ids = [...SELECTED_STORES].filter(id=>!LOADED.has(id));
   if(!ids.length) return Promise.resolve();
   LOAD_ERR = false;
-  return Promise.all(ids.map(id=>loadStore(id, true))).then(()=>{ if(ITEMS.size) rebuildItems(); }, ()=>{ LOAD_ERR = true; if(ITEMS.size) rebuildItems(); }).then(refresh);
+  return Promise.all(ids.map(id=>loadStore(id, true))).then(()=>{ if(ITEMS.size) rebuildItems(); }, ()=>{ LOAD_ERR = true; if(ITEMS.size) rebuildItems(); }).then(refresh).then(()=>{ scheduleIdle(()=>loadPromosLazy([...SELECTED_STORES])); });
 }
 function retryLoad(){ LOAD_ERR = false; updateCount(); refreshView(); loadSelected(); }
 function loadingBox(){
@@ -1983,8 +1995,8 @@ function altPanel(src){
   }).join('');
   return `<div class="alt-panel">${head}${note}${rows}${list.length>shown.length?'<button type="button" class="more-btn" style="margin:8px 0 0" onclick="altMore()">הצג עוד</button>':''}</div>`;
 }
-let SEARCH_LIMIT = 120;
-function searchMore(){ SEARCH_LIMIT += 120; runSearch(true); }
+let SEARCH_LIMIT = 40;
+function searchMore(){ SEARCH_LIMIT += 40; runSearch(true); }
 function hasWholeWord(txt, w){
   if(!w) return false;
   let idx = txt.indexOf(w);
@@ -1997,7 +2009,7 @@ function hasWholeWord(txt, w){
   return false;
 }
 function runSearch(keepLimit){
-  if(keepLimit !== true) SEARCH_LIMIT = 120;
+  if(keepLimit !== true) SEARCH_LIMIT = 40;
   const q = document.getElementById('qInput').value.trim();
   const commonEl = document.getElementById('commonOnly');
   const stores = activeStores();
@@ -2009,7 +2021,8 @@ function runSearch(keepLimit){
   const area = document.getElementById('resultsArea');
   if(!STORES.length) return;
   if(!ready()){ area.innerHTML = loadingBox(); syncBasketUI(); return; }
-  if((q || SELECTED_CAT!==null || SELECTED_TAGS.size || SELECTED_MFG || SELECTED_PROD) && ((!ING.data && !ING.p && !ING.err) || (!HEALTH.data && !HEALTH.p && !HEALTH.err))) Promise.all([ensureIng(), ensureHealth()]).then(()=>{ const t=document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(true); });
+  if(SELECTED_PROD && !ING.data && !ING.p && !ING.err) ensureIng().then(()=>{ const t=document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(true); });
+  else if((q || SELECTED_CAT!==null || SELECTED_TAGS.size || SELECTED_MFG) && (!HEALTH.data && !HEALTH.p && !HEALTH.err)) ensureHealth().then(()=>{ const t=document.querySelector('.tab.active'); if(t && t.dataset.view==='search') runSearch(true); });
   const prodItem = SELECTED_PROD ? (ITEMS.get(SELECTED_PROD) || ALL_ITEMS.find(x=>ean13(x.gtin)===ean13(SELECTED_PROD)) || null) : null;
   renderMfgBar(prodItem);
   syncUrl(q);
@@ -2939,9 +2952,13 @@ async function init(){
   else if(hsh==='#map') setView('map');
   else if(hsh==='#health') setView('health');
   else runSearch();
-  ensureHealth().then(()=>{ const t=document.querySelector('.tab.active'); if(!t||t.dataset.view==='search') runSearch(); else if(t.dataset.view==='health') drawHealthView(); });
-  ensureCats().then(()=>{ const t=document.querySelector('.tab.active'); if(!t||t.dataset.view==='search') runSearch(); });
-  loadSelected();
+  if(hsh==='#health') ensureHealth().then(()=>{ const t=document.querySelector('.tab.active'); if(t&&t.dataset.view==='health') drawHealthView(); });
+  loadSelected().then(()=>{
+    scheduleIdle(()=>{
+      ensureCats().then(()=>{ const t=document.querySelector('.tab.active'); if(!t||t.dataset.view==='search') runSearch(true); });
+      ensureHealth().then(()=>{ const t=document.querySelector('.tab.active'); if(!t||t.dataset.view==='search') runSearch(true); else if(t.dataset.view==='health') drawHealthView(); });
+    });
+  });
 }
 
 let LAST_SEARCH_Q = '';
