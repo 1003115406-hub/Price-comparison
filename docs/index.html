@@ -583,6 +583,10 @@ function promoLine(it, sid){
   }).join('');
 }
 const MAX_ACTIVE = 6;   // most branches that can be active at once
+const DEFAULT_ACTIVE = 3;   // branches auto-selected on a first visit (lighter initial load)
+let DATA_VER = '';   // version token from stores.json generated_at for cache-busting
+function dataUrl(p){ return DATA_VER ? p + '?v=' + encodeURIComponent(DATA_VER) : p; }
+function dataFetchOpts(){ return DATA_VER ? {cache:'force-cache'} : {cache:'no-cache'}; }
 const NON_FOOD_RE = /סיגרי|מרלבורו|טבק|ניקוטין|שמפו|סבון|קרם|בושם|דאודורנט|מרכך|כביסה|כלים|טמפון|תחבוש|אקונומיקה|חומר\s*ניקוי|סוללה/i;
 const DEFAULT_TAGS = [
   {id:'gluten_free', label:'ללא גלוטן (לל"ג)', inc:/ללא\s*גלוטן|לל"ג|ללג|בלי\s*גלוטן|נטול\s*גלוטן|gluten\s*free/i, exc:/עלול\s*להכיל\s*גלוטן|מכיל\s*גלוטן|לא\s*ללא\s*גלוטן/i},
@@ -703,7 +707,7 @@ function clearProdFilter(){
 }
 function ensureCats(){
   if(CATS.loaded) return Promise.resolve();
-  if(!CATS.p) CATS.p = fetch('data/categories.json',{cache:'no-cache'})
+  if(!CATS.p) CATS.p = fetch(dataUrl('data/categories.json'), dataFetchOpts())
     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(d=>{
       CATS.list = (d.c||[]).map(([id,label])=>({id,label}));
@@ -891,13 +895,22 @@ function rebuildItems(force){
   }
   if(!force || !ALL_ITEMS.length) ALL_ITEMS = [...ITEMS.values()].sort((a,b)=> a.name<b.name?-1 : a.name>b.name?1 : a.gtin<b.gtin?-1 : a.gtin>b.gtin?1 : 0);
 }
-async function loadStore(id){
+let _promoRefreshTimer = null;
+function schedulePromoRefresh(){
+  if(_promoRefreshTimer) return;
+  _promoRefreshTimer = setTimeout(()=>{ _promoRefreshTimer = null; if(ready()) refresh(); }, 80);
+}
+async function loadStore(id, deferRebuild){
   if(LOADED.has(id)) return;
   if(LOADING.has(id)) return LOADING.get(id);
   const s = STORES.find(x=>String(x.id)===id);
   const job = (async()=>{
-    const promoJob = fetch('data/promos/'+id+'.json', {cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);   // optional, never blocks prices
-    const res = await fetch('data/'+s.file, {cache:'no-cache'});
+    // truly optional: never blocks price loading or first render
+    fetch(dataUrl('data/promos/'+id+'.json'), dataFetchOpts())
+      .then(r=>r.ok?r.json():null)
+      .then(pd=>{ if(pd && pd.p){ PROMOS[id] = pd.p; schedulePromoRefresh(); } })
+      .catch(()=>{});
+    const res = await fetch(dataUrl('data/'+s.file), dataFetchOpts());
     if(!res.ok) throw new Error('HTTP '+res.status);
     const d = await res.json();
     for(const r of d.rows){
@@ -910,9 +923,7 @@ async function loadStore(id){
       it._d = 1;
     }
     LOADED.add(id);
-    const pd = await promoJob;
-    if(pd && pd.p) PROMOS[id] = pd.p;
-    rebuildItems();
+    if(!deferRebuild) rebuildItems();
   })();
   LOADING.set(id, job);
   try{ await job; } finally{ LOADING.delete(id); }
@@ -926,7 +937,7 @@ function loadSelected(){
   const ids = [...SELECTED_STORES].filter(id=>!LOADED.has(id));
   if(!ids.length) return Promise.resolve();
   LOAD_ERR = false;
-  return Promise.all(ids.map(loadStore)).then(()=>{}, ()=>{ LOAD_ERR = true; }).then(refresh);
+  return Promise.all(ids.map(id=>loadStore(id, true))).then(()=>{ if(ITEMS.size) rebuildItems(); }, ()=>{ LOAD_ERR = true; if(ITEMS.size) rebuildItems(); }).then(refresh);
 }
 function retryLoad(){ LOAD_ERR = false; updateCount(); refreshView(); loadSelected(); }
 function loadingBox(){
@@ -970,7 +981,7 @@ function initSelectedStores(){
       }
     }
   }catch{}
-  SELECTED_STORES = new Set(allIds.slice(0, MAX_ACTIVE)); remember();
+  SELECTED_STORES = new Set(allIds.slice(0, DEFAULT_ACTIVE)); remember();
 }
 function saveSelectedStores(){
   try{ localStorage.setItem(STORES_KEY, JSON.stringify([...SELECTED_STORES])); }catch{}
@@ -2250,7 +2261,7 @@ const HEALTH = {data:null, p:null, err:false};
 async function ensureHealth(){
   if(HEALTH.data || HEALTH.err) return;
   if(!HEALTH.p){
-    HEALTH.p = fetch('./data/health.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+    HEALTH.p = fetch(dataUrl('./data/health.json'), dataFetchOpts()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
       .then(d=>{ HEALTH.data = d && d.products ? d.products : {}; })
       .catch(()=>{ HEALTH.err = true; })
       .finally(()=>{ HEALTH.p = null; });
@@ -2261,7 +2272,7 @@ async function ensureIng(){ ensureHealth();
   if(ING.data) return;
   if(!ING.p){
     ING.err = false;
-    ING.p = fetch('data/ingredients.json',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(d=>{
+    ING.p = fetch(dataUrl('data/ingredients.json'), dataFetchOpts()).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(d=>{
       const products = {};
       for(const [g,n,m,rec] of d.items) products[ean13(g)] = {...rec, g, n};
       ING.data = {products, stats:{queried:d.queried||0}};
@@ -2889,7 +2900,9 @@ async function init(){
   try{
     const res = await fetch('data/stores.json',{cache:'no-cache'});
     if(!res.ok) throw new Error('HTTP '+res.status);
-    STORES = (await res.json()).stores || [];
+    const storesData = await res.json();
+    DATA_VER = storesData && storesData.generated_at ? String(storesData.generated_at) : '';
+    STORES = storesData.stores || [];
   }catch(e){
     LOAD_ERR = true;
     document.getElementById('countBadge').textContent = 'שגיאת טעינה';
